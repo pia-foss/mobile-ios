@@ -6,15 +6,16 @@
 //  Copyright © 2023 Private Internet Access Inc. All rights reserved.
 //
 
+import PIAAccessibility
 import XCTest
 
 extension XCUIApplication {
-    var quickConnectTileCollectionViewCell: XCUIElement { cell(with: "QuickConnectTileCollectionViewCell") }
-    var ipTileCollectionViewCell: XCUIElement { cell(with: "IPTileCollectionViewCell") }
-    var subscriptionTileCollectionViewCell: XCUIElement { cell(with: "SubscriptionTileCollectionViewCell") }
-    var usageTileCollectionViewCell: XCUIElement { cell(with: "UsageTileCollectionViewCell") }
-    var favoriteServersTileCollectionViewCell: XCUIElement { cell(with: "FavoriteServersTileCollectionViewCell") }
-    var connectionTileCollectionViewCell: XCUIElement { cell(with: "ConnectionTileCollectionViewCell") }
+    var quickConnectTileCollectionViewCell: XCUIElement { cell(with: A11y.Tiles.quickConnectCell) }
+    var ipTileCollectionViewCell: XCUIElement { cell(with: A11y.Tiles.ipCell) }
+    var subscriptionTileCollectionViewCell: XCUIElement { cell(with: A11y.Tiles.subscriptionCell) }
+    var usageTileCollectionViewCell: XCUIElement { cell(with: A11y.Tiles.usageCell) }
+    var favoriteServersTileCollectionViewCell: XCUIElement { cell(with: A11y.Tiles.favoriteServersCell) }
+    var connectionTileCollectionViewCell: XCUIElement { cell(with: A11y.Tiles.connectionCell) }
     var cancelButton: XCUIElement { button(with: "Cancel") }
 
     func navigateToEditDashboardScreen() {

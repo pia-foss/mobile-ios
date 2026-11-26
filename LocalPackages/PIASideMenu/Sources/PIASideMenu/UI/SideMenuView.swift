@@ -19,6 +19,7 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+import PIAAccessibility
 import PIAAssetsMobile
 import PIADesignSystem
 import PIALibrary
@@ -108,7 +109,7 @@ public struct SideMenuView: View {
                             .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
                             .multilineTextAlignment(.leading)
                     }
-                    .accessibilityIdentifier(SideMenuAccessibility.manageSubscription)
+                    .accessibilityIdentifier(A11y.Menu.manageSubscription)
                 }
             }
         }
@@ -154,7 +155,7 @@ public struct SideMenuView: View {
             .background(Color.pia.error)
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier(SideMenuAccessibility.expiration)
+        .accessibilityIdentifier(A11y.Menu.expiration)
     }
 
     // MARK: Items
@@ -196,7 +197,7 @@ public struct SideMenuView: View {
         case .logoutConfirmation:
             Button(L10n.Global.cancel, role: .cancel) {}
             Button(L10n.Menu.Logout.confirm, role: .destructive) { store.send(.logoutConfirmed) }
-                .accessibilityIdentifier(SideMenuAccessibility.logoutConfirm)
+                .accessibilityIdentifier(A11y.Dialog.destructive)
         case .renewingTrial:
             Button(L10n.Global.cancel, role: .cancel) {}
             Button(L10n.Menu.Renewal.purchase) { store.send(.upgradeTrialConfirmed) }
@@ -209,14 +210,6 @@ public struct SideMenuView: View {
             Button(L10n.Global.close, role: .cancel) {}
         }
     }
-}
-
-public enum SideMenuAccessibility {
-    public static let manageSubscription = "id.menu.manageSubscription"
-    public static let expiration = "id.menu.expiration"
-    public static let logout = "id.menu.logout"
-    /// Shared with every UIKit destructive dialog, which the UI tests already look for.
-    public static let logoutConfirm = "id.dialog.destructive.button"
 }
 
 // MARK: Display
@@ -254,9 +247,15 @@ extension SideMenu.Item {
 
     fileprivate var accessibilityIdentifier: String {
         switch self {
-        case .destination(let destination): "id.menu.\(destination)"
-        case .website(let website): "id.menu.web.\(website)"
-        case .logout: SideMenuAccessibility.logout
+        case .destination(.regionSelection): A11y.Menu.regionSelection
+        case .destination(.account): A11y.Menu.account
+        case .destination(.dedicatedIP): A11y.Menu.dedicatedIP
+        case .destination(.settings): A11y.Menu.settings
+        case .destination(.about): A11y.Menu.about
+        case .website(.home): A11y.Menu.home
+        case .website(.support): A11y.Menu.support
+        case .website(.privacy): A11y.Menu.privacy
+        case .logout: A11y.Menu.logout
         }
     }
 }
