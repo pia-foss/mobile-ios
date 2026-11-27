@@ -15,7 +15,7 @@ extension XCUIApplication {
     var settingsButton: XCUIElement { button(with: settingsButtonString) }
 
     func selectSideMenu(menuName: String) {
-        dashboardMenuButton.waitForElementToAppear()
+        XCTAssertTrue(dashboardMenuButton.waitForElementToAppear(), "Dashboard menu button not found")
         dashboardMenuButton.tap()
         XCTAssertTrue(button(with: menuName).waitForElementToAppear())
         button(with: menuName).tap()
