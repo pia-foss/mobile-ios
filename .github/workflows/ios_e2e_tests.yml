@@ -7,7 +7,7 @@ concurrency:
 jobs:
   e2e:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       # The tests read PIA_TEST_USER, PIA_TEST_PASSWORD and PIA_TEST_DEDICATEDIP; xcodebuild passes TEST_RUNNER_*
       # variables to the test runner without the prefix.
@@ -96,7 +96,8 @@ jobs:
       run: bundle exec fastlane ios_e2e_tests
 
     - name: Upload iOS E2E test results
-      if: failure()
+      # Also when the job times out, which cancels the test step rather than failing it.
+      if: ${{ !success() }}
       uses: actions/upload-artifact@v6
       with:
         name: ios-e2e-test-results

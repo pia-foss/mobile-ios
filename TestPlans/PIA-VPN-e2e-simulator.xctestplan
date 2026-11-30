@@ -14,8 +14,7 @@
       "identifier" : "69B70AAF2ACBF51C0072A09D",
       "name" : "PIA-VPN_E2E_Tests"
     },
-    "testExecutionOrdering" : "random",
-    "uiTestingScreenshotsLifetime" : "keepNever"
+    "testExecutionOrdering" : "random"
   },
   "testTargets" : [
     {
