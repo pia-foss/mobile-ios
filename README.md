@@ -116,6 +116,38 @@ bundle exec fastlane iOStests
 bundle exec fastlane tvOStests
 ```
 
+### E2E tests
+
+The E2E tests sign in with a real PIA test account and use a Dedicated IP token. Provide them in
+a `.env.e2e` file in the repo root (gitignored, never commit it):
+
+```bash
+cp .env.e2e.example .env.e2e
+# then fill in TEST_RUNNER_PIA_TEST_USER, TEST_RUNNER_PIA_TEST_PASSWORD and TEST_RUNNER_PIA_TEST_DEDICATEDIP
+```
+
+The E2E lanes load `.env.e2e` automatically, and stop before building if any value is missing:
+
+```bash
+bundle exec fastlane ios_e2e_tests     # iPhone Simulator
+bundle exec fastlane tvos_e2e_tests    # Apple TV Simulator
+```
+
+Tests that need a real VPN tunnel skip themselves on the Simulator. To run the full suite on a
+connected iPhone, export the same file and call `xcodebuild` directly:
+
+```bash
+set -a; source .env.e2e; set +a
+xcodebuild test -scheme PIA-VPN_E2E_Tests -testPlan PIA-VPN-E2E-Tests \
+  -destination "id=<device UDID>" -allowProvisioningUpdates
+```
+
+xcodebuild passes `TEST_RUNNER_*` variables to the test runner without the prefix, so the tests
+read `PIA_TEST_USER`, `PIA_TEST_PASSWORD` and `PIA_TEST_DEDICATEDIP`.
+
+> **CI:** the GitHub Actions workflows set the same `TEST_RUNNER_PIA_TEST_*` variables from
+> secrets. Variables already in the environment always take precedence over `.env.e2e`.
+
 ## Hotspot Helper API
 
 We use a special entitlement to participate in the process of joining Wi-Fi/hotspot networks (https://developer.apple.com/documentation/networkextension/nehotspothelper).

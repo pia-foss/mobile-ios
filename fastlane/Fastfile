@@ -19,6 +19,23 @@ def set_project_build_number(number)
   sh("#{RbConfig.ruby.shellescape} #{script.shellescape} --build #{number.to_s.shellescape}")
 end
 
+E2E_CREDENTIALS = %w[TEST_RUNNER_PIA_TEST_USER TEST_RUNNER_PIA_TEST_PASSWORD TEST_RUNNER_PIA_TEST_DEDICATEDIP].freeze
+
+# The E2E tests sign in with a real test account. CI sets the TEST_RUNNER_PIA_TEST_* variables from secrets; locally they
+# come from .env.e2e at the repository root (gitignored, see .env.e2e.example), which never overrides variables already
+# set. Fails before building when any is missing, instead of letting every test fail to sign in.
+def load_e2e_credentials!
+  require "dotenv"
+
+  env_file = [".env.e2e", "../.env.e2e"].map { |path| File.expand_path(path) }.find { |path| File.file?(path) }
+  Dotenv.load(env_file) unless env_file.nil?
+
+  missing = E2E_CREDENTIALS.select { |key| ENV[key].to_s.strip.empty? }
+  return if missing.empty?
+
+  UI.user_error!("Missing E2E test credentials: #{missing.join(", ")}. Copy .env.e2e.example to .env.e2e and fill it in.")
+end
+
 platform :ios do
   # App Store Connect API credentials
   key_id = ENV['APP_STORE_CONNECT_KEY_ID']
@@ -51,8 +68,10 @@ platform :ios do
 
   # E2E tests sign in with the test account from the PIA_TEST_USER, PIA_TEST_PASSWORD and PIA_TEST_DEDICATEDIP
   # environment variables, passed to the test runner as TEST_RUNNER_PIA_TEST_* (see .github/workflows/ios_e2e_tests.yml).
+  # Locally, they are read from .env.e2e (see load_e2e_credentials!).
   # Tests that need a real VPN tunnel skip themselves on the Simulator.
   lane :ios_e2e_tests do
+    load_e2e_credentials!
     run_tests(
       scheme: "PIA-VPN_E2E_Tests",
       testplan: "PIA-VPN-e2e-simulator",
@@ -68,6 +87,7 @@ platform :ios do
   end
 
   lane :tvos_e2e_tests do
+    load_e2e_credentials!
     run_tests(
       scheme: "PIA-VPN_tvOS_E2E_Tests",
       testplan: "PIA-VPN-tvOS-E2E-Tests",
