@@ -206,11 +206,23 @@ final class LoginCoordinator: @MainActor FlowCoordinator {
         var metadata = SignupMetadata(email: email)
         metadata.title = L10n.Signup.InProgress.title
         metadata.bodySubtitle = L10n.Signup.InProgress.message
+        let accountProvider = accountProvider
         controller.config = .init(
             metadata: metadata,
             accountProvider: accountProvider,
             signupRequest: SignupRequest(email: email),
-            completionDelegate: self
+            completionDelegate: self,
+            // Only when the restored account came back without an email.
+            onNeedsEmail: { [weak self, weak navigation] user in
+                guard let navigation else { return }
+                AddEmailAfterPurchaseCoordinator.run(
+                    for: user,
+                    accountProvider: accountProvider,
+                    in: navigation
+                ) { topViewController in
+                    self?.welcomeDidSignup(withUser: user, topViewController: topViewController)
+                }
+            }
         )
 
         navigation.modalPresentationStyle = .fullScreen

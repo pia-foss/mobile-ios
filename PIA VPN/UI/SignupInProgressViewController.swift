@@ -34,9 +34,6 @@ final class SignupInProgressViewController: AutolayoutViewController, BrandableN
 
     var config: Config!  // TODO: should be made private when segue navigation is removed
 
-    /// Sign-up succeeded and the new account still needs an email. Set by the coordinator.
-    var onNeedsEmail: (@MainActor (UserAccount) -> Void)?
-
     private var error: Error?
 
     override public func viewDidLoad() {
@@ -85,7 +82,7 @@ final class SignupInProgressViewController: AutolayoutViewController, BrandableN
                     topViewController: self
                 )
             } else {
-                self.onNeedsEmail?(user)
+                self.config.onNeedsEmail(user)
             }
         }
     }
@@ -130,5 +127,6 @@ extension SignupInProgressViewController {
         let accountProvider: AccountProvider
         let signupRequest: SignupRequest
         weak var completionDelegate: WelcomeCompletionDelegate?
+        let onNeedsEmail: @MainActor (UserAccount) -> Void
     }
 }

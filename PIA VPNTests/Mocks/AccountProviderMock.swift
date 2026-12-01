@@ -63,7 +63,12 @@ import XCTest
         var currentPasswordReference: Data?
 
         func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
-        func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?) {}
+        /// What `signup` calls back with; it doesn't call back while `nil`.
+        var signupResult: (user: UserAccount?, error: Error?)?
+        func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?) {
+            guard let signupResult else { return }
+            callback?(signupResult.user, signupResult.error)
+        }
         func subscriptionInformation(_ callback: LibraryCallback<AppStoreInformation>?) {}
         func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
         func refreshAccountInfo(_ callback: LibraryCallback<AccountInfo>?) {}
