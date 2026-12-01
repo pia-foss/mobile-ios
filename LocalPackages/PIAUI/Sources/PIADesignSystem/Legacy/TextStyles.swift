@@ -299,24 +299,6 @@ public extension TextStyle {
         lineHeight: 20
     )
 
-    static let textStyleCardTitleDark = TextStyle(
-        font: UIFont.mediumFontWith(size: 20),
-        color: UIColor.piaWhite,
-        foregroundColor: nil,
-        backgroundColor: nil,
-        tintColor: nil,
-        lineHeight: 20
-    )
-
-    static let textStyleCardTitleLight = TextStyle(
-        font: UIFont.mediumFontWith(size: 20),
-        color: UIColor.piaGrey6,
-        foregroundColor: nil,
-        backgroundColor: nil,
-        tintColor: nil,
-        lineHeight: 20
-    )
-
     static let textStyleNavigationBarTitle = TextStyle(
         font: UIFont.mediumFontWith(size: 16),
         color: UIColor.piaGrey6,
@@ -333,14 +315,6 @@ public extension TextStyle {
             color: UIColor.white,
             foregroundColor: nil,
             backgroundColor: UIColor.piaGreenDark20,
-            tintColor: nil
-        )
-
-        public static let piaPlainTextButton = TextStyle(
-            font: UIFont.regularFontWith(size: 14),
-            color: nil,
-            foregroundColor: nil,
-            backgroundColor: nil,
             tintColor: nil
         )
 

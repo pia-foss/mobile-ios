@@ -21,6 +21,7 @@
 
 import Combine
 import CoreArchitecture
+import PIALatestNews
 import PIALibrary
 import PIASettings
 import UIKit
@@ -123,13 +124,8 @@ final class HelpSettingsCoordinator: @MainActor FlowCoordinator {
 
     @MainActor
     private func showLatestNews() {
-        let cards = CardFactory.getAllCards()
-        guard let host, !cards.isEmpty,
-            let cardsController = UIStoryboard(name: "Main", bundle: nil)
-                .instantiateViewController(withIdentifier: "PIACardsViewController") as? PIACardsViewController
-        else { return }
-        cardsController.setupWith(cards: cards)
-        cardsController.modalPresentationStyle = .overCurrentContext
-        host.present(cardsController, animated: true)
+        guard let host else { return }
+        let coordinator = LatestNewsCoordinator(presenter: host, cards: LatestNews.Card.all)
+        Task { await coordinator.startAsync() }
     }
 }

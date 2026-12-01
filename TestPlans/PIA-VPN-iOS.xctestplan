@@ -109,6 +109,13 @@
     },
     {
       "target" : {
+        "containerPath" : "container:LocalPackages\/PIALatestNews",
+        "identifier" : "PIALatestNewsTests",
+        "name" : "PIALatestNewsTests"
+      }
+    },
+    {
+      "target" : {
         "containerPath" : "container:LocalPackages\/PIAValidateQRLogin",
         "identifier" : "PIAValidateQRLoginTests",
         "name" : "PIAValidateQRLoginTests"

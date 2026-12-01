@@ -68,6 +68,13 @@ public enum A11y {
         public static let closeButton = "GDPRScreenCloseButton"
     }
 
+    public enum LatestNews {
+        public static let screen = "LatestNewsScreen"
+        public static let closeButton = "LatestNewsScreenCloseButton"
+        public static let ctaButton = "LatestNewsScreenCTAButton"
+        public static let learnMoreButton = "LatestNewsScreenLearnMoreButton"
+    }
+
     public enum Login {
         public static let submit = "id.login.submit"
         public static let username = "id.login.username"

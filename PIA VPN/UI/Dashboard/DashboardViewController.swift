@@ -25,6 +25,7 @@ import NetworkExtension
 import PIAAccessibility
 import PIAAssetsMobile
 import PIADesignSystem
+import PIALatestNews
 import PIALibrary
 import PIALocalizations
 import PIAUIKit
@@ -343,15 +344,11 @@ final class DashboardViewController: AutolayoutViewController {
 
         if AppPreferences.shared.appVersion == nil || (AppPreferences.shared.appVersion != nil && AppPreferences.shared.appVersion != Macros.versionString()) {
 
-            let callingCards = CardFactory.getCardsForVersion(Macros.versionString())
-            if !callingCards.isEmpty {
-                let storyboard = UIStoryboard(name: "Main", bundle: nil)
-                if let cardsController = storyboard.instantiateViewController(withIdentifier: "PIACardsViewController") as? PIACardsViewController {
-                    cardsController.setupWith(cards: callingCards)
-                    cardsController.modalPresentationStyle = .overCurrentContext
-                    self.present(cardsController, animated: true)
-                }
-            }
+            let coordinator = LatestNewsCoordinator(
+                presenter: self,
+                cards: LatestNews.Card.cards(forVersion: Macros.versionString())
+            )
+            Task { await coordinator.startAsync() }
 
             AppPreferences.shared.appVersion = Macros.versionString()
 

@@ -19,8 +19,6 @@ internal enum StoryboardScene {
     internal static let initialScene = InitialSceneType<UIKit.UINavigationController>(storyboard: Self.self)
 
     internal static let dashboardNavigationController = SceneType<UIKit.UINavigationController>(storyboard: Self.self, identifier: "DashboardNavigationController")
-
-    internal static let piaCardsViewController = SceneType<PIACardsViewController>(storyboard: Self.self, identifier: "PIACardsViewController")
   }
   internal enum Signup: StoryboardType {
     internal static let storyboardName = "Signup"

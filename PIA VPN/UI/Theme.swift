@@ -321,14 +321,6 @@ public class Theme {
         }
     }
 
-    public func applyButtonLabelMediumStyle(_ button: UIButton) {
-        if palette.appearance == Appearance.light {
-            button.style(style: TextStyle.textStyle9Medium)
-        } else {
-            button.style(style: TextStyle.textStyle6Medium)
-        }
-    }
-
     public func applyVersionNumberStyle(_ label: UILabel) {
         label.style(style: TextStyle.versionNumberStyle)
     }

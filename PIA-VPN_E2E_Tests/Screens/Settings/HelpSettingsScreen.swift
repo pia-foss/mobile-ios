@@ -23,8 +23,7 @@ extension XCUIApplication {
     var latestNewsButton: XCUIElement { staticText(with: latestNewsButtonString) }
     var versionNoString: String { getString(key: "global.version", comment: "Version") }
     var versionNo: XCUIElement { findElementWithPartialText(versionNoString)! }
-    var tryWireguardNowButtonString: String { getString(key: "card.wireguard.cta.activate", comment: "Try WireGuard® now") }
-    var tryWireguardNowButton: XCUIElement { findElementWithPartialText(tryWireguardNowButtonString)! }
+    var tryWireguardNowButton: XCUIElement { button(with: A11y.LatestNews.ctaButton) }
 
     // Debug report review screen, opened by the "Send Debug Log to support" row. Queried by
     // accessibility identifier because its strings live in the PIALocalizations package bundle.

@@ -107,7 +107,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         // Matched on a protocol rather than a concrete class: the previous
         // `is GetStartedViewController` check would have silently stopped locking the orientation
         // the moment that screen was replaced.
-        case is PortraitLockedViewController, is PIACardsViewController:
+        case is PortraitLockedViewController:
             return .portrait
         default:
             return .all
