@@ -33,7 +33,8 @@ import UIKit
 /// `SignupCoordinator` (purchase), `LoginCoordinator` (restored purchase) and the legacy
 /// `PurchaseViewController` (trial upgrade, expired account).
 ///
-/// The screen offers no way out but finishing, so `.finished` is the only way the flow ends.
+/// The screen offers no way out but finishing, so `.finished` is the only output. Any other end of
+/// the screen still completes the stream, so whoever awaits the flow is never left waiting.
 final class AddEmailAfterPurchaseCoordinator: @MainActor FlowCoordinator {
 
     enum Output {
@@ -87,17 +88,17 @@ final class AddEmailAfterPurchaseCoordinator: @MainActor FlowCoordinator {
     }
 
     @MainActor
-    private func handle(_ output: AddEmail.Output) {
+    func handle(_ output: AddEmail.Output) {
         switch output {
         case .finished:
             if let topViewController = host ?? navigation {
                 subject.send(.finished(topViewController: topViewController))
             }
-            subject.send(completion: .finished)
         case .loggedOut:
-            // Not offered after a purchase.
+            // Not offered after a purchase; ends the flow without a result rather than hanging.
             break
         }
+        subject.send(completion: .finished)
     }
 }
 
