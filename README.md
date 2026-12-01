@@ -134,12 +134,12 @@ bundle exec fastlane tvos_e2e_tests    # Apple TV Simulator
 ```
 
 Tests that need a real VPN tunnel skip themselves on the Simulator. To run the full suite on a
-connected iPhone, export the same file and call `xcodebuild` directly:
+connected iPhone, pass `device:true` to choose one of the iPhones and iPads that are reachable over USB
+or the network (it picks the only one without asking), or pass its UDID to skip the question:
 
 ```bash
-set -a; source .env.e2e; set +a
-xcodebuild test -scheme PIA-VPN_E2E_Tests -testPlan PIA-VPN-E2E-Tests \
-  -destination "id=<device UDID>" -allowProvisioningUpdates
+bundle exec fastlane ios_e2e_tests device:true
+bundle exec fastlane ios_e2e_tests udid:<device UDID>
 ```
 
 xcodebuild passes `TEST_RUNNER_*` variables to the test runner without the prefix, so the tests

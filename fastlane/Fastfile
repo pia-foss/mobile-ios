@@ -36,6 +36,34 @@ def load_e2e_credentials!
   UI.user_error!("Missing E2E test credentials: #{missing.join(", ")}. Copy .env.e2e.example to .env.e2e and fill it in.")
 end
 
+# Asks which paired iPhone or iPad to run the E2E tests on, among those reachable over USB or the network, and returns its
+# UDID. Picks the only one without asking.
+def choose_e2e_device
+  require "json"
+  require "tmpdir"
+
+  devices = Dir.mktmpdir do |dir|
+    output = File.join(dir, "devices.json")
+    sh("xcrun", "devicectl", "list", "devices", "--quiet", "--json-output", output, log: false)
+    JSON.parse(File.read(output)).dig("result", "devices") || []
+  end
+
+  devices = devices.select do |device|
+    hardware = device["hardwareProperties"] || {}
+    hardware["platform"] == "iOS" && hardware["reality"] == "physical" &&
+      device.dig("connectionProperties", "tunnelState") != "unavailable"
+  end
+  UI.user_error!("No iPhone or iPad is reachable. Connect one, unlock it and enable Developer Mode.") if devices.empty?
+
+  labels = devices.to_h do |device|
+    properties = device["deviceProperties"] || {}
+    ["#{properties["name"]} (iOS #{properties["osVersionNumber"]})", device.dig("hardwareProperties", "udid")]
+  end
+  return labels.values.first if labels.one?
+
+  labels[UI.select("Which device should the E2E tests run on?", labels.keys)]
+end
+
 platform :ios do
   # App Store Connect API credentials
   key_id = ENV['APP_STORE_CONNECT_KEY_ID']
@@ -69,9 +97,13 @@ platform :ios do
   # E2E tests sign in with the test account from the PIA_TEST_USER, PIA_TEST_PASSWORD and PIA_TEST_DEDICATEDIP
   # environment variables, passed to the test runner as TEST_RUNNER_PIA_TEST_* (see .github/workflows/ios_e2e_tests.yml).
   # Locally, they are read from .env.e2e (see load_e2e_credentials!).
-  # Tests that need a real VPN tunnel skip themselves on the Simulator.
-  lane :ios_e2e_tests do
+  # Tests that need a real VPN tunnel skip themselves on the Simulator. To run the full suite on an iPhone instead, pass
+  # `device:true` to choose one of the connected devices, or `udid:<device UDID>` to skip the question.
+  lane :ios_e2e_tests do |options|
     load_e2e_credentials!
+    udid = options[:udid].to_s.strip
+    udid = choose_e2e_device if udid.empty? && options[:device].to_s == "true"
+    on_device = !udid.empty?
     run_tests(
       scheme: "PIA-VPN_E2E_Tests",
       testplan: "PIA-VPN-e2e-simulator",
@@ -81,8 +113,13 @@ platform :ios do
       # `test` builds what it needs; a separate `build` action finds no destination for a scheme that builds only for
       # testing, like PIA-VPN_E2E_Tests.
       skip_build: true,
-      destination: "platform=iOS Simulator,name=iPhone 18 Pro",
-      prelaunch_simulator: true
+      # run_tests looks for the derived data folder in the build settings, which a test-only scheme has none of, and then
+      # falls back to /Users, searching all of it for old test results.
+      derived_data_path: ".build/DerivedData",
+      destination: on_device ? "platform=iOS,id=#{udid}" : "platform=iOS Simulator,name=iPhone 18 Pro",
+      prelaunch_simulator: !on_device,
+      # Lets Xcode fetch the development profiles a device needs.
+      xcargs: on_device ? "-allowProvisioningUpdates" : nil
     )
   end
 
