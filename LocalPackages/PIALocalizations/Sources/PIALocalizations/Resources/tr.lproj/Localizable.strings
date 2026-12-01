@@ -551,7 +551,6 @@
 
 "signup.in_progress.title"= "Kaydolmayı onayla";
 
-"signup.purchase.subscribe.now"= "Hemen abone ol";
 
 "signup.purchase.existing.subscription.title"= "Abonelik bulundu";
 "signup.purchase.existing.subscription.message"= "App Store hesabınızda zaten etkin bir Private Internet Access aboneliği var. Yeniden satın almak yerine hesap bilgilerinizi almak için geri yükleyin.";
@@ -627,6 +626,7 @@
 
 "welcome.login.error.throttled"= "Bu kullanıcı adı ile çok fazla kez yanlış giriş yapıldı. Lütfen daha sonra tekrar deneyin.";
 "welcome.login.error.backendUnavailable"= "Sunucumuz şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.";
+"welcome.login.error.expired"= "Hesabınızın süresi doldu. Lütfen yeniden abone olun.";
 
 "welcome.login.error.title"= "Giriş yap";
 
@@ -654,13 +654,11 @@
 
 "welcome.plan.accessibility.per_month"= "aylık";
 
-"welcome.plan.best_value"= "En iyi fiyat";
 
 "welcome.plan.monthly.title"= "Aylık";
 
 "welcome.plan.price_format"= "%@/ay";
 
-"welcome.plan.yearly.detail_format"= "Yılda %@";
 
 "welcome.plan.yearly.title"= "Yıllık";
 
@@ -677,11 +675,8 @@
 
 "welcome.purchase.submit"= "Gönder";
 
-"welcome.purchase.subtitle"= "30 günlük para iade garantisi";
 
-"welcome.purchase.title"= "Bir VPN planı seçin";
 
-"welcome.redeem.accessibility.back"= "Geri";
 
 "welcome.redeem.title"= "Hediye kartını kullan";
 
@@ -694,11 +689,8 @@
 "welcome.restore.title"= "Bilgileri gönderilmeyen satın alma işlemini tekrarlayın";
 
 
-"welcome.upgrade.header"= "Tekrar Hoş Geldiniz!";
 
-"welcome.upgrade.renew.now"= "Hemen yenileyin";
 
-"welcome.upgrade.title"= "Private Internet Access kullanabilmek için aboneliğinizi yenilemeniz gerekiyor.";
 
 // PLATFORM SDK MIGRATION
 

@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "Ensuite %@";
 "signup.purchase.trials.region"= "Serveurs sécurisés dans plus de 90 pays";
 
-"signup.purchase.subscribe.now"= "S'abonner maintenant";
 
 "signup.purchase.existing.subscription.title"= "Abonnement trouvé";
 "signup.purchase.existing.subscription.message"= "Votre compte App Store possède déjà un abonnement Private Internet Access actif. Restaurez-le pour obtenir les détails de votre compte au lieu d'acheter à nouveau.";
@@ -609,13 +608,12 @@ Vous gardez toujours le contrôle. Vous pouvez consulter les données que nous a
 "welcome.login.error.unauthorized"= "Votre nom d'utilisateur ou mot de passe est incorrect.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Notre serveur est temporairement indisponible. Veuillez réessayer plus tard.";
+"welcome.login.error.expired"= "Votre compte a expiré. Veuillez vous réabonner.";
 "welcome.login.receipt.button"= "Connectez-vous à l'aide du reçu d'achat";
 "welcome.login.magic.link.title"= "Connectez-vous à l'aide du lien e-mail magique";
 "welcome.login.magic.link.response"= "Veuillez vérifier vos e-mails pour trouver un lien de connexion.";
 "welcome.login.magic.link.send"= "Envoyer un lien";
 
-"welcome.purchase.title"= "Sélectionnez un forfait VPN";
-"welcome.purchase.subtitle"= "Garantie satisfait ou remboursé sur 30 jours";
 "welcome.purchase.email.placeholder"= "Adresse e-mail";
 "welcome.purchase.continue"= "Continuer";
 "welcome.purchase.error.connectivity.title"= "Échec de la connexion";
@@ -623,18 +621,12 @@ Vous gardez toujours le contrôle. Vous pouvez consulter les données que nous a
 "welcome.purchase.email.why"= "Nous avons besoin de votre e-mail pour envoyer votre nom d'utilisateur et votre mot de passe.";
 "welcome.purchase.submit"= "Envoyer";
 
-"welcome.upgrade.header"= "Bienvenue !";
-"welcome.upgrade.title"= "Afin d'utiliser Private Internet Access, vous devrez renouveler votre abonnement.";
-"welcome.upgrade.renew.now"= "Renouveler maintenant";
 
 "welcome.redeem.title"= "Échanger carte cadeau";
-"welcome.redeem.accessibility.back"= "Retour";
 
 "welcome.plan.monthly.title"= "Mensuellement";
 "welcome.plan.yearly.title"= "Annuellement";
-"welcome.plan.yearly.detail_format"= "%@ par an";
 "welcome.plan.price_format"= "%@/mois";
-"welcome.plan.best_value"= "Économique";
 "welcome.plan.accessibility.per_month"= "par mois";
 
 "welcome.restore.title"= "Restaurer l'achat non crédité";

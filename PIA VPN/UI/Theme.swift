@@ -496,32 +496,6 @@ public class Theme {
 
     }
 
-    /// :nodoc:
-    public func agreementText(withMessage message: String, tos: String, tosUrl: String, privacy: String, privacyUrl: String) -> NSAttributedString {
-        let plain =
-            message.replacingOccurrences(
-                of: "$1",
-                with: tos
-            ).replacingOccurrences(
-                of: "$2",
-                with: privacy
-            ) as NSString
-
-        let attributed = NSMutableAttributedString(string: plain as String)
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.minimumLineHeight = 16
-        let fullRange = NSMakeRange(0, plain.length)
-        attributed.addAttribute(.font, value: UIFont.regularFontWith(size: 12), range: fullRange)
-        attributed.addAttribute(.foregroundColor, value: UIColor.piaGrey4, range: fullRange)
-        attributed.addAttribute(.paragraphStyle, value: paragraph, range: fullRange)
-        let range1 = plain.range(of: tos)
-        let range2 = plain.range(of: privacy)
-        attributed.addAttribute(.link, value: tosUrl, range: range1)
-        attributed.addAttribute(.link, value: privacyUrl, range: range2)
-        return attributed
-    }
-
     public func messageWithLinkText(withMessage message: String, link: String) -> NSAttributedString {
         let plain =
             message.replacingOccurrences(
@@ -788,9 +762,6 @@ private struct DefaultThemeStrategy: ThemeStrategy {
     }
 
     func statusBarAppearance(for viewController: AutolayoutViewController) -> UIStatusBarStyle {
-        if let _ = viewController as? PIAWelcomeViewController {
-            return .default
-        }
         return .lightContent
     }
 

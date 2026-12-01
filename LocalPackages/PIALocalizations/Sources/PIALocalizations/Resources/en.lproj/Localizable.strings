@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "Then %@";
 "signup.purchase.trials.region"= "Secure servers in 90+ countries";
 
-"signup.purchase.subscribe.now"= "Subscribe now";
 
 "signup.purchase.existing.subscription.title"= "Subscription found";
 "signup.purchase.existing.subscription.message"= "Your App Store account already has an active Private Internet Access subscription. Restore it to get your account details instead of purchasing again.";
@@ -668,13 +667,12 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.login.error.unauthorized"= "Your username or password is incorrect.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Our server is unavailable at the moment. Please try again later.";
+"welcome.login.error.expired"= "Your account has expired. Please subscribe again.";
 "welcome.login.receipt.button"= "Login using purchase receipt";
 "welcome.login.magic.link.title"= "Login using magic email link";
 "welcome.login.magic.link.response"= "Please check your e-mail for a login link.";
 "welcome.login.magic.link.send"= "Send Link";
 
-"welcome.purchase.title"= "Select a VPN plan";
-"welcome.purchase.subtitle"= "30-day money back guarantee";
 "welcome.purchase.email.placeholder"= "Email address";
 "welcome.purchase.continue"= "Continue";
 "welcome.purchase.error.connectivity.title"= "Connection Failure";
@@ -682,18 +680,12 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.purchase.email.why"= "We need your email to send your username and password.";
 "welcome.purchase.submit"= "Submit";
 
-"welcome.upgrade.header"= "Welcome Back!";
-"welcome.upgrade.title"= "In order to use Private Internet Access, you’ll need to renew your subscription.";
-"welcome.upgrade.renew.now"= "Renew now";
 
 "welcome.redeem.title"= "Redeem gift card";
-"welcome.redeem.accessibility.back"= "Back";
 
 "welcome.plan.monthly.title"= "Monthly";
 "welcome.plan.yearly.title"= "Yearly";
-"welcome.plan.yearly.detail_format"= "%@ per year";
 "welcome.plan.price_format"= "%@/mo";
-"welcome.plan.best_value"= "Best value";
 "welcome.plan.accessibility.per_month"= "per month";
 
 "welcome.restore.title"= "Restore uncredited purchase";

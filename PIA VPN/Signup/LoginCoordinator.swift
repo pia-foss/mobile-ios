@@ -33,12 +33,12 @@ private let log = PIALogger.logger(for: LoginCoordinator.self)
 /// Pushes the login screen and the restore screen behind it, and reports once the customer is
 /// signed in.
 ///
-/// The expired-account purchase screen and the signup-in-progress screen are still UIKit; they
-/// report back through `PIAWelcomeViewControllerDelegate` and `WelcomeCompletionDelegate`.
+/// The signup-in-progress screen is still UIKit; it reports back through `WelcomeCompletionDelegate`.
 final class LoginCoordinator: @MainActor FlowCoordinator {
 
     enum Output {
-        case didAuthenticate(user: UserAccount, isSignup: Bool, topViewController: UIViewController)
+        case didAuthenticate(user: UserAccount, topViewController: UIViewController)
+        case accountExpired
     }
 
     private weak var navigationController: UINavigationController?
@@ -123,10 +123,10 @@ final class LoginCoordinator: @MainActor FlowCoordinator {
         switch output {
         case .didLogin(let user):
             guard let topViewController = host ?? navigationController else { return }
-            subject.send(.didAuthenticate(user: user, isSignup: false, topViewController: topViewController))
+            subject.send(.didAuthenticate(user: user, topViewController: topViewController))
 
         case .accountExpired:
-            showExpiredPurchase()
+            subject.send(.accountExpired)
 
         case .restorePurchaseRequested:
             showRestoreSignup()
@@ -228,39 +228,6 @@ final class LoginCoordinator: @MainActor FlowCoordinator {
         navigation.modalPresentationStyle = .fullScreen
         navigationController?.present(navigation, animated: true)
     }
-
-    /// The legacy purchase screen for an expired account.
-    @MainActor
-    private func showExpiredPurchase() {
-        var preset = AppConfiguration.Welcome.defaultPreset()
-        preset.pages = .purchase
-        preset.isExpired = true
-
-        let controller = StoryboardScene.Welcome.piaWelcomeViewController.instantiate()
-        controller.preset = preset
-        controller.delegate = self
-        navigationController?.pushViewController(controller, animated: true)
-    }
-}
-
-// MARK: - PIAWelcomeViewControllerDelegate
-
-extension LoginCoordinator: PIAWelcomeViewControllerDelegate {
-    func welcomeController(
-        _ welcomeController: PIAWelcomeViewController,
-        didLoginWith user: UserAccount,
-        topViewController: UIViewController
-    ) {
-        subject.send(.didAuthenticate(user: user, isSignup: false, topViewController: topViewController))
-    }
-
-    func welcomeController(
-        _ welcomeController: PIAWelcomeViewController,
-        didSignupWith user: UserAccount,
-        topViewController: UIViewController
-    ) {
-        subject.send(.didAuthenticate(user: user, isSignup: true, topViewController: topViewController))
-    }
 }
 
 // MARK: - WelcomeCompletionDelegate
@@ -268,10 +235,10 @@ extension LoginCoordinator: PIAWelcomeViewControllerDelegate {
 /// How the signup-in-progress screen reports back after a restore.
 extension LoginCoordinator: WelcomeCompletionDelegate {
     func welcomeDidLogin(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, isSignup: false, topViewController: topViewController))
+        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
     }
 
     func welcomeDidSignup(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, isSignup: true, topViewController: topViewController))
+        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
     }
 }

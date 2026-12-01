@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "然后 %@";
 "signup.purchase.trials.region"= "90多个国家的安全服务器";
 
-"signup.purchase.subscribe.now"= "立即订阅";
 
 "signup.purchase.existing.subscription.title"= "找到订阅";
 "signup.purchase.existing.subscription.message"= "您的App Store账户已有有效的Private Internet Access订阅。恢复它以获取您的账户详细信息，而不是再次购买。";
@@ -609,13 +608,12 @@
 "welcome.login.error.unauthorized"= "您的用户名或密码不正确。";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "我们的服务器目前不可用。请稍后再试。";
+"welcome.login.error.expired"= "您的账户已过期。请重新订阅。";
 "welcome.login.receipt.button"= "使用购买收据登录";
 "welcome.login.magic.link.title"= "使用魔法电子邮件链接登录";
 "welcome.login.magic.link.response"= "请检查您的电子邮件，以查找登录链接。";
 "welcome.login.magic.link.send"= "发送链接";
 
-"welcome.purchase.title"= "选择 VPN 套餐";
-"welcome.purchase.subtitle"= "7 天退款保证";
 "welcome.purchase.email.placeholder"= "电子邮件地址";
 "welcome.purchase.continue"= "继续";
 "welcome.purchase.error.connectivity.title"= "连接失败";
@@ -623,18 +621,12 @@
 "welcome.purchase.email.why"= "我们需要您的电子邮件以发送您的用户名和密码。";
 "welcome.purchase.submit"= "提交";
 
-"welcome.upgrade.header"= "欢迎回来！";
-"welcome.upgrade.title"= "您需要续订才能使用 Private Internet Access。";
-"welcome.upgrade.renew.now"= "立即续订";
 
 "welcome.redeem.title"= "兑换礼品卡";
-"welcome.redeem.accessibility.back"= "返回";
 
 "welcome.plan.monthly.title"= "每月";
 "welcome.plan.yearly.title"= "每年";
-"welcome.plan.yearly.detail_format"= "%@/每年";
 "welcome.plan.price_format"= "%@/每月";
-"welcome.plan.best_value"= "最超值";
 "welcome.plan.accessibility.per_month"= "每月";
 
 "welcome.restore.title"= "恢复未入账的购买";

@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "Potem %@";
 "signup.purchase.trials.region"= "Bezpieczne serwery w ponad 90 krajach";
 
-"signup.purchase.subscribe.now"= "Subskrybuj teraz";
 
 "signup.purchase.existing.subscription.title"= "Znaleziono subskrypcję";
 "signup.purchase.existing.subscription.message"= "Twoje konto App Store ma już aktywną subskrypcję Private Internet Access. Przywróć ją, aby uzyskać dane swojego konta, zamiast dokonywać ponownego zakupu.";
@@ -609,13 +608,12 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.login.error.unauthorized"= "Twoja nazwa użytkownika i hasło są nieprawidłowe.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Nasz serwer jest obecnie niedostępny. Spróbuj ponownie później.";
+"welcome.login.error.expired"= "Twoje konto wygasło. Wykup ponownie subskrypcję.";
 "welcome.login.receipt.button"= "Zaloguj się, używając pokwitowania zakupu";
 "welcome.login.magic.link.title"= "Zaloguj się, używając sekretnego linku z e-maila";
 "welcome.login.magic.link.response"= "Link do logowania wysłaliśmy e-mailem,";
 "welcome.login.magic.link.send"= "Wyślij link";
 
-"welcome.purchase.title"= "Wybierz plan VPN";
-"welcome.purchase.subtitle"= "30-dniowej gwarancji zwrotu pieniędzy";
 "welcome.purchase.email.placeholder"= "Adres e-mail";
 "welcome.purchase.continue"= "Kontynuuj";
 "welcome.purchase.error.connectivity.title"= "Błąd połączenia";
@@ -623,18 +621,12 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.purchase.email.why"= "Twój e-mail jest nam potrzebny do przesłania Ci nazwy użytkownika i hasła,";
 "welcome.purchase.submit"= "Wyślij";
 
-"welcome.upgrade.header"= "Witaj ponownie!";
-"welcome.upgrade.title"= "Aby korzystać z Private Internet Access, musisz odnowić swoją subskrypcję.";
-"welcome.upgrade.renew.now"= "Odnów teraz";
 
 "welcome.redeem.title"= "Wykorzystaj kartę podarunkową";
-"welcome.redeem.accessibility.back"= "Wstecz";
 
 "welcome.plan.monthly.title"= "Miesięcznie";
 "welcome.plan.yearly.title"= "Rocznie";
-"welcome.plan.yearly.detail_format"= "%@ rocznie";
 "welcome.plan.price_format"= "%@/msc.";
-"welcome.plan.best_value"= "Najlepsza wartość";
 "welcome.plan.accessibility.per_month"= "miesięcznie";
 
 "welcome.restore.title"= "Przywróć pominięty zakup";

@@ -34,7 +34,6 @@ private let log = PIALogger.logger(for: SideMenuCoordinator.self)
 final class SideMenuCoordinator: @MainActor FlowCoordinator {
     enum Output {
         case show(SideMenu.Destination)
-        case upgradeTrial
     }
 
     private weak var split: UISplitViewController?
@@ -68,8 +67,8 @@ final class SideMenuCoordinator: @MainActor FlowCoordinator {
             hideOverlay()
             subject.send(.show(destination))
         case .upgradeTrial:
-            hideOverlay()
-            subject.send(.upgradeTrial)
+            // A trial account upgrades by signing up again from the paywall.
+            Task { await Self.logout() }
         case .open(let website):
             UIApplication.shared.open(website.url)
         case .manageSubscription:

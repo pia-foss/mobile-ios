@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "Dann %@";
 "signup.purchase.trials.region"= "Sichere Server in über 90 Ländern";
 
-"signup.purchase.subscribe.now"= "Jetzt abonnieren";
 
 "signup.purchase.existing.subscription.title"= "Abonnement gefunden";
 "signup.purchase.existing.subscription.message"= "Ihr App Store-Konto verfügt bereits über ein aktives Private Internet Access-Abonnement. Stellen Sie es wieder her, um Ihre Kontodaten zu erhalten, anstatt erneut zu kaufen.";
@@ -609,13 +608,12 @@ Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Da
 "welcome.login.error.unauthorized"= "Dein Benutzername oder Passwort ist falsch.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Unser Server ist derzeit nicht verfügbar. Bitte versuche es später erneut.";
+"welcome.login.error.expired"= "Dein Konto ist abgelaufen. Bitte schließe erneut ein Abonnement ab.";
 "welcome.login.receipt.button"= "Anmeldung mit Kaufbeleg";
 "welcome.login.magic.link.title"= "Anmeldung mit magischem E-Mail-Link";
 "welcome.login.magic.link.response"= "Bitte überprüfen Sie Ihre E-Mail auf einen Login-Link.";
 "welcome.login.magic.link.send"= "Link senden";
 
-"welcome.purchase.title"= "VPN-Tarif auswählen";
-"welcome.purchase.subtitle"= "30-Tage-Geld-zurück-Garantie";
 "welcome.purchase.email.placeholder"= "E-Mail-Adresse";
 "welcome.purchase.continue"= "Weiter";
 "welcome.purchase.error.connectivity.title"= "Verbindungsfehler";
@@ -623,18 +621,12 @@ Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Da
 "welcome.purchase.email.why"= "Wir benötigen Ihre E-Mail, um Ihren Benutzernamen und Ihr Passwort zu senden.";
 "welcome.purchase.submit"= "Senden";
 
-"welcome.upgrade.header"= "Willkommen zurück!";
-"welcome.upgrade.title"= "Sie müssen Ihr Abonnement erneuern, um Private Internet Access nutzen zu können.";
-"welcome.upgrade.renew.now"= "Jetzt erneuern";
 
 "welcome.redeem.title"= "Geschenkkarte einlösen";
-"welcome.redeem.accessibility.back"= "Zurück";
 
 "welcome.plan.monthly.title"= "Monatlich";
 "welcome.plan.yearly.title"= "Jährlich";
-"welcome.plan.yearly.detail_format"= "%@ pro Jahr";
 "welcome.plan.price_format"= "%@/Monat";
-"welcome.plan.best_value"= "Bestpreis";
 "welcome.plan.accessibility.per_month"= "pro Monat";
 
 "welcome.restore.title"= "Nicht gutgeschriebenen Kauf wiederherstellen";

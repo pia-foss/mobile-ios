@@ -1367,10 +1367,6 @@ public enum L10n {
           public static let title = L10n.tr("Localizable", "signup.purchase.restore.empty.title", fallback: "No subscription found")
         }
       }
-      public enum Subscribe {
-        /// Subscribe now
-        public static let now = L10n.tr("Localizable", "signup.purchase.subscribe.now", fallback: "Subscribe now")
-      }
       public enum Trials {
         /// Start your 7-day free trial
         public static let intro = L10n.tr("Localizable", "signup.purchase.trials.intro", fallback: "Start your 7-day free trial")
@@ -1861,6 +1857,8 @@ public enum L10n {
       public enum Error {
         /// Our server is unavailable at the moment. Please try again later.
         public static let backendUnavailable = L10n.tr("Localizable", "welcome.login.error.backendUnavailable", fallback: "Our server is unavailable at the moment. Please try again later.")
+        /// Your account has expired. Please subscribe again.
+        public static let expired = L10n.tr("Localizable", "welcome.login.error.expired", fallback: "Your account has expired. Please subscribe again.")
         /// Too many failed login attempts with this username. Please try again after %@ second(s).
         public static func throttled(_ p1: Any) -> String {
           return L10n.tr("Localizable", "welcome.login.error.throttled", String(describing: p1), fallback: "Too many failed login attempts with this username. Please try again after %@ second(s).")
@@ -1900,8 +1898,6 @@ public enum L10n {
       }
     }
     public enum Plan {
-      /// Best value
-      public static let bestValue = L10n.tr("Localizable", "welcome.plan.best_value", fallback: "Best value")
       /// %@/mo
       public static func priceFormat(_ p1: Any) -> String {
         return L10n.tr("Localizable", "welcome.plan.price_format", String(describing: p1), fallback: "%@/mo")
@@ -1915,10 +1911,6 @@ public enum L10n {
         public static let title = L10n.tr("Localizable", "welcome.plan.monthly.title", fallback: "Monthly")
       }
       public enum Yearly {
-        /// %@ per year
-        public static func detailFormat(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "welcome.plan.yearly.detail_format", String(describing: p1), fallback: "%@ per year")
-        }
         /// Yearly
         public static let title = L10n.tr("Localizable", "welcome.plan.yearly.title", fallback: "Yearly")
       }
@@ -1928,10 +1920,6 @@ public enum L10n {
       public static let `continue` = L10n.tr("Localizable", "welcome.purchase.continue", fallback: "Continue")
       /// Submit
       public static let submit = L10n.tr("Localizable", "welcome.purchase.submit", fallback: "Submit")
-      /// 30-day money back guarantee
-      public static let subtitle = L10n.tr("Localizable", "welcome.purchase.subtitle", fallback: "30-day money back guarantee")
-      /// Select a VPN plan
-      public static let title = L10n.tr("Localizable", "welcome.purchase.title", fallback: "Select a VPN plan")
       public enum Confirm {
         public enum Form {
           /// Enter your email address
@@ -1954,10 +1942,6 @@ public enum L10n {
     public enum Redeem {
       /// Redeem gift card
       public static let title = L10n.tr("Localizable", "welcome.redeem.title", fallback: "Redeem gift card")
-      public enum Accessibility {
-        /// Back
-        public static let back = L10n.tr("Localizable", "welcome.redeem.accessibility.back", fallback: "Back")
-      }
     }
     public enum Restore {
       /// CONFIRM
@@ -1969,16 +1953,6 @@ public enum L10n {
       public enum Email {
         /// Email address
         public static let placeholder = L10n.tr("Localizable", "welcome.restore.email.placeholder", fallback: "Email address")
-      }
-    }
-    public enum Upgrade {
-      /// Welcome Back!
-      public static let header = L10n.tr("Localizable", "welcome.upgrade.header", fallback: "Welcome Back!")
-      /// In order to use Private Internet Access, you’ll need to renew your subscription.
-      public static let title = L10n.tr("Localizable", "welcome.upgrade.title", fallback: "In order to use Private Internet Access, you’ll need to renew your subscription.")
-      public enum Renew {
-        /// Renew now
-        public static let now = L10n.tr("Localizable", "welcome.upgrade.renew.now", fallback: "Renew now")
       }
     }
   }

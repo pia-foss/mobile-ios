@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "ثم %@";
 "signup.purchase.trials.region"= "خوادم آمنة في أكثر من 90 دولة";
 
-"signup.purchase.subscribe.now"= "اشتراك الآن";
 
 "signup.purchase.existing.subscription.title"= "تم العثور على اشتراك";
 "signup.purchase.existing.subscription.message"= "يحتوي حساب App Store الخاص بك بالفعل على اشتراك نشط في Private Internet Access. استعده للحصول على تفاصيل حسابك بدلاً من الشراء مرة أخرى.";
@@ -609,13 +608,12 @@
 "welcome.login.error.unauthorized"= "اسم المستخدم أو كلمة المرور غير صحيحة.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "خادمنا غير متاح في الوقت الحالي. يرجى المحاولة مرة أخرى لاحقاً.";
+"welcome.login.error.expired"= "انتهت صلاحية حسابك. يرجى الاشتراك مرة أخرى.";
 "welcome.login.receipt.button"= "تسجيل الدخول باستخدام إيصال الشراء";
 "welcome.login.magic.link.title"= "تسجيل الدخول باستخدام رابط البريد الإلكتروني السحري";
 "welcome.login.magic.link.response"= "يرجى إلقاء نظرة على بريدك الإلكتروني للحصول على رابط تسجيل الدخول.";
 "welcome.login.magic.link.send"= "إرسال الرابط";
 
-"welcome.purchase.title"= "حدد خطة VPN";
-"welcome.purchase.subtitle"= "ضمان استرداد المال لمدة 7 أيام";
 "welcome.purchase.email.placeholder"= "البريد الإلكتروني";
 "welcome.purchase.continue"= "متابعة";
 "welcome.purchase.error.connectivity.title"= "فشل الاتصال";
@@ -623,18 +621,12 @@
 "welcome.purchase.email.why"= "نحتاج إلى بريدك الإلكتروني لإرسال اسم المستخدم وكلمة المرور.";
 "welcome.purchase.submit"= "إرسال";
 
-"welcome.upgrade.header"= "مرحبًا بعودتك!";
-"welcome.upgrade.title"= "لاستخدام Private Internet Access، تحتاج إلى تجديد اشتراكك.";
-"welcome.upgrade.renew.now"= "تجديد الآن";
 
 "welcome.redeem.title"= "استلم محتويات بطاقة هدية";
-"welcome.redeem.accessibility.back"= "عودة";
 
 "welcome.plan.monthly.title"= "شهريًا";
 "welcome.plan.yearly.title"= "سنويًا";
-"welcome.plan.yearly.detail_format"= "%@ في السنة";
 "welcome.plan.price_format"= "%@ / شهر";
-"welcome.plan.best_value"= "أفضل قيمة";
 "welcome.plan.accessibility.per_month"= "في الشهر";
 
 "welcome.restore.title"= "استرداد الشراء غير المقيد في الحساب";

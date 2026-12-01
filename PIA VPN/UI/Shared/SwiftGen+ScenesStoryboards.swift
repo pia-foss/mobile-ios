@@ -25,13 +25,6 @@ internal enum StoryboardScene {
 
     internal static let initialScene = InitialSceneType<UIKit.UINavigationController>(storyboard: Self.self)
   }
-  internal enum Welcome: StoryboardType {
-    internal static let storyboardName = "Welcome"
-
-    internal static let piaWelcomeViewController = SceneType<PIAWelcomeViewController>(storyboard: Self.self, identifier: "PIAWelcomeViewController")
-
-    internal static let purchaseViewController = SceneType<PurchaseViewController>(storyboard: Self.self, identifier: "PurchaseViewController")
-  }
 }
 // swiftlint:enable explicit_type_interface identifier_name line_length type_body_length type_name
 

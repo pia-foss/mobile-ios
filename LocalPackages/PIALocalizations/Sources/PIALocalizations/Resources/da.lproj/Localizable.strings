@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "Derefter %@";
 "signup.purchase.trials.region"= "Sikre servere i over 90 lande";
 
-"signup.purchase.subscribe.now"= "Tilmeld nu";
 
 "signup.purchase.existing.subscription.title"= "Abonnement fundet";
 "signup.purchase.existing.subscription.message"= "Din App Store-konto har allerede et aktivt Private Internet Access-abonnement. Gendan det for at få dine kontooplysninger i stedet for at købe igen.";
@@ -609,13 +608,12 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "welcome.login.error.unauthorized"= "Dit brugernavn eller kodeord er forkert.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Vores server er i øjeblikket utilgængelig. Prøv igen senere.";
+"welcome.login.error.expired"= "Din konto er udløbet. Abonnér venligst igen.";
 "welcome.login.receipt.button"= "Log på med købskvittering";
 "welcome.login.magic.link.title"= "Log ind ved hjælp af magisk e-maillink";
 "welcome.login.magic.link.response"= "Se i din e-mail for et login-link.";
 "welcome.login.magic.link.send"= "Send link";
 
-"welcome.purchase.title"= "Vælg en VPN-plan";
-"welcome.purchase.subtitle"= "30-dages pengene tilbage garanti";
 "welcome.purchase.email.placeholder"= "E-mailadresse";
 "welcome.purchase.continue"= "Fortsæt";
 "welcome.purchase.error.connectivity.title"= "Forbindelsesfejl";
@@ -623,18 +621,12 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "welcome.purchase.email.why"= "Vi har brug for din e-mail for at sende dit brugernavn og din adgangskode.";
 "welcome.purchase.submit"= "Indsend";
 
-"welcome.upgrade.header"= "Velkommen tilbage!";
-"welcome.upgrade.title"= "For at bruge Private Internet Access skal du forny dit abonnement.";
-"welcome.upgrade.renew.now"= "Forny nu";
 
 "welcome.redeem.title"= "Indløs gavekort";
-"welcome.redeem.accessibility.back"= "Tilbage";
 
 "welcome.plan.monthly.title"= "Månedligt";
 "welcome.plan.yearly.title"= "Årligt";
-"welcome.plan.yearly.detail_format"= "%@ per år";
 "welcome.plan.price_format"= "%@/mdr";
-"welcome.plan.best_value"= "Bedste værdi";
 "welcome.plan.accessibility.per_month"= "per måned";
 
 "welcome.restore.title"= "Gendan ukrediteret køb";

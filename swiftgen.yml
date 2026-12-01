@@ -10,7 +10,6 @@ strings:
 ib:
     inputs:
         - PIA VPN/UI/Storyboards/en.lproj/Main.storyboard
-        - PIA VPN/UI/Storyboards/Welcome.storyboard
         - PIA VPN/UI/Storyboards/Signup.storyboard
     outputs:
         templatePath: Resources/SwiftGen/ib/scenes-swift5.stencil

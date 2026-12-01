@@ -559,7 +559,6 @@
 "signup.purchase.trials.price.after"= "以後%@";
 "signup.purchase.trials.region"= "90ヶ国以上に安全なサーバー";
 
-"signup.purchase.subscribe.now"= "今すぐ定期購読を購入";
 
 "signup.purchase.existing.subscription.title"= "サブスクリプションが見つかりました";
 "signup.purchase.existing.subscription.message"= "お使いのApp Storeアカウントには、有効なPrivate Internet Accessのサブスクリプションが既に存在します。再度購入する代わりに復元してアカウント情報を取得してください。";
@@ -610,13 +609,12 @@
 "welcome.login.error.unauthorized"= "ユーザー名またはパスワードが間違っています。";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "現在、サーバーは利用できません。後でもう一度お試しください。";
+"welcome.login.error.expired"= "アカウントの有効期限が切れました。もう一度ご購読ください。";
 "welcome.login.receipt.button"= "購入領収書を使用してログイン";
 "welcome.login.magic.link.title"= "魔法のメールリンクを使用してログイン";
 "welcome.login.magic.link.response"= "ログインリンクについては、メールを確認してください。";
 "welcome.login.magic.link.send"= "リンクを送信";
 
-"welcome.purchase.title"= "VPNプランを選択";
-"welcome.purchase.subtitle"= "30日間返金保証";
 "welcome.purchase.email.placeholder"= "メールアドレス";
 "welcome.purchase.continue"= "続行";
 "welcome.purchase.error.connectivity.title"= "接続エラー";
@@ -624,18 +622,12 @@
 "welcome.purchase.email.why"= "ユーザー名とパスワードを送信するためのメールアドレスを入力してください。";
 "welcome.purchase.submit"= "送信";
 
-"welcome.upgrade.header"= "お帰りなさい！";
-"welcome.upgrade.title"= "Private Internet Accessのご利用を継続するには、サブスクリプションを更新する必要があります。";
-"welcome.upgrade.renew.now"= "今すぐ更新";
 
 "welcome.redeem.title"= "ギフトカード引換え";
-"welcome.redeem.accessibility.back"= "戻る";
 
 "welcome.plan.monthly.title"= "月間";
 "welcome.plan.yearly.title"= "年間";
-"welcome.plan.yearly.detail_format"= "年間%@";
 "welcome.plan.price_format"= "%@/月";
-"welcome.plan.best_value"= "最もお得";
 "welcome.plan.accessibility.per_month"= "月々";
 
 "welcome.restore.title"= "追加されていない更新を復元";

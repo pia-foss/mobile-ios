@@ -558,7 +558,6 @@
 "signup.purchase.trials.price.after"= "После этого %@";
 "signup.purchase.trials.region"= "Защищенные серверы в более чем 90 странах";
 
-"signup.purchase.subscribe.now"= "Подписаться";
 
 "signup.purchase.existing.subscription.title"= "Подписка найдена";
 "signup.purchase.existing.subscription.message"= "На вашем аккаунте App Store уже есть активная подписка Private Internet Access. Восстановите её, чтобы получить данные своей учетной записи, вместо повторной покупки.";
@@ -609,13 +608,12 @@
 "welcome.login.error.unauthorized"= "Неправильное имя пользователя или пароль.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Наш сервер в настоящее время недоступен. Пожалуйста, повторите попытку позже.";
+"welcome.login.error.expired"= "Срок действия вашей учетной записи истек. Пожалуйста, оформите подписку снова.";
 "welcome.login.receipt.button"= "Выполните вход по квитанции о покупке";
 "welcome.login.magic.link.title"= "Войти через волшебную ссылку из письма";
 "welcome.login.magic.link.response"= "Поищите ссылку для входа в письме.";
 "welcome.login.magic.link.send"= "Отправить ссылку";
 
-"welcome.purchase.title"= "Выберите план VPN";
-"welcome.purchase.subtitle"= "30-дневная гарантия возврата денег";
 "welcome.purchase.email.placeholder"= "Адрес эл. почты";
 "welcome.purchase.continue"= "Продолжить";
 "welcome.purchase.error.connectivity.title"= "Ошибка подключения";
@@ -623,18 +621,12 @@
 "welcome.purchase.email.why"= "Нам нужен ваш электронный адрес, чтобы мы могли прислать вам имя пользователя и пароль.";
 "welcome.purchase.submit"= "Отправить";
 
-"welcome.upgrade.header"= "С возвращением!";
-"welcome.upgrade.title"= "Чтобы пользоваться  Private Internet Access, вам необходимо продлить подписку.";
-"welcome.upgrade.renew.now"= "Продлить";
 
 "welcome.redeem.title"= "Исп-ть подарочную карту";
-"welcome.redeem.accessibility.back"= "Назад";
 
 "welcome.plan.monthly.title"= "Ежемесячно";
 "welcome.plan.yearly.title"= "Ежегодно";
-"welcome.plan.yearly.detail_format"= "%@ в год";
 "welcome.plan.price_format"= "%@/мес.";
-"welcome.plan.best_value"= "Максимальная выгода";
 "welcome.plan.accessibility.per_month"= "в месяц";
 
 "welcome.restore.title"= "Восстановить непроведенную покупку";
