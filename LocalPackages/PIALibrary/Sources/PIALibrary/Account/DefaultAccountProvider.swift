@@ -623,7 +623,7 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
                 return
             }
 
-            Task { [weak self] in
+            Task { @MainActor [weak self] in
                 guard let self else { return }
 
                 if case .failure(let error) = await self.listPlanProducts() {
