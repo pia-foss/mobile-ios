@@ -48,8 +48,8 @@ struct KapePlatformSDKTunnelSettingsTests {
     private func makeAccount(
         vpnToken: String?,
         splitsIntoUserPass: Bool = true
-    ) -> EphemeralAccountProvider {
-        let account = EphemeralAccountProvider()
+    ) -> StubAccountProvider {
+        let account = StubAccountProvider()
         account.isLoggedIn = true
         account.vpnToken = vpnToken
         if let vpnToken, splitsIntoUserPass {

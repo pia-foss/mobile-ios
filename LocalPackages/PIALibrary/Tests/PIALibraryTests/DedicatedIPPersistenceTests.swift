@@ -172,7 +172,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeLoggedInProvider() -> DefaultServerProvider {
-        let account = EphemeralAccountProvider()
+        let account = StubAccountProvider()
         account.isLoggedIn = true
         Client.providers.accountProvider = account
 

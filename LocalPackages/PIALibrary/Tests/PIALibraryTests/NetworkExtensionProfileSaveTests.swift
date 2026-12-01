@@ -41,7 +41,7 @@
             Client.database = Client.Database(group: "group.com.privateinternetaccess")
             Client.providers.vpnProvider = MockVPNProvider()
 
-            let account = EphemeralAccountProvider()
+            let account = StubAccountProvider()
             account.isLoggedIn = true
             account.vpnToken = "USER:PASS"
             account.vpnTokenUsername = "USER"
