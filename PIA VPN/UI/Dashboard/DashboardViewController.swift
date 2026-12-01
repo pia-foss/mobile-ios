@@ -1103,7 +1103,7 @@ final class DashboardViewController: AutolayoutViewController {
 
 extension DashboardViewController: PIAWelcomeViewControllerDelegate {
     func welcomeController(_ welcomeController: PIAWelcomeViewController, didLoginWith user: UserAccount, topViewController: UIViewController) {
-        showVPNModal(target: topViewController)
+        showVPNModal(target: topViewController, thenClose: welcomeController)
     }
 
     func welcomeController(_ welcomeController: PIAWelcomeViewController, didSignupWith user: UserAccount, topViewController: UIViewController) {
@@ -1113,7 +1113,7 @@ extension DashboardViewController: PIAWelcomeViewControllerDelegate {
             Client.providers.accountProvider.currentUser = user
         }
 
-        showVPNModal(target: topViewController)
+        showVPNModal(target: topViewController, thenClose: welcomeController)
     }
 
     func welcomeControllerDidCancel(_ welcomeController: PIAWelcomeViewController) {
@@ -1123,6 +1123,19 @@ extension DashboardViewController: PIAWelcomeViewControllerDelegate {
     private func showVPNModal(target: UIViewController) {
         let coordinator = VPNPermissionCoordinator(presenter: target)
         Task { await coordinator.startAsync() }
+    }
+
+    /// The purchase flow the dashboard presented (trial upgrade) ends on its last screen; nothing
+    /// else closes it, so it is dismissed once the VPN permission is settled.
+    private func showVPNModal(target: UIViewController, thenClose welcomeController: PIAWelcomeViewController) {
+        let coordinator = VPNPermissionCoordinator(presenter: target)
+        Task { [weak welcomeController] in
+            await coordinator.startAsync()
+            // From whatever presented the flow: dismissing the welcome screen itself would only
+            // close what it presented on top (the sign-up screens), leaving the purchase screen up.
+            let flow = welcomeController?.navigationController ?? welcomeController
+            flow?.presentingViewController?.dismiss(animated: true)
+        }
     }
 }
 
