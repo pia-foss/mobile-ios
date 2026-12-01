@@ -146,15 +146,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
         return accessedDatabase.secure.passwordReference(for: username)
     }
 
-    #if os(iOS) || os(tvOS)
-        public var lastSignupRequest: SignupRequest? {
-            guard let email = accessedDatabase.plain.lastSignupEmail else {
-                return nil
-            }
-            return SignupRequest(email: email)
-        }
-    #endif
-
     private func updateUsernamePassword() {
         if let token = self.vpnToken {
             let tokenComponents = token.components(separatedBy: ":")
@@ -519,8 +510,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
                 return
             }
 
-            accessedDatabase.plain.lastSignupEmail = request.email
-
             // A new IAP transaction starts processing (Kape verification path).
             ServiceQualityManager.shared.iapProcessingPurchaseEvent(origin: .signup)
 
@@ -535,7 +524,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
                     accessedStore.finishTransaction(transaction, success: true)
                 }
 
-                accessedDatabase.plain.lastSignupEmail = nil
                 accessedDatabase.secure.setPublicUsername(credentials.username)
                 accessedDatabase.secure.setUsername(credentials.username)
                 accessedDatabase.secure.setPassword(credentials.password, for: credentials.username)
@@ -597,7 +585,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
                 accessedStore.finishTransaction(transaction, success: true)
             }
 
-            accessedDatabase.plain.lastSignupEmail = nil
             updateUsernamePassword()
 
             guard let accountInfo = try? await webServices.info() else {

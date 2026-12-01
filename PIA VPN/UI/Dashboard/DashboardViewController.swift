@@ -205,9 +205,6 @@ final class DashboardViewController: AutolayoutViewController {
             return
         }
 
-        // give up pending signup if logged in
-        TransientState.didRetryPendingSignup = true
-
         // allows CollectionView updates when visible
         addCollectionViewObservers()
 
@@ -489,7 +486,6 @@ final class DashboardViewController: AutolayoutViewController {
         var preset = AppConfiguration.Welcome.defaultPreset()
         preset.pages = .purchase
         preset.allowsCancel = true
-        preset.shouldRecoverPendingSignup = false
         preset.isEphemeral = true
         preset.openFromDashboard = true
 

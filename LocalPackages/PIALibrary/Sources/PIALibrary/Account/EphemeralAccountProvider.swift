@@ -48,10 +48,6 @@ final class EphemeralAccountProvider: AccountProvider, ProvidersAccess, InAppAcc
         return nil
     }
 
-    var lastSignupRequest: SignupRequest? {
-        return nil
-    }
-
     func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {
         log.error("Not implemented")
     }

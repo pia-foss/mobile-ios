@@ -26,8 +26,6 @@ import PIALocalizations
 import PIAUIKit
 import UIKit
 
-private let log = PIALogger.logger(for: PIAWelcomeViewController.self)
-
 /**
  The welcome view controller is a graphic gateway to the PIA services.
  */
@@ -37,7 +35,6 @@ public class PIAWelcomeViewController: AutolayoutViewController, WelcomeCompleti
 
     var preset = Preset()  // TODO: should be made private when segue navigation is removed
 
-    private var pendingSignupRequest: SignupRequest?
     weak var delegate: PIAWelcomeViewControllerDelegate?
 
     /**
@@ -95,31 +92,9 @@ public class PIAWelcomeViewController: AutolayoutViewController, WelcomeCompleti
         }
     }
 
-    /// :nodoc:
-    public override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-
-        tryRecoverSignupProcess()
-    }
-
     // MARK: Actions
     @objc private func cancelClicked(_ sender: Any?) {
         delegate?.welcomeControllerDidCancel(self)
-    }
-
-    private func tryRecoverSignupProcess() {
-        guard preset.shouldRecoverPendingSignup else {
-            return
-        }
-        guard let request = preset.accountProvider.lastSignupRequest else {
-            return
-        }
-        guard (pendingSignupRequest == nil) else {
-            return
-        }
-
-        pendingSignupRequest = request
-        perform(segue: StoryboardSegue.Welcome.signupViaRecoverSegue)
     }
 
     /// :nodoc:
@@ -130,25 +105,6 @@ public class PIAWelcomeViewController: AutolayoutViewController, WelcomeCompleti
                 accountProvider: preset.accountProvider,
                 pages: preset.pages,
                 completionDelegate: self,
-            )
-        }
-        // recover pending signup
-        else if (segue.identifier == StoryboardSegue.Welcome.signupViaRecoverSegue.rawValue) {
-            let nav = segue.destination as! UINavigationController
-            let vc = nav.topViewController as! SignupInProgressViewController
-
-            guard let request = pendingSignupRequest else {
-                log.error("pendingSignupRequest is not set in PIAWelcomeViewController")
-                return
-            }
-            var metadata = SignupMetadata(email: request.email)
-            metadata.title = L10n.Signup.InProgress.title
-            metadata.bodySubtitle = L10n.Signup.InProgress.message
-            vc.config = SignupInProgressViewController.Config(
-                metadata: metadata,
-                accountProvider: preset.accountProvider,
-                signupRequest: request,
-                completionDelegate: nil,
             )
         }
     }

@@ -61,7 +61,6 @@ import XCTest
         var vpnTokenUsername: String?
         var vpnTokenPassword: String?
         var currentPasswordReference: Data?
-        var lastSignupRequest: SignupRequest?
 
         func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
         func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?) {}

@@ -223,7 +223,6 @@ final class LoginCoordinator: @MainActor FlowCoordinator {
         var preset = AppConfiguration.Welcome.defaultPreset()
         preset.pages = .purchase
         preset.isExpired = true
-        preset.shouldRecoverPendingSignup = false
 
         let controller = StoryboardScene.Welcome.piaWelcomeViewController.instantiate()
         controller.preset = preset

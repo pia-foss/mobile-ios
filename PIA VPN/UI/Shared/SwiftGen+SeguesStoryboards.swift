@@ -20,10 +20,7 @@ internal enum StoryboardSegue {
         case unwindInternetUnreachableSegueIdentifier = "UnwindInternetUnreachableSegueIdentifier"
     }
     internal enum Welcome: String, SegueType {
-        case loginAccountSegue = "LoginAccountSegue"
-        case restorePurchaseSegue = "RestorePurchaseSegue"
         case signupViaPurchaseSegue = "SignupViaPurchaseSegue"
-        case signupViaRecoverSegue = "SignupViaRecoverSegue"
     }
 }
 // swiftlint:enable explicit_type_interface identifier_name line_length type_body_length type_name

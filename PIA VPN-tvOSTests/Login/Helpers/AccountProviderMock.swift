@@ -25,7 +25,6 @@ final class AccountProviderMock: AccountProvider {
     var vpnTokenPassword: String?
     var publicUsername: String?
     var currentPasswordReference: Data?
-    var lastSignupRequest: SignupRequest?
 
     private let userResult: UserAccount?
     private let errorResult: Error?
