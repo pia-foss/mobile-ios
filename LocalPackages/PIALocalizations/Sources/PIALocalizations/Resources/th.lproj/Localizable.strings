@@ -534,8 +534,6 @@
 
 "signup.success.title"= "ซื้อสำเร็จ";
 "signup.success.message_format"= "ขอบคุณที่สมัครสมาชิกกับเรา เราได้ส่งชื่อผู้ใช้และรหัสผ่านไปยังอีเมลของคุณแล้วที่ %@";
-"signup.success.redeem.title"= "คืนบัตรเสร็จสมบูรณ์!";
-"signup.success.redeem.message"= "คุณจะได้รับอีเมลพร้อมชื่อผู้ใช้และรหัสผ่านในไม่ช้า\n\nข้อมูลการล็อกอิน";
 "signup.success.username.caption"= "ชื่อผู้ใช้";
 "signup.success.password.caption"= "รหัสผ่าน";
 "signup.success.submit"= "เริ่มใช้งาน";
@@ -629,7 +627,6 @@
 "welcome.purchase.confirm.form.email"= "กรุณากรอกอีเมลของคุณ";
 "welcome.purchase.email.why"= "โปรดแจ้งอีเมลสำหรับส่งชื่อผู้ใช้และรหัสผ่านของคุณ";
 "welcome.purchase.submit"= "ส่ง";
-"welcome.purchase.or"= "หรือ";
 
 "welcome.upgrade.header"= "ยินดีต้อนรับกลับมา!";
 "welcome.upgrade.title"= "หากต้องการใช้ Private Internet Access คุณจะต้องต่ออายุสมาชิกของคุณ";
@@ -662,7 +659,6 @@
 "welcome.gdpr.usage.data.description"= "ที่อยู่อีเมลใช้ในการส่งข้อมูลการสมัครสมาชิก การยืนยันการชำระเงิน การติดต่อกับลูกค้า และข้อเสนอส่งเสริมการขาย Private Internet Access เท่านั้น";
 "welcome.gdpr.accept.button.title"= "ยอมรับและดำเนินการต่อ";
 
-"welcome.update.account.email.error"= "ไม่สามารถแก้ไขอีเมลบัญชีได้";
 
 // PLATFORM SDK MIGRATION
 

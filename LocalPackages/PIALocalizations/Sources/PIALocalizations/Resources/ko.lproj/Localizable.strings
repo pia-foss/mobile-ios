@@ -534,8 +534,6 @@
 
 "signup.success.title"= "구매 완료";
 "signup.success.message_format"= "회원으로 가입해 주셔서 감사합니다. 계정 사용자명과 비밀번호를 귀하의 이메일 주소(%@)로 발송했습니다.";
-"signup.success.redeem.title"= "카드 사용 성공";
-"signup.success.redeem.message"= "사용자 이름 및 비밀번호가 담긴 이메일을 곧 보내드리겠습니다.\n\n귀하의 로그인 정보";
 "signup.success.username.caption"= "사용자 이름";
 "signup.success.password.caption"= "비밀번호";
 "signup.success.submit"= "시작하기";
@@ -629,7 +627,6 @@
 "welcome.purchase.confirm.form.email"= "이메일 주소를 입력하세요";
 "welcome.purchase.email.why"= "사용자 이름 및 비밀번호를 보내 드리면 고객님의 이메일 주소가 필요합니다.";
 "welcome.purchase.submit"= "제출";
-"welcome.purchase.or"= "또는";
 
 "welcome.upgrade.header"= "다시 오신 걸 환영합니다!";
 "welcome.upgrade.title"= "Private Internet Access를 사용하려면 구독을 갱신하셔야 합니다.";
@@ -662,7 +659,6 @@
 "welcome.gdpr.usage.data.description"= "이메일 주소는 구독 정보, 결제 확인, 고객 공지 사항 및 Private Internet Access 프로모션 정보를 보내는 데에만 사용됩니다.";
 "welcome.gdpr.accept.button.title"= "동의 및 계속";
 
-"welcome.update.account.email.error"= "계정 이메일을 수정하지 못했습니다";
 
 // PLATFORM SDK MIGRATION
 

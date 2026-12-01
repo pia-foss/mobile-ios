@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Zakup zakończony";
 "signup.success.message_format"= "Dziękujemy za rejestrację. Przesłaliśmy Twoją nazwę użytkownika i hasło na Twój adres e-mail: %@";
-"signup.success.redeem.title"= "Karta została wymieniona";
-"signup.success.redeem.message"= "Wkrótce otrzymasz e-mail z nazwą użytkownika i hasłem.\n\nTwoje dane do logowania";
 "signup.success.username.caption"= "Nazwa użytkownika";
 "signup.success.password.caption"= "Hasło";
 "signup.success.submit"= "Rozpocznij";
@@ -629,7 +627,6 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.purchase.confirm.form.email"= "Podaj swój adres e-mail";
 "welcome.purchase.email.why"= "Twój e-mail jest nam potrzebny do przesłania Ci nazwy użytkownika i hasła,";
 "welcome.purchase.submit"= "Wyślij";
-"welcome.purchase.or"= "lub";
 
 "welcome.upgrade.header"= "Witaj ponownie!";
 "welcome.upgrade.title"= "Aby korzystać z Private Internet Access, musisz odnowić swoją subskrypcję.";
@@ -662,7 +659,6 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.gdpr.usage.data.description"= "Adres e-mail; używany go do wysyłania informacji o subskrypcji, potwierdzeń płatności, korespondencji z klientami i wysyłania ofert promocyjnych wyłącznie Private Internet Access";
 "welcome.gdpr.accept.button.title"= "Zaakceptuj i kontynuuj";
 
-"welcome.update.account.email.error"= "Nie udało się zmienić adresu e-mail konta";
 
 // PLATFORM SDK MIGRATION
 

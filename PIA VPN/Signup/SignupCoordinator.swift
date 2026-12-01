@@ -200,9 +200,9 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
 
     /// Replaces `signupViaPurchaseSegue`.
     ///
-    /// The account's email is deliberately empty: it is collected afterwards, on
-    /// `ConfirmVPNPlanViewController`. That is the contract `SignupInProgressViewController` and the
-    /// backend already expect.
+    /// The account's email is deliberately empty: it is collected afterwards, by `showAddEmail`.
+    /// That is the contract `SignupInProgressViewController` and the backend already expect.
+    @MainActor
     private func showSignupInProgress(with transaction: any InAppTransaction) {
         let navigation = StoryboardScene.Signup.initialScene.instantiate()
         guard let controller = navigation.topViewController as? SignupInProgressViewController else {
@@ -220,9 +220,27 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
             signupRequest: SignupRequest(email: "", transaction: transaction),
             completionDelegate: self
         )
+        controller.onNeedsEmail = { [weak self, weak navigation] user in
+            guard let navigation else { return }
+            self?.showAddEmail(for: user, in: navigation)
+        }
 
         navigation.modalPresentationStyle = .fullScreen
         navigationController.present(navigation, animated: true)
+    }
+
+    /// Asks the account just created for its email; sign-up is done once that step is over.
+    @MainActor
+    private func showAddEmail(for user: UserAccount, in navigation: UINavigationController) {
+        let coordinator = AddEmailAfterPurchaseCoordinator(
+            user: user,
+            accountProvider: accountProvider,
+            navigation: navigation
+        )
+        Task { @MainActor [weak self] in
+            guard case .finished(let topViewController)? = await coordinator.startAsync() else { return }
+            self?.subject.send(.didAuthenticate(user: user, isSignup: true, topViewController: topViewController))
+        }
     }
 
     /// `Client.configuration` stores these as strings. They are compile-time constants in practice,

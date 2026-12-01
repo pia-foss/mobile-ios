@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Compra completa";
 "signup.success.message_format"= "Gracias por registrarte con nosotros. Te enviamos el nombre de usuario y contraseña de tu cuenta a tu dirección de email en %@";
-"signup.success.redeem.title"= "Tarjeta canjeada correctamente";
-"signup.success.redeem.message"= "Recibirás un mensaje de correo electrónico dentro de poco con tu nombre de usuario y contraseña.\n\nTu información de inicio de sesión";
 "signup.success.username.caption"= "Nombre de usuario";
 "signup.success.password.caption"= "Contraseña ";
 "signup.success.submit"= "Empieza";
@@ -629,7 +627,6 @@ Siempre tendrás el control. Puedes ver los datos que hemos recopilado desde los
 "welcome.purchase.confirm.form.email"= "Introduce tu dirección de correo electrónico";
 "welcome.purchase.email.why"= "Necesitamos tu dirección de correo electrónico para enviar tu nombre de usuario y tu contraseña.";
 "welcome.purchase.submit"= "Enviar";
-"welcome.purchase.or"= "o";
 
 "welcome.upgrade.header"= "¡Hola otra vez!";
 "welcome.upgrade.title"= "Para usar Private Internet Access debes renovar tu suscripción.";
@@ -662,7 +659,6 @@ Siempre tendrás el control. Puedes ver los datos que hemos recopilado desde los
 "welcome.gdpr.usage.data.description"= "La dirección de correo electrónico solo se usa para enviar información de suscripción, confirmaciones de pago, correspondencia al cliente y ofertas promocionales de Private Internet Access.";
 "welcome.gdpr.accept.button.title"= "Aceptar y continuar";
 
-"welcome.update.account.email.error"= "Error al modificar el correo electrónico de la cuenta";
 
 // PLATFORM SDK MIGRATION
 

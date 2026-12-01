@@ -139,6 +139,21 @@ final class PurchaseViewController: AutolayoutViewController, BrandableNavigatio
                 signupRequest: SignupRequest(email: email, transaction: signupTransaction),
                 completionDelegate: config.completionDelegate,
             )
+            // The app's provider, not `config.accountProvider`: on the trial upgrade that one is
+            // ephemeral and can't update the account.
+            let accountProvider = Client.providers.accountProvider
+            vc.onNeedsEmail = { [weak nav, weak completionDelegate = config.completionDelegate] user in
+                guard let nav else { return }
+                let coordinator = AddEmailAfterPurchaseCoordinator(
+                    user: user,
+                    accountProvider: accountProvider,
+                    navigation: nav
+                )
+                Task { @MainActor in
+                    guard case .finished(let topViewController)? = await coordinator.startAsync() else { return }
+                    completionDelegate?.welcomeDidSignup(withUser: user, topViewController: topViewController)
+                }
+            }
         }
     }
 

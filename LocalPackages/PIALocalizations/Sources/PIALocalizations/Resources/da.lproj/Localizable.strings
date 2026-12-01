@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Køb fuldført";
 "signup.success.message_format"= "Tak fordi du tilmeldte dig hos os. Vi har sendt dit brugernavn og kodeord til din e-mailadresse %@";
-"signup.success.redeem.title"= "Kort indløst med succes";
-"signup.success.redeem.message"= "Du modtager snart en e-mail med dit brugernavn og adgangskode.\n\nDine loginoplysninger";
 "signup.success.username.caption"= "Brugernavn";
 "signup.success.password.caption"= "Kodeord";
 "signup.success.submit"= "Kom i gang";
@@ -629,7 +627,6 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "welcome.purchase.confirm.form.email"= "Indtast din e-mailadresse";
 "welcome.purchase.email.why"= "Vi har brug for din e-mail for at sende dit brugernavn og din adgangskode.";
 "welcome.purchase.submit"= "Indsend";
-"welcome.purchase.or"= "eller";
 
 "welcome.upgrade.header"= "Velkommen tilbage!";
 "welcome.upgrade.title"= "For at bruge Private Internet Access skal du forny dit abonnement.";
@@ -662,7 +659,6 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "welcome.gdpr.usage.data.description"= "E-mailadresse bruges kun til at sende abonnementsoplysninger, betalingsbekræftelser, kundekorrespondance og salgsfremmende tilbud fra Private Internet Access.";
 "welcome.gdpr.accept.button.title"= "Accepter og fortsæt";
 
-"welcome.update.account.email.error"= "Lykkedes ikke at ændre konto-e-mail";
 
 // PLATFORM SDK MIGRATION
 

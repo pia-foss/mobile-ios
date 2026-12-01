@@ -164,7 +164,7 @@ struct AddEmailStoreTests {
 
     @Test("A failed update clears the email and explains")
     func updateFails() async throws {
-        spy.updateResult = nil
+        spy.updateSucceeds = false
         let sut = makeStore(state: .init(email: "user@example.com", hasConsented: true))
 
         sut.send(.submitTapped)
@@ -175,6 +175,83 @@ struct AddEmailStoreTests {
         #expect(sut.state.email == "")
         #expect(sut.state.alert == .updateFailed)
         #expect(sut.state.step == .form)
+    }
+
+    @Test("From the Dashboard, dismissing the failure leaves the form up to try again")
+    func dashboardFailureStaysOnForm() async {
+        let sut = makeStore(state: .init(alert: .updateFailed))
+
+        sut.send(.alertDismissed)
+        await sut.finish()
+
+        #expect(sut.state.alert == nil)
+        #expect(sut.state.step == .form)
+        #expect(spy.emittedOutputs.isEmpty)
+    }
+
+    // MARK: After a purchase
+
+    @Test("After a purchase, a successful update shows the sign-up credentials")
+    func purchaseUpdateSucceeds() async throws {
+        let sut = makeStore(state: .init(origin: .purchase, email: "user@example.com", hasConsented: true))
+
+        sut.send(.submitTapped)
+        _ = try #require(await sut.receive())
+        await sut.finish()
+
+        #expect(sut.state.step == .done(email: "user@example.com", credentials: .stub))
+    }
+
+    @Test("After a purchase, with no credentials to show, the flow finishes")
+    func purchaseWithoutCredentialsFinishes() async throws {
+        spy.credentials = nil
+        let sut = makeStore(state: .init(origin: .purchase, email: "user@example.com", hasConsented: true))
+
+        sut.send(.submitTapped)
+        #expect(try #require(await sut.receive()) == .updateSucceeded(email: "user@example.com", credentials: nil))
+        await sut.finish()
+
+        #expect(sut.state.step == .form)
+        // Stays busy so the form can't be sent again while the host moves on.
+        #expect(sut.state.isSubmitting)
+        #expect(spy.emittedOutputs == [.finished])
+    }
+
+    @Test("After a purchase, dismissing the failure carries on to the credentials")
+    func purchaseFailureContinues() async throws {
+        let sut = makeStore(state: .init(origin: .purchase, alert: .updateFailed))
+
+        sut.send(.alertDismissed)
+        #expect(try #require(await sut.receive()) == .continuedAfterFailure(credentials: .stub))
+        await sut.finish()
+
+        #expect(sut.state.alert == nil)
+        #expect(sut.state.step == .done(email: nil, credentials: .stub))
+    }
+
+    @Test("After a purchase, a failure with no credentials to show finishes")
+    func purchaseFailureWithoutCredentialsFinishes() async throws {
+        spy.credentials = nil
+        let sut = makeStore(state: .init(origin: .purchase, alert: .updateFailed))
+
+        sut.send(.alertDismissed)
+        _ = try #require(await sut.receive())
+        await sut.finish()
+
+        #expect(sut.state.step == .form)
+        #expect(spy.emittedOutputs == [.finished])
+    }
+
+    @Test("After a purchase, logging out isn't offered")
+    func purchaseCannotLogOut() async {
+        let sut = makeStore(state: .init(origin: .purchase))
+
+        sut.send(.logoutTapped)
+        await sut.finish()
+
+        #expect(!sut.state.canLogOut)
+        #expect(!sut.state.isLoggingOut)
+        #expect(spy.logoutCallCount == 0)
     }
 
     @Test("Submits while one is in flight are ignored")

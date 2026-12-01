@@ -25,8 +25,9 @@ import Foundation
 
 @MainActor
 final class AddEmailDependencySpy {
-    /// What `updateEmail` returns; `nil` fails the update.
-    var updateResult: AddEmail.Credentials? = .stub
+    var updateSucceeds = true
+    /// What `credentials` returns; `nil` skips the credentials step.
+    var credentials: AddEmail.Credentials? = .stub
     var storedAppleIDEmail: String?
     var logoutSucceeds = true
 
@@ -40,8 +41,9 @@ final class AddEmailDependencySpy {
         .init(
             updateEmail: { [self] email in
                 updatedEmails.append(email)
-                return updateResult
+                return updateSucceeds
             },
+            credentials: { [self] in credentials },
             storedAppleIDEmail: { [self] in storedAppleIDEmail },
             storeAppleIDEmail: { [self] email in storedAppleIDEmails.append(email) },
             clearTemporaryPassword: { [self] in clearPasswordCallCount += 1 },

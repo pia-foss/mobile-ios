@@ -22,13 +22,23 @@
 import Foundation
 import PIALibrary
 
-/// Asks a logged-in account with no email to set one, then shows the credentials the backend
-/// generated for it. The screen can't be dismissed until the email is set or the person logs out.
+/// Asks a logged-in account with no email to set one, then shows its credentials. The screen can't
+/// be dismissed until the email step is over.
 public enum AddEmail {}
 
 extension AddEmail {
 
-    /// The username and the password the backend reset when the email was set.
+    /// Where the screen was opened from, which decides what happens around setting the email.
+    public enum Origin: Equatable, Sendable {
+        /// The Dashboard found a logged-in account with no email. Setting it resets the password,
+        /// and the person can log out instead.
+        case dashboard
+        /// Straight after a purchase. The credentials from sign-up are shown afterwards, and a
+        /// failed update doesn't stop the person: the Dashboard asks for the email again later.
+        case purchase
+    }
+
+    /// The account's username and password.
     public struct Credentials: Equatable, Sendable {
         public var username: String
         public var password: String
@@ -41,8 +51,9 @@ extension AddEmail {
 
     public enum Step: Equatable, Sendable {
         case form
-        /// The email was set; shows the credentials sent to it.
-        case done(email: String, credentials: Credentials)
+        /// Shows the credentials. `email` is the one they were sent to, `nil` when the email could
+        /// not be set and the purchase flow carried on without it.
+        case done(email: String?, credentials: Credentials)
     }
 
     public enum Alert: Hashable, Identifiable, Sendable {
@@ -52,6 +63,7 @@ extension AddEmail {
     }
 
     public struct State: Equatable {
+        public var origin: Origin
         public var email: String
         public var emailError: Validator.EmailValidationError?
         /// Asked once per screen, then remembered for later submits.
@@ -63,7 +75,13 @@ extension AddEmail {
         public var alert: Alert?
         public var step: Step
 
+        public var isAfterPurchase: Bool { origin == .purchase }
+
+        /// Only from the Dashboard: right after a purchase there is nothing else to log in to.
+        public var canLogOut: Bool { origin == .dashboard }
+
         public init(
+            origin: Origin = .dashboard,
             email: String = "",
             emailError: Validator.EmailValidationError? = nil,
             hasConsented: Bool = false,
@@ -73,6 +91,7 @@ extension AddEmail {
             alert: Alert? = nil,
             step: Step = .form
         ) {
+            self.origin = origin
             self.email = email
             self.emailError = emailError
             self.hasConsented = hasConsented
@@ -96,8 +115,11 @@ extension AddEmail {
         /// Sign in with Apple finished; `nil` when Apple shared no email.
         case appleIDAuthorized(email: String?)
         case appleIDEmailResolved(String?)
-        case updateSucceeded(email: String, credentials: Credentials)
+        /// `credentials` is `nil` when there are none to show.
+        case updateSucceeded(email: String, credentials: Credentials?)
         case updateFailed
+        /// After a purchase, the failure alert was dismissed and the flow carries on without an email.
+        case continuedAfterFailure(credentials: Credentials?)
         case closeTapped
         case logoutTapped
         case logoutFinished(succeeded: Bool)
@@ -105,15 +127,17 @@ extension AddEmail {
 
     /// Everything the screen asks its host to do.
     public enum Output: Equatable, Sendable {
-        /// The email is set and the credentials were seen.
+        /// The email step is over and the credentials, if any, were seen.
         case finished
         /// The person logged out instead of setting an email.
         case loggedOut
     }
 
     public struct Dependencies: Sendable {
-        /// Sets the account email, which also resets its password. `nil` when the update failed.
-        public var updateEmail: @MainActor (String) async -> Credentials?
+        /// Sets the account email. `false` when the update failed.
+        public var updateEmail: @MainActor (String) async -> Bool
+        /// The credentials to show once the email step is over; `nil` skips that step.
+        public var credentials: @MainActor () -> Credentials?
         /// The email the last Sign in with Apple shared, for when Apple doesn't share it again.
         public var storedAppleIDEmail: @MainActor () -> String?
         public var storeAppleIDEmail: @MainActor (String) -> Void
@@ -123,7 +147,8 @@ extension AddEmail {
         public var emit: @MainActor (Output) -> Void
 
         public init(
-            updateEmail: @MainActor @escaping (String) async -> Credentials?,
+            updateEmail: @MainActor @escaping (String) async -> Bool,
+            credentials: @MainActor @escaping () -> Credentials?,
             storedAppleIDEmail: @MainActor @escaping () -> String?,
             storeAppleIDEmail: @MainActor @escaping (String) -> Void,
             clearTemporaryPassword: @MainActor @escaping () -> Void,
@@ -131,6 +156,7 @@ extension AddEmail {
             emit: @MainActor @escaping (Output) -> Void
         ) {
             self.updateEmail = updateEmail
+            self.credentials = credentials
             self.storedAppleIDEmail = storedAppleIDEmail
             self.storeAppleIDEmail = storeAppleIDEmail
             self.clearTemporaryPassword = clearTemporaryPassword

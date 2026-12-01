@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Purchase complete";
 "signup.success.message_format"= "Thank you for signing up with us. We have sent your account username and password at your email address at %@";
-"signup.success.redeem.title"= "Card redeemed successfully";
-"signup.success.redeem.message"= "You will receive an email shortly with your username and password.\n\nYour login details";
 "signup.success.username.caption"= "Username";
 "signup.success.password.caption"= "Password";
 "signup.success.submit"= "GET STARTED";
@@ -688,7 +686,6 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.purchase.confirm.form.email"= "Enter your email address";
 "welcome.purchase.email.why"= "We need your email to send your username and password.";
 "welcome.purchase.submit"= "Submit";
-"welcome.purchase.or"= "or";
 
 "welcome.upgrade.header"= "Welcome Back!";
 "welcome.upgrade.title"= "In order to use Private Internet Access, you’ll need to renew your subscription.";
@@ -721,7 +718,6 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.gdpr.usage.data.description"= "E-mail address is used to send subscription information, payment confirmations, customer correspondence, and Private Internet Access promotional offers only.";
 "welcome.gdpr.accept.button.title"= "Agree and continue";
 
-"welcome.update.account.email.error"= "Failed to modify account email";
 
 // PLATFORM SDK MIGRATION
 

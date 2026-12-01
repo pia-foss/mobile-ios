@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Покупка завершена";
 "signup.success.message_format"= "Спасибо за регистрацию. Мы отправили имя пользователя и пароль на адрес электронной почты %@";
-"signup.success.redeem.title"= "Карта успешно использована";
-"signup.success.redeem.message"= "Также вы получите эл. письмо с именем пользователя и паролем.\n\nВаши учетные данные";
 "signup.success.username.caption"= "Имя пользователя";
 "signup.success.password.caption"= "Пароль";
 "signup.success.submit"= "Начать";
@@ -629,7 +627,6 @@
 "welcome.purchase.confirm.form.email"= "Введите свой адрес эл. почты";
 "welcome.purchase.email.why"= "Нам нужен ваш электронный адрес, чтобы мы могли прислать вам имя пользователя и пароль.";
 "welcome.purchase.submit"= "Отправить";
-"welcome.purchase.or"= "или";
 
 "welcome.upgrade.header"= "С возвращением!";
 "welcome.upgrade.title"= "Чтобы пользоваться  Private Internet Access, вам необходимо продлить подписку.";
@@ -662,7 +659,6 @@
 "welcome.gdpr.usage.data.description"= "Адрес эл. почты используется исключительно для отправки информации о подписке, подтверждений оплаты, переписки с пользователем и отправки акционных предложений Private Internet Access.";
 "welcome.gdpr.accept.button.title"= "Принять и продолжить";
 
-"welcome.update.account.email.error"= "Не удалось изменить эл. адрес учетной записи";
 
 // PLATFORM SDK MIGRATION
 

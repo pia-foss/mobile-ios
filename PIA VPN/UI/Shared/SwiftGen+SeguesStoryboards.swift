@@ -16,8 +16,6 @@ internal enum StoryboardSegue {
     internal enum Signup: String, SegueType {
         case failureSegueIdentifier = "FailureSegueIdentifier"
         case internetUnreachableSegueIdentifier = "InternetUnreachableSegueIdentifier"
-        case successSegueIdentifier = "SuccessSegueIdentifier"
-        case successShowCredentialsSegueIdentifier = "SuccessShowCredentialsSegueIdentifier"
         case unwindFailureSegueIdentifier = "UnwindFailureSegueIdentifier"
         case unwindInternetUnreachableSegueIdentifier = "UnwindInternetUnreachableSegueIdentifier"
     }
