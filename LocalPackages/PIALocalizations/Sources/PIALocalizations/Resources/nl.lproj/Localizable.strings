@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Aankoop voltooid";
 "signup.success.message_format"= "Bedankt voor uw aanmelding. We hebben de gebruikersnaam en het wachtwoord voor uw account naar het volgende e-mailadres gestuurd: %@";
-"signup.success.redeem.title"= "Kaart ingewisseld";
-"signup.success.redeem.message"= "U ontvangt zo een e-mail met uw gebruikersnaam en wachtwoord.";
 "signup.success.username.caption"= "Gebruikersnaam";
 "signup.success.password.caption"= "Wachtwoord";
 "signup.success.submit"= "Aan de slag";
@@ -629,7 +627,6 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "welcome.purchase.confirm.form.email"= "Voer uw e-mailadres in";
 "welcome.purchase.email.why"= "We hebben uw e-mailadres nodig om uw gebruikersnaam en wachtwoord te versturen.";
 "welcome.purchase.submit"= "Versturen";
-"welcome.purchase.or"= "of";
 
 "welcome.upgrade.header"= "Welkom terug!";
 "welcome.upgrade.title"= "U moet uw abonnement vernieuwen om Private Internet Access te kunnen gebruiken.";
@@ -662,7 +659,6 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "welcome.gdpr.usage.data.description"= "E-mailadres wordt alleen gebruikt voor het verzenden van abonnementsinformatie, betalingsbevestigingen, correspondentie met klanten en promotionele aanbiedingen van Private Internet Access.";
 "welcome.gdpr.accept.button.title"= "Akkoord en doorgaan";
 
-"welcome.update.account.email.error"= "Kan accountmail niet aanpassen";
 
 // PLATFORM SDK MIGRATION
 

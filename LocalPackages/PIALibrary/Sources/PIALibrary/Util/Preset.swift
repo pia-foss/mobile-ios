@@ -46,9 +46,6 @@ public struct Preset: ProvidersAccess {
     /// The redeem code.
     public var redeemCode: String?
 
-    /// If `true`, tries to recover any pending signup process.
-    public var shouldRecoverPendingSignup = true
-
     /// If `true`, shows variations based on the user expiration.
     public var isExpired = false
 

@@ -210,13 +210,6 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
         }
     }
 
-    #if os(iOS) || os(tvOS)
-        /// :nodoc:
-        public var lastSignupRequest: SignupRequest? {
-            return delegate.lastSignupRequest
-        }
-    #endif
-
     public func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {
         guard !mockIsUnauthorized else {
             callback(.failure(ClientError.unauthorized))

@@ -340,7 +340,6 @@
                     <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
                     <connections>
                         <outlet property="buttonCancel" destination="XWX-I9-hIx" id="WJA-f3-s0m"/>
-                        <segue destination="9jt-8I-K8i" kind="presentation" identifier="SignupViaRecoverSegue" modalPresentationStyle="fullScreen" id="eeI-Xa-Rq6"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="x5A-6p-PRh" sceneMemberID="firstResponder"/>
@@ -349,7 +348,7 @@
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>
-        <segue reference="eeI-Xa-Rq6"/>
+        <segue reference="YiM-4D-yJt"/>
     </inferredMetricsTieBreakers>
     <resources>
         <image name="PIAX/Global/plan-selected" width="34" height="34"/>

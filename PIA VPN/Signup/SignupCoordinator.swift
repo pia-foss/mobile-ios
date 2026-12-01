@@ -200,9 +200,10 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
 
     /// Replaces `signupViaPurchaseSegue`.
     ///
-    /// The account's email is deliberately empty: it is collected afterwards, on
-    /// `ConfirmVPNPlanViewController`. That is the contract `SignupInProgressViewController` and the
-    /// backend already expect.
+    /// The account's email is deliberately empty: it is collected afterwards, by the email step
+    /// (`onNeedsEmail`).
+    /// That is the contract `SignupInProgressViewController` and the backend already expect.
+    @MainActor
     private func showSignupInProgress(with transaction: any InAppTransaction) {
         let navigation = StoryboardScene.Signup.initialScene.instantiate()
         guard let controller = navigation.topViewController as? SignupInProgressViewController else {
@@ -214,11 +215,22 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
         metadata.title = L10n.Signup.InProgress.title
         metadata.bodySubtitle = L10n.Signup.InProgress.message
 
+        let accountProvider = accountProvider
         controller.config = .init(
             metadata: metadata,
             accountProvider: accountProvider,
             signupRequest: SignupRequest(email: "", transaction: transaction),
-            completionDelegate: self
+            completionDelegate: self,
+            onNeedsEmail: { [weak self, weak navigation] user in
+                guard let navigation else { return }
+                AddEmailAfterPurchaseCoordinator.run(
+                    for: user,
+                    accountProvider: accountProvider,
+                    in: navigation
+                ) { topViewController in
+                    self?.welcomeDidSignup(withUser: user, topViewController: topViewController)
+                }
+            }
         )
 
         navigation.modalPresentationStyle = .fullScreen

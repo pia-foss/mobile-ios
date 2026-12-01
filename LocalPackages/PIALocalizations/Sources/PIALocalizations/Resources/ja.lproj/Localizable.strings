@@ -535,8 +535,6 @@
 
 "signup.success.title"= "購入完了";
 "signup.success.message_format"= "サインアップありがとうございます。アカウントのユーザー名とパスワードをお客様のメールアドレス（%@）に送信いたしました。";
-"signup.success.redeem.title"= "カードの引き換えが完了しました";
-"signup.success.redeem.message"= "ユーザーネームとパスワードを記載したメールがまもなく届きます。\n\nお客様のログイン詳細";
 "signup.success.username.caption"= "ユーザー名";
 "signup.success.password.caption"= "パスワード";
 "signup.success.submit"= "始める";
@@ -630,7 +628,6 @@
 "welcome.purchase.confirm.form.email"= "メールアドレスを入力してください";
 "welcome.purchase.email.why"= "ユーザー名とパスワードを送信するためのメールアドレスを入力してください。";
 "welcome.purchase.submit"= "送信";
-"welcome.purchase.or"= "または";
 
 "welcome.upgrade.header"= "お帰りなさい！";
 "welcome.upgrade.title"= "Private Internet Accessのご利用を継続するには、サブスクリプションを更新する必要があります。";
@@ -663,7 +660,6 @@
 "welcome.gdpr.usage.data.description"= "メールアドレスはサブスクリプション情報、お支払確認、お客様とのやり取り、およびPrivate Internet Accessのプロモーションオファーを送信するためにのみ使用されます。";
 "welcome.gdpr.accept.button.title"= "同意して続行する";
 
-"welcome.update.account.email.error"= "アカウントのメールを変更できませんでした";
 
 // PLATFORM SDK MIGRATION
 

@@ -60,11 +60,6 @@ public protocol AccountProvider: AnyObject {
     /// The password reference object associated with the currentUser, or `nil` if logged out.
     var currentPasswordReference: Data? { get }
 
-    #if os(iOS) || os(tvOS)
-        /// The last pending signup request (useful for recovery).
-        var lastSignupRequest: SignupRequest? { get }
-    #endif
-
     /**
      Logs into system. The `isLoggedIn` variable becomes `true` on success.
 
@@ -218,7 +213,6 @@ public protocol AccountProvider: AnyObject {
          - Precondition: `isLoggedIn` is `false`.
          - Postcondition:
              - Sets `currentUser` on success.
-             - Sets `lastSignupRequest` to `request` until success.
              - Posts `Notification.Name.PIAAccountDidSignup` on success.
          - Parameter request: The signup request.
          - Parameter callback: Returns a newly created `UserAccount`.

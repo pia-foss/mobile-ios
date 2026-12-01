@@ -26,10 +26,6 @@ internal enum StoryboardScene {
     internal static let storyboardName = "Signup"
 
     internal static let initialScene = InitialSceneType<UIKit.UINavigationController>(storyboard: Self.self)
-
-    internal static let confirmVPNPlanViewController = SceneType<ConfirmVPNPlanViewController>(storyboard: Self.self, identifier: "ConfirmVPNPlanViewController")
-
-    internal static let signupSuccessViewController = SceneType<SignupSuccessViewController>(storyboard: Self.self, identifier: "SignupSuccessViewController")
   }
   internal enum Welcome: StoryboardType {
     internal static let storyboardName = "Welcome"

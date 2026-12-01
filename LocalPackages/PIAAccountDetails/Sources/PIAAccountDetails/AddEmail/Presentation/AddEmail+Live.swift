@@ -27,6 +27,8 @@ private let log = PIALogger.logger(for: AddEmail.Dependencies.self)
 // The provider and the stored values are handed in by the host, so nothing here reaches for `Client`.
 extension AddEmail.Dependencies {
 
+    /// For the Dashboard: setting the email resets the password, and the new one is shown.
+    ///
     /// `@MainActor` because `AccountProvider` is not `Sendable`: pinning the adapter to one actor is
     /// what allows it to be captured by the dependency closures at all.
     ///
@@ -48,23 +50,10 @@ extension AddEmail.Dependencies {
     ) -> AddEmail.Dependencies {
         AddEmail.Dependencies(
             updateEmail: { email in
-                log.debug("Account: Modifying account email...")
-                let updated = await withCheckedContinuation { continuation in
-                    accountProvider.update(
-                        with: UpdateAccountRequest(email: email),
-                        resetPassword: true,
-                        andPassword: ""
-                    ) { info, error in
-                        if info == nil {
-                            log.error("Account: Failed to modify account email (error: \(String(describing: error)))")
-                        }
-                        continuation.resume(returning: info != nil)
-                    }
-                }
-                guard updated else { return nil }
-
-                log.debug("Account: Email successfully modified")
-                return AddEmail.Credentials(
+                await accountProvider.updateEmail(email, resetPassword: true, password: "")
+            },
+            credentials: {
+                AddEmail.Credentials(
                     username: accountProvider.publicUsername ?? "",
                     password: temporaryPassword()
                 )
@@ -84,5 +73,58 @@ extension AddEmail.Dependencies {
             },
             emit: emit
         )
+    }
+
+    /// For the email step right after a purchase: the password is kept, and the credentials from
+    /// sign-up are shown.
+    ///
+    /// - Parameters:
+    ///   - credentials: What sign-up returned. Nothing is shown when its password is empty.
+    ///   - storedAppleIDEmail: The email the last Sign in with Apple shared
+    ///     (`Client.preferences.signInWithAppleFakeEmail`).
+    ///   - storeAppleIDEmail: Remembers it.
+    @MainActor
+    public static func afterPurchase(
+        accountProvider: AccountProvider,
+        credentials: AddEmail.Credentials,
+        storedAppleIDEmail: @MainActor @escaping () -> String?,
+        storeAppleIDEmail: @MainActor @escaping (String) -> Void,
+        emit: @MainActor @escaping (AddEmail.Output) -> Void
+    ) -> AddEmail.Dependencies {
+        AddEmail.Dependencies(
+            updateEmail: { email in
+                await accountProvider.updateEmail(email, resetPassword: false, password: credentials.password)
+            },
+            credentials: { credentials.password.isEmpty ? nil : credentials },
+            storedAppleIDEmail: storedAppleIDEmail,
+            storeAppleIDEmail: storeAppleIDEmail,
+            clearTemporaryPassword: {},
+            // The screen offers no Log out after a purchase.
+            logout: { false },
+            emit: emit
+        )
+    }
+}
+
+extension AccountProvider {
+    @MainActor
+    fileprivate func updateEmail(_ email: String, resetPassword: Bool, password: String) async -> Bool {
+        log.debug("Account: Modifying account email...")
+        let updated = await withCheckedContinuation { continuation in
+            update(
+                with: UpdateAccountRequest(email: email),
+                resetPassword: resetPassword,
+                andPassword: password
+            ) { info, error in
+                if info == nil {
+                    log.error("Account: Failed to modify account email (error: \(String(describing: error)))")
+                }
+                continuation.resume(returning: info != nil)
+            }
+        }
+        if updated {
+            log.debug("Account: Email successfully modified")
+        }
+        return updated
     }
 }

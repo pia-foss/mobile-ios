@@ -14,7 +14,7 @@ import PIALibrary
     @testable import PIA_VPN
 
     extension UserAccount {
-        static func makeStub() -> UserAccount {
+        static func makeStub(email: String = "email") -> UserAccount {
             let credentials = Credentials(
                 username: "username",
                 password: "password"
@@ -22,7 +22,7 @@ import PIALibrary
 
             return UserAccount(
                 credentials: credentials,
-                info: AccountInfo.makeStub()
+                info: AccountInfo.makeStub(email: email)
             )
         }
 
@@ -40,13 +40,13 @@ import PIALibrary
     }
 
     extension AccountInfo {
-        static func makeStub() -> AccountInfo {
+        static func makeStub(email: String = "email") -> AccountInfo {
             let account = AccountInformation(
                 active: true,
                 canInvite: true,
                 canceled: true,
                 daysRemaining: 0,
-                email: "email",
+                email: email,
                 expirationTime: Int(Date(timeIntervalSinceNow: 800).timeIntervalSince1970),
                 expireAlert: false,
                 expired: false,

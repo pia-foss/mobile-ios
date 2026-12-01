@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Kauf abgeschlossen";
 "signup.success.message_format"= "Vielen Dank für deine Registrierung. Wir haben dir deinen Benutzernamen und dein Passwort an deine E-Mail-Adresse unter %@ gesendet.";
-"signup.success.redeem.title"= "Karte erfolgreich eingelöst!";
-"signup.success.redeem.message"= "Sie werden in Kürze eine E-Mail mit Ihrem Benutzernamen und Passwort erhalten.\n\nIhre Zugangsdaten";
 "signup.success.username.caption"= "Benutzername";
 "signup.success.password.caption"= "Passwort";
 "signup.success.submit"= "Erste Schritte";
@@ -629,7 +627,6 @@ Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Da
 "welcome.purchase.confirm.form.email"= "E-Mail-Adresse eingeben";
 "welcome.purchase.email.why"= "Wir benötigen Ihre E-Mail, um Ihren Benutzernamen und Ihr Passwort zu senden.";
 "welcome.purchase.submit"= "Senden";
-"welcome.purchase.or"= "oder";
 
 "welcome.upgrade.header"= "Willkommen zurück!";
 "welcome.upgrade.title"= "Sie müssen Ihr Abonnement erneuern, um Private Internet Access nutzen zu können.";
@@ -662,7 +659,6 @@ Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Da
 "welcome.gdpr.usage.data.description"= "Die E-Mail-Adresse wird lediglich zum Senden von Abonnementinformationen, Zahlungsbestätigungen, Kundenkorrespondenz und Sonderangeboten zu Private Internet Access verwendet.";
 "welcome.gdpr.accept.button.title"= "Zustimmen und fortfahren";
 
-"welcome.update.account.email.error"= "Konto-E-Mail nicht geändert";
 
 // PLATFORM SDK MIGRATION
 

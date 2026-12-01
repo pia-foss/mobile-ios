@@ -534,8 +534,6 @@
 
 "signup.success.title"= "Kjøp fullført";
 "signup.success.message_format"= "Takk for at du registrerte deg. Vi har sendt deg kontonavnet og passordet ditt til e-postadressen din %@";
-"signup.success.redeem.title"= "Kortet har blitt innløst";
-"signup.success.redeem.message"= "Du mottar en e-post med brukernavn og passord.\n\nPåloggingsinformasjonen din";
 "signup.success.username.caption"= "Brukernavn";
 "signup.success.password.caption"= "Passord";
 "signup.success.submit"= "Komme i gang";
@@ -629,7 +627,6 @@ Du har alltid kontrollen. Du kan se hvilke data vi har samlet inn, i innstilling
 "welcome.purchase.confirm.form.email"= "Angi e-postadressen din";
 "welcome.purchase.email.why"= "Vi trenger e-posten din for å sende deg brukernavnet og passordet ditt.";
 "welcome.purchase.submit"= "Send inn";
-"welcome.purchase.or"= "eller";
 
 "welcome.upgrade.header"= "Velkommen tilbake!";
 "welcome.upgrade.title"= "For å bruke en privat internettilgang, må du fornye abonnementet ditt.";
@@ -662,7 +659,6 @@ Du har alltid kontrollen. Du kan se hvilke data vi har samlet inn, i innstilling
 "welcome.gdpr.usage.data.description"= "E-postadresse blir kun brukt for å sende ut informasjon om abonnementet, betalingsbekreftelser, kundekorrespondanse og tilbud om privat internettilgang.";
 "welcome.gdpr.accept.button.title"= "Godta og fortsett";
 
-"welcome.update.account.email.error"= "Kunne ikke endre kontoens e-post";
 
 // PLATFORM SDK MIGRATION
 

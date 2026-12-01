@@ -1475,14 +1475,6 @@ public enum L10n {
         /// Password
         public static let caption = L10n.tr("Localizable", "signup.success.password.caption", fallback: "Password")
       }
-      public enum Redeem {
-        /// You will receive an email shortly with your username and password.
-        /// 
-        /// Your login details
-        public static let message = L10n.tr("Localizable", "signup.success.redeem.message", fallback: "You will receive an email shortly with your username and password.\n\nYour login details")
-        /// Card redeemed successfully
-        public static let title = L10n.tr("Localizable", "signup.success.redeem.title", fallback: "Card redeemed successfully")
-      }
       public enum Username {
         /// Username
         public static let caption = L10n.tr("Localizable", "signup.success.username.caption", fallback: "Username")
@@ -1954,8 +1946,6 @@ public enum L10n {
     public enum Purchase {
       /// Continue
       public static let `continue` = L10n.tr("Localizable", "welcome.purchase.continue", fallback: "Continue")
-      /// or
-      public static let or = L10n.tr("Localizable", "welcome.purchase.or", fallback: "or")
       /// Submit
       public static let submit = L10n.tr("Localizable", "welcome.purchase.submit", fallback: "Submit")
       /// 30-day money back guarantee
@@ -1999,14 +1989,6 @@ public enum L10n {
       public enum Email {
         /// Email address
         public static let placeholder = L10n.tr("Localizable", "welcome.restore.email.placeholder", fallback: "Email address")
-      }
-    }
-    public enum Update {
-      public enum Account {
-        public enum Email {
-          /// Failed to modify account email
-          public static let error = L10n.tr("Localizable", "welcome.update.account.email.error", fallback: "Failed to modify account email")
-        }
       }
     }
     public enum Upgrade {

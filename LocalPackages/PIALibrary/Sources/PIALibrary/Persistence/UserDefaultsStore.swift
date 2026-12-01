@@ -30,7 +30,7 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
 
         case accountInfo = "LoggedAccountInfo"  // legacy
 
-        case lastSignupEmail = "LastSignupEmail"
+        case lastSignupEmail = "LastSignupEmail"  // legacy
 
         case publicIP = "PublicIP"
 
@@ -208,19 +208,6 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
                 backend.set(data, forKey: .accountInfo)
             } else {
                 backend.removeObject(forKey: .accountInfo)
-            }
-        }
-    }
-
-    var lastSignupEmail: String? {
-        get {
-            return backend.string(forKey: .lastSignupEmail)
-        }
-        set {
-            if let email = newValue {
-                backend.set(email, forKey: .lastSignupEmail)
-            } else {
-                backend.removeObject(forKey: .lastSignupEmail)
             }
         }
     }

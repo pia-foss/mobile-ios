@@ -69,9 +69,7 @@ private struct LightThemeStrategy: ThemeStrategy {
         case is PIAWelcomeViewController,
             is SignupInProgressViewController,
             is SignupFailureViewController,
-            is SignupSuccessViewController,
-            is SignupUnreachableViewController,
-            is ConfirmVPNPlanViewController:
+            is SignupUnreachableViewController:
             return .default
         default:
             if AppPreferences.shared.lastVPNConnectionStatus == VPNStatus.connected {

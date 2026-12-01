@@ -42,11 +42,15 @@ public struct AddEmailView: View {
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var store: AddEmailStore
 
-    public init(email: String?, dependencies: AddEmail.Dependencies) {
+    public init(
+        email: String?,
+        origin: AddEmail.Origin = .dashboard,
+        dependencies: AddEmail.Dependencies
+    ) {
         // Not delegated to the internal init: previews can't compile `self.init` here.
         _store = StateObject(
             wrappedValue: AddEmailStore(
-                initialState: AddEmail.State(email: email ?? ""),
+                initialState: AddEmail.State(origin: origin, email: email ?? ""),
                 dependencies: dependencies
             ))
     }
@@ -124,7 +128,7 @@ public struct AddEmailView: View {
             Button {
                 store.send(.submitTapped)
             } label: {
-                Text(L10n.Global.update).typography(.button1)
+                Text(L10n.Welcome.Purchase.submit).typography(.button1)
             }
             .buttonStyle(PIAButtonStyle(.primary, isLoading: store.state.isSubmitting))
             .disabled(store.state.isLoggingOut)
@@ -150,29 +154,44 @@ public struct AddEmailView: View {
             .disabled(isBusy)
             .accessibilityIdentifier(A11y.AddEmail.signInWithApple)
 
-            Button {
-                store.send(.logoutTapped)
-            } label: {
-                Text(L10n.Menu.Logout.title).typography(.button1)
+            if store.state.canLogOut {
+                Button {
+                    store.send(.logoutTapped)
+                } label: {
+                    Text(L10n.Menu.Logout.title).typography(.button1)
+                }
+                .buttonStyle(PIAButtonStyle(.plain, isLoading: store.state.isLoggingOut))
+                .disabled(store.state.isSubmitting)
+                .accessibilityIdentifier(A11y.AddEmail.logout)
+                .padding(.top, PIASpacing.s8)
             }
-            .buttonStyle(PIAButtonStyle(.plain, isLoading: store.state.isLoggingOut))
-            .disabled(store.state.isSubmitting)
-            .accessibilityIdentifier(A11y.AddEmail.logout)
-            .padding(.top, PIASpacing.s8)
         }
     }
 
     // MARK: Done
 
-    private func done(email: String, credentials: AddEmail.Credentials) -> some View {
+    private func done(email: String?, credentials: AddEmail.Credentials) -> some View {
         VStack(spacing: PIASpacing.s24) {
             Asset.imagePurchaseSuccess.swiftUIImage
                 .accessibilityHidden(true)
 
-            Text(L10n.Set.Email.Success.messageFormat(email))
+            if store.state.isAfterPurchase {
+                Text(L10n.Signup.Success.title)
+                    .typography(.title2, color: .pia.onBackground)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+            }
+
+            if let email {
+                Text(
+                    store.state.isAfterPurchase
+                        ? L10n.Signup.Success.messageFormat(email)
+                        : L10n.Set.Email.Success.messageFormat(email)
+                )
                 .typography(.body1, color: .pia.onBackground)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier(A11y.AddEmail.successMessage)
+            }
 
             VStack(alignment: .leading, spacing: PIASpacing.s16) {
                 credential(
@@ -191,7 +210,8 @@ public struct AddEmailView: View {
             Button {
                 store.send(.closeTapped)
             } label: {
-                Text(L10n.Global.close).typography(.button1)
+                Text(store.state.isAfterPurchase ? L10n.Signup.Success.submit : L10n.Global.close)
+                    .typography(.button1)
             }
             .buttonStyle(PIAButtonStyle(.primary))
             .accessibilityIdentifier(A11y.AddEmail.close)
@@ -251,7 +271,8 @@ private extension Validator.EmailValidationError {
 private extension AddEmail.Dependencies {
     static var preview: Self {
         .init(
-            updateEmail: { _ in AddEmail.Credentials(username: "p1234567", password: "x7Kq2mPz") },
+            updateEmail: { _ in true },
+            credentials: { .preview },
             storedAppleIDEmail: { nil },
             storeAppleIDEmail: { _ in },
             clearTemporaryPassword: {},
@@ -261,8 +282,16 @@ private extension AddEmail.Dependencies {
     }
 }
 
+private extension AddEmail.Credentials {
+    static let preview = AddEmail.Credentials(username: "p1234567", password: "x7Kq2mPz")
+}
+
 #Preview("Form") {
     AddEmailView(email: nil, dependencies: .preview)
+}
+
+#Preview("Form after purchase") {
+    AddEmailView(email: nil, origin: .purchase, dependencies: .preview)
 }
 
 #Preview("Invalid email") {
@@ -281,12 +310,24 @@ private extension AddEmail.Dependencies {
 
 #Preview("Done") {
     AddEmailView(
+        initialState: AddEmail.State(step: .done(email: "user@example.com", credentials: .preview)),
+        dependencies: .preview
+    )
+}
+
+#Preview("Done after purchase") {
+    AddEmailView(
         initialState: AddEmail.State(
-            step: .done(
-                email: "user@example.com",
-                credentials: AddEmail.Credentials(username: "p1234567", password: "x7Kq2mPz")
-            )
+            origin: .purchase,
+            step: .done(email: "user@example.com", credentials: .preview)
         ),
+        dependencies: .preview
+    )
+}
+
+#Preview("Done after purchase, email not set") {
+    AddEmailView(
+        initialState: AddEmail.State(origin: .purchase, step: .done(email: nil, credentials: .preview)),
         dependencies: .preview
     )
 }

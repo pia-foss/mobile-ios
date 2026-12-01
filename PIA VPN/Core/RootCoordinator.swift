@@ -208,10 +208,6 @@ final class RootCoordinator {
 
     private func makeLoginRoot() -> UIViewController {
         var preset = AppConfiguration.Welcome.defaultPreset()
-        preset.shouldRecoverPendingSignup = false
-        if !TransientState.didRetryPendingSignup {
-            TransientState.didRetryPendingSignup = true
-        }
 
         signupCancellables.removeAll()
         let coordinator = SignupCoordinator(accountProvider: preset.accountProvider)

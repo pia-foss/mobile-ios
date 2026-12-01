@@ -534,8 +534,6 @@
 
 "signup.success.title"= "购买完成";
 "signup.success.message_format"= "感谢注册。我们已将您的用户名和密码发送至您的电子邮箱：%@";
-"signup.success.redeem.title"= "卡片兑换成功";
-"signup.success.redeem.message"= "您将很快收到一封电子邮件，记有您的用户名和密码。\n\n您的登录详情";
 "signup.success.username.caption"= "用户名";
 "signup.success.password.caption"= "密码";
 "signup.success.submit"= "开始体验";
@@ -629,7 +627,6 @@
 "welcome.purchase.confirm.form.email"= "请输入您的电子邮件地址";
 "welcome.purchase.email.why"= "我们需要您的电子邮件以发送您的用户名和密码。";
 "welcome.purchase.submit"= "提交";
-"welcome.purchase.or"= "或";
 
 "welcome.upgrade.header"= "欢迎回来！";
 "welcome.upgrade.title"= "您需要续订才能使用 Private Internet Access。";
@@ -662,7 +659,6 @@
 "welcome.gdpr.usage.data.description"= "电子邮件地址仅用于发送订阅信息、付款确认、客户通信以及 Private Internet Access 促销优惠。";
 "welcome.gdpr.accept.button.title"= "同意并继续";
 
-"welcome.update.account.email.error"= "无法修改账户电子邮件";
 
 // PLATFORM SDK MIGRATION
 

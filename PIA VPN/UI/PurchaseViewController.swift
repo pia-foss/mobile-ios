@@ -133,11 +133,24 @@ final class PurchaseViewController: AutolayoutViewController, BrandableNavigatio
             var metadata = SignupMetadata(email: email)
             metadata.title = L10n.Signup.InProgress.title
             metadata.bodySubtitle = L10n.Signup.InProgress.message
+            // The app's provider, not `config.accountProvider`: on the trial upgrade that one is
+            // ephemeral and can't update the account.
+            let accountProvider = Client.providers.accountProvider
             vc.config = SignupInProgressViewController.Config(
                 metadata: metadata,
                 accountProvider: config.accountProvider,
                 signupRequest: SignupRequest(email: email, transaction: signupTransaction),
                 completionDelegate: config.completionDelegate,
+                onNeedsEmail: { [weak nav, weak completionDelegate = config.completionDelegate] user in
+                    guard let nav else { return }
+                    AddEmailAfterPurchaseCoordinator.run(
+                        for: user,
+                        accountProvider: accountProvider,
+                        in: nav
+                    ) { topViewController in
+                        completionDelegate?.welcomeDidSignup(withUser: user, topViewController: topViewController)
+                    }
+                }
             )
         }
     }

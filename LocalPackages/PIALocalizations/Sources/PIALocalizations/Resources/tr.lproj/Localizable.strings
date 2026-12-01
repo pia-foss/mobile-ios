@@ -592,9 +592,7 @@
 
 "signup.success.password.caption"= "Şifre";
 
-"signup.success.redeem.message"= "Kısa süre içinde kullanıcı adınızı ve şifrenizi içeren bir e-posta alacaksınız.\n\nGiriş bilgileriniz";
 
-"signup.success.redeem.title"= "Kart başarıyla kullanıldı";
 
 "signup.success.submit"= "Başlarken";
 
@@ -681,7 +679,6 @@
 
 "welcome.purchase.error.connectivity.title"= "Bağlantı Hatası";
 
-"welcome.purchase.or"= "veya";
 
 "welcome.purchase.submit"= "Gönder";
 
@@ -701,7 +698,6 @@
 
 "welcome.restore.title"= "Bilgileri gönderilmeyen satın alma işlemini tekrarlayın";
 
-"welcome.update.account.email.error"= "Hesap e-posta adresi değiştirilemedi";
 
 "welcome.upgrade.header"= "Tekrar Hoş Geldiniz!";
 

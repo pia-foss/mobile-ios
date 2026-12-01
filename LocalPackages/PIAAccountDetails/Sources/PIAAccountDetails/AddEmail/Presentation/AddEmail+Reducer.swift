@@ -55,8 +55,16 @@ extension AddEmail {
                 return submit(&state)
 
             case .alertDismissed:
+                let dismissed = state.alert
                 state.alert = nil
-                return nil
+                // After a purchase a failed update doesn't hold the person up; the Dashboard asks
+                // for the email again later.
+                guard dismissed == .updateFailed, state.isAfterPurchase, state.step == .form else {
+                    return nil
+                }
+                return .task { [dependencies] in
+                    .continuedAfterFailure(credentials: dependencies.credentials())
+                }
 
             case .appleIDAuthorized(let email):
                 guard state.step == .form, !state.isSubmitting else { return nil }
@@ -75,15 +83,17 @@ extension AddEmail {
                 return submit(&state)
 
             case .updateSucceeded(let email, let credentials):
-                state.isSubmitting = false
-                state.step = .done(email: email, credentials: credentials)
-                return nil
+                return showCredentials(credentials, sentTo: email, &state)
 
             case .updateFailed:
                 state.isSubmitting = false
                 state.email = ""
                 state.alert = .updateFailed
                 return nil
+
+            case .continuedAfterFailure(let credentials):
+                guard state.step == .form else { return nil }
+                return showCredentials(credentials, sentTo: nil, &state)
 
             case .closeTapped:
                 return .fireAndForget { [dependencies] in
@@ -92,7 +102,7 @@ extension AddEmail {
                 }
 
             case .logoutTapped:
-                guard !state.isLoggingOut, !state.isSubmitting else { return nil }
+                guard state.canLogOut, !state.isLoggingOut, !state.isSubmitting else { return nil }
                 state.isLoggingOut = true
                 return .task { [dependencies] in
                     .logoutFinished(succeeded: await dependencies.logout())
@@ -103,6 +113,22 @@ extension AddEmail {
                 guard succeeded else { return nil }
                 return .fireAndForget { [dependencies] in dependencies.emit(.loggedOut) }
             }
+        }
+
+        /// Moves to the credentials, or finishes straight away when there are none to show.
+        private func showCredentials(
+            _ credentials: Credentials?,
+            sentTo email: String?,
+            _ state: inout State
+        ) -> Effect<Action>? {
+            guard let credentials else {
+                // Stays busy so the form can't be sent again while the host moves on.
+                state.isSubmitting = true
+                return .fireAndForget { [dependencies] in dependencies.emit(.finished) }
+            }
+            state.isSubmitting = false
+            state.step = .done(email: email, credentials: credentials)
+            return nil
         }
 
         /// Validates the email, asks for consent the first time, then sends it.
@@ -124,8 +150,8 @@ extension AddEmail {
 
             state.isSubmitting = true
             return .task { [dependencies] in
-                guard let credentials = await dependencies.updateEmail(email) else { return .updateFailed }
-                return .updateSucceeded(email: email, credentials: credentials)
+                guard await dependencies.updateEmail(email) else { return .updateFailed }
+                return .updateSucceeded(email: email, credentials: dependencies.credentials())
             }
         }
     }

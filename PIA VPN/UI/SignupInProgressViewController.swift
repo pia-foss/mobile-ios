@@ -20,9 +20,7 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import PIAAssetsMobile
 import PIALibrary
-import PIALocalizations
 import PIAUIKit
 import UIKit
 
@@ -35,11 +33,6 @@ final class SignupInProgressViewController: AutolayoutViewController, BrandableN
     @IBOutlet private weak var labelMessage: UILabel!
 
     var config: Config!  // TODO: should be made private when segue navigation is removed
-
-    @available(*, deprecated, message: "it's not used")
-    var redeemRequest: RedeemRequest?
-
-    private var user: UserAccount?
 
     private var error: Error?
 
@@ -62,7 +55,6 @@ final class SignupInProgressViewController: AutolayoutViewController, BrandableN
         config.accountProvider.signup(with: request) { [weak self] user, error in
             guard let self else { return }
             guard let user = user else {
-                self.user = nil
                 self.error = error
                 if let clientError = error as? ClientError, (clientError == .internetUnreachable) {
                     log.error("Failed to sign up: Internet is unreachable")
@@ -80,7 +72,6 @@ final class SignupInProgressViewController: AutolayoutViewController, BrandableN
 
             log.debug("Sign-up succeeded!")
 
-            self.user = user
             self.error = nil
 
             // This means the user was recovered using the recovery purchase flow,
@@ -91,7 +82,7 @@ final class SignupInProgressViewController: AutolayoutViewController, BrandableN
                     topViewController: self
                 )
             } else {
-                self.perform(segue: StoryboardSegue.Signup.successSegueIdentifier)
+                self.config.onNeedsEmail(user)
             }
         }
     }
@@ -101,32 +92,6 @@ final class SignupInProgressViewController: AutolayoutViewController, BrandableN
             return
         }
         switch segueType {
-        case .successSegueIdentifier:
-
-            guard let email = config.signupRequest.email ?? redeemRequest?.email else {
-                log.error("Email not provided with signup or redeem request")
-                return
-            }
-
-            let vc = segue.destination as! ConfirmVPNPlanViewController
-            var metadata = SignupMetadata(email: email, user: user)
-            if config.signupRequest != nil {
-                metadata.title = L10n.Signup.InProgress.title
-                metadata.bodyImage = Asset.imagePurchaseSuccess.image
-                metadata.bodyTitle = L10n.Signup.Success.title
-                metadata.bodySubtitle = L10n.Signup.Success.messageFormat(metadata.email)
-            } else if redeemRequest != nil {
-                metadata.title = L10n.Welcome.Redeem.title
-                metadata.bodyImage = Asset.imageRedeemSuccess.image
-                metadata.bodyImageOffset = CGPoint(x: -10.0, y: 0.0)
-                metadata.bodyTitle = L10n.Signup.Success.Redeem.title
-                metadata.bodySubtitle = L10n.Signup.Success.Redeem.message
-            }
-            vc.config = ConfirmVPNPlanViewController.Config(
-                metadata: metadata,
-                completionDelegate: config.completionDelegate,
-            )
-
         case .failureSegueIdentifier:
             let vc = segue.destination as! SignupFailureViewController
             vc.error = error
@@ -162,5 +127,6 @@ extension SignupInProgressViewController {
         let accountProvider: AccountProvider
         let signupRequest: SignupRequest
         weak var completionDelegate: WelcomeCompletionDelegate?
+        let onNeedsEmail: @MainActor (UserAccount) -> Void
     }
 }

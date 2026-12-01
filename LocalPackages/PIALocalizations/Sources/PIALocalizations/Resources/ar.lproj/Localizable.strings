@@ -534,8 +534,6 @@
 
 "signup.success.title"= "تم الشراء";
 "signup.success.message_format"= "شضكراً على اشتراكك معنا. لقد أرسلنا اسم المستخدم وكلمة المرور الخاصين بك إلى بريدك الإلكتروني %@";
-"signup.success.redeem.title"= "تم استبدال البطاقة بنجاح";
-"signup.success.redeem.message"= "ستصلك رسالة عبر البريد الإلكتروني تتضمن اسم المستخدم وكلمة المرور.\n\nتفاصيل تسجيل الدخول";
 "signup.success.username.caption"= "اسم المستخدم";
 "signup.success.password.caption"= "كلمة المرور";
 "signup.success.submit"= "كيف تبدأ";
@@ -629,7 +627,6 @@
 "welcome.purchase.confirm.form.email"= "يرجى إدخال بريدك الإلكتروني";
 "welcome.purchase.email.why"= "نحتاج إلى بريدك الإلكتروني لإرسال اسم المستخدم وكلمة المرور.";
 "welcome.purchase.submit"= "إرسال";
-"welcome.purchase.or"= "أو";
 
 "welcome.upgrade.header"= "مرحبًا بعودتك!";
 "welcome.upgrade.title"= "لاستخدام Private Internet Access، تحتاج إلى تجديد اشتراكك.";
@@ -662,7 +659,6 @@
 "welcome.gdpr.usage.data.description"= "يتم استخدام عنوان البريد الإلكتروني لإرسال معلومات الاشتراك وتأكيد الدفع ومراسلات العملاء والعروض الترويجية الخاصة بـ Private Internet Access فقط.";
 "welcome.gdpr.accept.button.title"= "موافق ومتابعة";
 
-"welcome.update.account.email.error"= "تعذَّر تعديل البريد الإلكتروني للحساب";
 
 // PLATFORM SDK MIGRATION
 
