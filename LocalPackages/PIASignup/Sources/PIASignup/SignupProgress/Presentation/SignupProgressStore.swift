@@ -1,6 +1,6 @@
 //
-//  WelcomeCompletionDelegate.swift
-//  PIA VPN
+//  SignupProgressStore.swift
+//  PIASignup
 //
 //  Copyright © 2026 Private Internet Access, Inc.
 //
@@ -19,11 +19,15 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import PIALibrary
-import UIKit
+import CoreArchitecture
 
-/// How the legacy purchase and signup screens report back.
-protocol WelcomeCompletionDelegate: AnyObject {
-    func welcomeDidLogin(withUser user: UserAccount, topViewController: UIViewController)
-    func welcomeDidSignup(withUser user: UserAccount, topViewController: UIViewController)
+typealias SignupProgressStore = Store<SignupProgress.State, SignupProgress.Action>
+
+extension SignupProgressStore {
+    convenience init(initialState: SignupProgress.State, dependencies: SignupProgress.Dependencies) {
+        self.init(
+            initial: initialState,
+            reduce: SignupProgress.Reducer(dependencies: dependencies).reduce
+        )
+    }
 }

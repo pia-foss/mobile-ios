@@ -563,13 +563,6 @@ public class Theme {
         view.clipsToBounds = true
     }
 
-    /// :nodoc:
-    public func applyCircleProgressView(_ circleProgressView: CircleProgressView) {
-        circleProgressView.outerColor = palette.brandBackground
-        circleProgressView.innerColor = palette.divider
-        circleProgressView.fixedColor = palette.emphasis
-    }
-
     public func applyMessageLinkAttributes(_ textView: UITextView, withColor color: UIColor) {
         textView.tintColor = color
     }

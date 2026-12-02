@@ -527,13 +527,9 @@
 "signup.failure.purchase.sandbox.message"= "Seçilen Sandbox aboneliği üretim ortamında mevcut değil.";
 "signup.failure.purchase.pending.message"= "Satın alma işleminiz onay bekliyor. Onaylandığında, hesabınızın kurulumunu tamamlamak için uygulamayı yeniden açın.";
 
-"signup.failure.redeem.claimed.message"= "Bu kart önceden başka bir hesap tarafından talep edilmiş. Farklı bir PIN girmeyi deneyebilirsiniz.";
 
-"signup.failure.redeem.claimed.title"= "Kart önceden talep edilmiş";
 
-"signup.failure.redeem.invalid.message"= "Görünüşe bakılırsa geçersiz bir kart PIN'i girdiniz. Lütfen tekrar deneyin.";
 
-"signup.failure.redeem.invalid.title"= "Geçersiz kart PIN'i";
 
 "signup.failure.submit"= "GERİ DÖN";
 
@@ -543,7 +539,6 @@
 
 "signup.failure.title"= "Hesap Oluşturma Hatası";
 
-"signup.failure.vc_title"= "Kaydolma başarısız oldu";
 
 "signup.in_progress.message"= "Sistemimizle satın alım işleminizi onaylıyoruz. Biraz zaman alabilir; lütfen bekleyin.";
 
@@ -598,7 +593,6 @@
 
 "signup.unreachable.title"= "Heeey!";
 
-"signup.unreachable.vc_title"= "Hata";
 
 
 
@@ -676,7 +670,6 @@
 
 
 
-"welcome.redeem.title"= "Hediye kartını kullan";
 
 "welcome.restore.email.placeholder"= "E-posta adresi";
 

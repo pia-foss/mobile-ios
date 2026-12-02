@@ -33,7 +33,7 @@ private let log = PIALogger.logger(for: LoginCoordinator.self)
 /// Pushes the login screen and the restore screen behind it, and reports once the customer is
 /// signed in.
 ///
-/// The signup-in-progress screen is still UIKit; it reports back through `WelcomeCompletionDelegate`.
+/// A restored purchase continues in `SignupProgressCoordinator`.
 final class LoginCoordinator: @MainActor FlowCoordinator {
 
     enum Output {
@@ -197,48 +197,16 @@ final class LoginCoordinator: @MainActor FlowCoordinator {
     /// Creates the account for the restored purchase, as the old `SignupViaRestoreSegue` did.
     @MainActor
     private func showSignupInProgress(email: String) {
-        let navigation = StoryboardScene.Signup.initialScene.instantiate()
-        guard let controller = navigation.topViewController as? SignupInProgressViewController else {
-            log.error("Signup storyboard did not produce a SignupInProgressViewController")
-            return
-        }
-
-        var metadata = SignupMetadata(email: email)
-        metadata.title = L10n.Signup.InProgress.title
-        metadata.bodySubtitle = L10n.Signup.InProgress.message
-        let accountProvider = accountProvider
-        controller.config = .init(
-            metadata: metadata,
+        guard let navigationController else { return }
+        let coordinator = SignupProgressCoordinator(
+            request: SignupRequest(email: email),
             accountProvider: accountProvider,
-            signupRequest: SignupRequest(email: email),
-            completionDelegate: self,
-            // Only when the restored account came back without an email.
-            onNeedsEmail: { [weak self, weak navigation] user in
-                guard let navigation else { return }
-                AddEmailAfterPurchaseCoordinator.run(
-                    for: user,
-                    accountProvider: accountProvider,
-                    in: navigation
-                ) { topViewController in
-                    self?.welcomeDidSignup(withUser: user, topViewController: topViewController)
-                }
-            }
+            presenter: navigationController
         )
-
-        navigation.modalPresentationStyle = .fullScreen
-        navigationController?.present(navigation, animated: true)
-    }
-}
-
-// MARK: - WelcomeCompletionDelegate
-
-/// How the signup-in-progress screen reports back after a restore.
-extension LoginCoordinator: WelcomeCompletionDelegate {
-    func welcomeDidLogin(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
-    }
-
-    func welcomeDidSignup(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
+        // The task keeps the coordinator alive until the flow ends.
+        Task { @MainActor [weak self] in
+            guard case .didAuthenticate(let user, let topViewController)? = await coordinator.startAsync() else { return }
+            self?.subject.send(.didAuthenticate(user: user, topViewController: topViewController))
+        }
     }
 }

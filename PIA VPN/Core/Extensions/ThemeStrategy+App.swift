@@ -65,17 +65,10 @@ private struct LightThemeStrategy: ThemeStrategy {
     }
 
     func statusBarAppearance(for viewController: AutolayoutViewController) -> UIStatusBarStyle {
-        switch viewController {
-        case is SignupInProgressViewController,
-            is SignupFailureViewController,
-            is SignupUnreachableViewController:
-            return .default
-        default:
-            if AppPreferences.shared.lastVPNConnectionStatus == VPNStatus.connected {
-                return .lightContent
-            }
-            return Theme.current.palette.appearance == .dark ? .lightContent : .default
+        if AppPreferences.shared.lastVPNConnectionStatus == VPNStatus.connected {
+            return .lightContent
         }
+        return Theme.current.palette.appearance == .dark ? .lightContent : .default
     }
 
     func autolayoutContainerMargins(for mask: UIInterfaceOrientationMask, traitCollection: UITraitCollection) -> UIEdgeInsets {

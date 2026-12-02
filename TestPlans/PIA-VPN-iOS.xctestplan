@@ -165,6 +165,13 @@
     },
     {
       "target" : {
+        "containerPath" : "container:LocalPackages\/PIASignup",
+        "identifier" : "PIASignupTests",
+        "name" : "PIASignupTests"
+      }
+    },
+    {
+      "target" : {
         "containerPath" : "container:LocalPackages\/PIASideMenu",
         "identifier" : "PIASideMenuTests",
         "name" : "PIASideMenuTests"

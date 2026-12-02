@@ -32,8 +32,8 @@ private let log = PIALogger.logger(for: SignupCoordinator.self)
 /// Runs the logged-out signup flow: the paywall, and everything reachable from it.
 ///
 /// The paywall itself knows nothing about navigation — it reports what happened through
-/// `Paywall.Output` and this coordinator decides what that means. The downstream screens are still
-/// the existing UIKit ones; they report back through `WelcomeCompletionDelegate`.
+/// `Paywall.Output` and this coordinator decides what that means. A purchase continues in
+/// `SignupProgressCoordinator`, which creates the account.
 final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
 
     enum Output {
@@ -198,43 +198,22 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
         return coordinator
     }
 
-    /// Replaces `signupViaPurchaseSegue`.
+    /// Creates the account for the purchase.
     ///
-    /// The account's email is deliberately empty: it is collected afterwards, by the email step
-    /// (`onNeedsEmail`).
-    /// That is the contract `SignupInProgressViewController` and the backend already expect.
+    /// The account's email is deliberately empty: it is collected afterwards, by the email step.
+    /// That is the contract the backend expects.
     @MainActor
     private func showSignupInProgress(with transaction: any InAppTransaction) {
-        let navigation = StoryboardScene.Signup.initialScene.instantiate()
-        guard let controller = navigation.topViewController as? SignupInProgressViewController else {
-            log.error("Signup storyboard did not produce a SignupInProgressViewController")
-            return
-        }
-
-        var metadata = SignupMetadata(email: "")
-        metadata.title = L10n.Signup.InProgress.title
-        metadata.bodySubtitle = L10n.Signup.InProgress.message
-
-        let accountProvider = accountProvider
-        controller.config = .init(
-            metadata: metadata,
+        let coordinator = SignupProgressCoordinator(
+            request: SignupRequest(email: "", transaction: transaction),
             accountProvider: accountProvider,
-            signupRequest: SignupRequest(email: "", transaction: transaction),
-            completionDelegate: self,
-            onNeedsEmail: { [weak self, weak navigation] user in
-                guard let navigation else { return }
-                AddEmailAfterPurchaseCoordinator.run(
-                    for: user,
-                    accountProvider: accountProvider,
-                    in: navigation
-                ) { topViewController in
-                    self?.welcomeDidSignup(withUser: user, topViewController: topViewController)
-                }
-            }
+            presenter: navigationController
         )
-
-        navigation.modalPresentationStyle = .fullScreen
-        navigationController.present(navigation, animated: true)
+        // The task keeps the coordinator alive until the flow ends.
+        Task { @MainActor [weak self] in
+            guard case .didAuthenticate(let user, let topViewController)? = await coordinator.startAsync() else { return }
+            self?.subject.send(.didAuthenticate(user: user, topViewController: topViewController))
+        }
     }
 
     /// `Client.configuration` stores these as strings. They are compile-time constants in practice,
@@ -253,19 +232,6 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
             return AppConstants.Web.homeURL
         }
         return url
-    }
-}
-
-// MARK: - WelcomeCompletionDelegate
-
-/// How every legacy signup screen reports back.
-extension SignupCoordinator: WelcomeCompletionDelegate {
-    func welcomeDidLogin(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
-    }
-
-    func welcomeDidSignup(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
     }
 }
 

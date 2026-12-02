@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "Hasło";
 "signup.success.submit"= "Rozpocznij";
 
-"signup.failure.vc_title"= "Rejestracja nie powiodła się";
 "signup.failure.title"= "Błąd tworzenia konta";
 "signup.failure.message"= "Obecnie nie możemy utworzyć konta. Spróbuj ponownie później.";
 "signup.failure.purchase.sandbox.message"= "Wybrana subskrypcja na piaskownicę (środowisko testowe) nie jest dostępna w produkcji.";
 "signup.failure.purchase.pending.message"= "Twój zakup oczekuje na zatwierdzenie. Po zatwierdzeniu ponownie otwórz aplikację, aby dokończyć konfigurację konta.";
-"signup.failure.redeem.invalid.title"= "Nieprawidłowy PIN karty";
-"signup.failure.redeem.invalid.message"= "Wygląda na to, ze wpisałeś nieprawidłowy PIN karty. Spróbuj ponownie.";
-"signup.failure.redeem.claimed.title"= "Karta już użyta";
-"signup.failure.redeem.claimed.message"= "Wygląda na to, że ta karta została użyta na innym koncie. Możesz spróbować wpisać inny PIN.";
 "signup.failure.submit"= "WSTECZ";
 "signup.failure.internal"= "Wewnętrzny błąd aplikacji (%d)";
 "signup.failure.unknown"= "Nieznany błąd: %@ (%d)";
 
-"signup.unreachable.vc_title"= "Błąd";
 "signup.unreachable.title"= "Ups!";
 "signup.unreachable.message"= "Nie znaleziono połączenia z internetem. Potwierdź, że masz połączenie z internetem i naciśnij „Spróbuj ponownie” poniżej..\n\nMożesz wrócić do aplikacji później, aby dokończyć proces.";
 "signup.unreachable.submit"= "SPRÓBUJ PONOWNIE";
@@ -620,7 +614,6 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.purchase.submit"= "Wyślij";
 
 
-"welcome.redeem.title"= "Wykorzystaj kartę podarunkową";
 
 "welcome.plan.monthly.title"= "Miesięcznie";
 "welcome.plan.yearly.title"= "Rocznie";

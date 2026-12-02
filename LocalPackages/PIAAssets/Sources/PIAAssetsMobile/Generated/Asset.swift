@@ -135,8 +135,6 @@ public enum Asset {
   public static let imageDocumentConsent = ImageAsset(name: "image-document-consent")
   public static let imageNoInternet = ImageAsset(name: "image-no-internet")
   public static let imagePurchaseSuccess = ImageAsset(name: "image-purchase-success")
-  public static let imageRedeemClaimed = ImageAsset(name: "image-redeem-claimed")
-  public static let imageRedeemInvalid = ImageAsset(name: "image-redeem-invalid")
   public static let imageRobot = ImageAsset(name: "image-robot")
   public static let imageVpnAllow = ImageAsset(name: "image-vpn-allow")
   public static let itemMenu = ImageAsset(name: "item-menu")

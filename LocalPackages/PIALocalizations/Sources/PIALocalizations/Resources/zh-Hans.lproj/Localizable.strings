@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "密码";
 "signup.success.submit"= "开始体验";
 
-"signup.failure.vc_title"= "注册失败";
 "signup.failure.title"= "账户创建失败";
 "signup.failure.message"= "我们现在无法创建账号。\n请稍后再试。\n\n重新打开本应用将会再次尝试创建账号。";
 "signup.failure.purchase.sandbox.message"= "所选的沙盒订阅不适用于生产";
 "signup.failure.purchase.pending.message"= "您的购买正在等待批准。批准后，请重新打开应用以完成账户设置。";
-"signup.failure.redeem.invalid.title"= "卡片PIN无效";
-"signup.failure.redeem.invalid.message"= "您输入的卡片PIN似乎无效。请重试。";
-"signup.failure.redeem.claimed.title"= "卡片已使用";
-"signup.failure.redeem.claimed.message"= "此卡片似乎已被另一个账号使用。您可尝试输入另一个PIN。";
 "signup.failure.submit"= "返回";
 "signup.failure.internal"= "内部应用错误 (%d)";
 "signup.failure.unknown"= "未知错误：%@ (%d)";
 
-"signup.unreachable.vc_title"= "错误";
 "signup.unreachable.title"= "糟糕！";
 "signup.unreachable.message"= "未找到网络连接。请确认您已接入网络，然后点击下面的重试。\n\n您可在稍后再回到本应用完成该操作。";
 "signup.unreachable.submit"= "重试";
@@ -620,7 +614,6 @@
 "welcome.purchase.submit"= "提交";
 
 
-"welcome.redeem.title"= "兑换礼品卡";
 
 "welcome.plan.monthly.title"= "每月";
 "welcome.plan.yearly.title"= "每年";

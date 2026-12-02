@@ -20,11 +20,6 @@ internal enum StoryboardScene {
 
     internal static let dashboardNavigationController = SceneType<UIKit.UINavigationController>(storyboard: Self.self, identifier: "DashboardNavigationController")
   }
-  internal enum Signup: StoryboardType {
-    internal static let storyboardName = "Signup"
-
-    internal static let initialScene = InitialSceneType<UIKit.UINavigationController>(storyboard: Self.self)
-  }
 }
 // swiftlint:enable explicit_type_interface identifier_name line_length type_body_length type_name
 

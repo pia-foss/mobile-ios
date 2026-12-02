@@ -1177,8 +1177,6 @@ public enum L10n {
       public static func unknown(_ p1: Any, _ p2: Int) -> String {
         return L10n.tr("Localizable", "signup.failure.unknown", String(describing: p1), p2, fallback: "Unknown error: %@ (%d)")
       }
-      /// Sign-up failed
-      public static let vcTitle = L10n.tr("Localizable", "signup.failure.vc_title", fallback: "Sign-up failed")
       public enum Purchase {
         public enum Pending {
           /// Your purchase is awaiting approval. Once it's approved, reopen the app to finish setting up your account.
@@ -1187,20 +1185,6 @@ public enum L10n {
         public enum Sandbox {
           /// The selected sandbox subscription is not available in production.
           public static let message = L10n.tr("Localizable", "signup.failure.purchase.sandbox.message", fallback: "The selected sandbox subscription is not available in production.")
-        }
-      }
-      public enum Redeem {
-        public enum Claimed {
-          /// Looks like this card has already been claimed by another account. You can try entering a different PIN.
-          public static let message = L10n.tr("Localizable", "signup.failure.redeem.claimed.message", fallback: "Looks like this card has already been claimed by another account. You can try entering a different PIN.")
-          /// Card claimed already
-          public static let title = L10n.tr("Localizable", "signup.failure.redeem.claimed.title", fallback: "Card claimed already")
-        }
-        public enum Invalid {
-          /// Looks like you entered an invalid card PIN. Please try again.
-          public static let message = L10n.tr("Localizable", "signup.failure.redeem.invalid.message", fallback: "Looks like you entered an invalid card PIN. Please try again.")
-          /// Invalid card PIN
-          public static let title = L10n.tr("Localizable", "signup.failure.redeem.invalid.title", fallback: "Invalid card PIN")
         }
       }
     }
@@ -1461,8 +1445,6 @@ public enum L10n {
       public static let submit = L10n.tr("Localizable", "signup.unreachable.submit", fallback: "TRY AGAIN")
       /// Whoops!
       public static let title = L10n.tr("Localizable", "signup.unreachable.title", fallback: "Whoops!")
-      /// Error
-      public static let vcTitle = L10n.tr("Localizable", "signup.unreachable.vc_title", fallback: "Error")
     }
     public enum WelcomeBack {
       /// You have a Private Internet Access subscription linked to the App Store. Sign in to protect your device and see our latest features.
@@ -1934,10 +1916,6 @@ public enum L10n {
           public static let title = L10n.tr("Localizable", "welcome.purchase.error.connectivity.title", fallback: "Connection Failure")
         }
       }
-    }
-    public enum Redeem {
-      /// Redeem gift card
-      public static let title = L10n.tr("Localizable", "welcome.redeem.title", fallback: "Redeem gift card")
     }
     public enum Restore {
       /// CONFIRM
