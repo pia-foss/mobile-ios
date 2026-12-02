@@ -26,3 +26,9 @@ LocalPackages/**/Package.resolved
 /.kape-sdk-archive-cache/
 # Cloudsmith entitlement token used by the pull script (a secret).
 .cloudsmith
+
+# Local fastlane env files (secrets, such as the E2E test account). Only .env.default is shared.
+.env
+.env.*
+!.env.default
+!.env.*.example
