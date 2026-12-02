@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "登出";
 
 "menu.renewal.title" = "續訂";
-"menu.renewal.purchase" = "購買";
 "menu.renewal.renew" = "續約";
-"menu.renewal.message.trial" = "試用版帳號不符合續訂資格，若您希望帳號到期後仍能繼續使用服務，請購買一個新帳戶。";
 "menu.renewal.message.website" = "請透過我們的網站進行續約。";
 "menu.renewal.message.unavailable" = "Apple 伺服器目前無法使用，請稍後再試。";
 

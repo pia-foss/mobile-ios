@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Sair";
 
 "menu.renewal.title" = "Renovação";
-"menu.renewal.purchase" = "Comprar";
 "menu.renewal.renew" = "Renovar";
-"menu.renewal.message.trial" = "As contas de teste não podem ser renovadas. Compre uma nova conta após a expiração para dar continuidade ao serviço.";
 "menu.renewal.message.website" = "Por favor, use o nosso site para renovar a sua assinatura.";
 "menu.renewal.message.unavailable" = "Servidores da Apple indisponíveis no momento. Tente novamente mais tarde.";
 

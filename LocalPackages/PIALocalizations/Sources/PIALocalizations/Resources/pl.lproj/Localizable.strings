@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Wyloguj";
 
 "menu.renewal.title" = "Odnowienie";
-"menu.renewal.purchase" = "Zakup";
 "menu.renewal.renew" = "Odśwież";
-"menu.renewal.message.trial" = "Nie można odnawiać kont próbnych. Zapłać za nowe konto po upływie okresu próbnego, aby móc dalej korzystać z naszej usługi.";
 "menu.renewal.message.website" = "Odnów subskrypcję z naszej witryny.";
 "menu.renewal.message.unavailable" = "Serwery Apple'a są w tej chwili niedostępne. Spróbuj ponownie później.";
 

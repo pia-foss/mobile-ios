@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Déconnexion";
 
 "menu.renewal.title" = "Renouvellement";
-"menu.renewal.purchase" = "Acheter";
 "menu.renewal.renew" = "Renouveler";
-"menu.renewal.message.trial" = "Les comptes d'essai ne peuvent pas être renouvelés. Veuillez acheter un nouveau compte au moment de l'expiration pour continuer le service.";
 "menu.renewal.message.website" = "Veuillez utiliser notre site Web pour renouveler votre adhésion.";
 "menu.renewal.message.unavailable" = "Les serveurs Apple ne sont pas disponibles actuellement. Veuillez réessayer plus tard.";
 

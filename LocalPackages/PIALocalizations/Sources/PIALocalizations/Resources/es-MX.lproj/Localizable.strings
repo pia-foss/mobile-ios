@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Cerrar sesión";
 
 "menu.renewal.title" = "Renovación";
-"menu.renewal.purchase" = "Comprar";
 "menu.renewal.renew" = "Renovar";
-"menu.renewal.message.trial" = "Las cuentas de prueba no son aptas para renovación. Compra una cuenta nueva después de caducar para proseguir el servicio.";
 "menu.renewal.message.website" = "Por favor, usa nuestro sitio web para renovar tu suscripción.";
 "menu.renewal.message.unavailable" = "Actualmente, los servidores de Apple no están disponibles. Por favor, inténtalo de nuevo más tarde.";
 

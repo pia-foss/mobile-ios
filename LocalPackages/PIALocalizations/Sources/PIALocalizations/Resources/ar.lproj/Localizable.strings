@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "تسجيل الخروج";
 
 "menu.renewal.title" = "تجديد";
-"menu.renewal.purchase" = "شراء";
 "menu.renewal.renew" = "تجديد";
-"menu.renewal.message.trial" = "الحسابات التجريبية غير مخولة للتجديد. يرجى إنشاء حساب جديد بعد انتهاء الفترة التجريبية للاستمرار في استخدام الخدمة.";
 "menu.renewal.message.website" = "يرجى استخدام موقعنا الإلكتروني لتجديد اشتراكك.";
 "menu.renewal.message.unavailable" = "خوادم أبل غير متاحة حاليًا. يرجى إعادة المحاولة لاحقًا.";
 

@@ -66,11 +66,10 @@ final class SideMenuCoordinator: @MainActor FlowCoordinator {
         case .show(let destination):
             hideOverlay()
             subject.send(.show(destination))
-        case .upgradeTrial:
-            // A trial account upgrades by signing up again from the paywall.
-            Task { await Self.logout() }
         case .open(let website):
             UIApplication.shared.open(website.url)
+        case .renewOnWebsite:
+            UIApplication.shared.open(AppConstants.Web.subscriptionURL)
         case .manageSubscription:
             guard let windowScene = split?.view.window?.windowScene else {
                 log.error("Unable to get window scene for manage subscriptions")

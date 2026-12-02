@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Logg ut";
 
 "menu.renewal.title" = "Forny";
-"menu.renewal.purchase" = "Kjøp";
 "menu.renewal.renew" = "Forny";
-"menu.renewal.message.trial" = "Prøvekontoer kan ikke fornyes. Du kan fortsette bruk av tjenesten ved å kjøpe en ny konto etter at prøvekontoen er gått ut.";
 "menu.renewal.message.website" = "Bruk nettstedet vårt til å fornye abonnementet.";
 "menu.renewal.message.unavailable" = "Apple-serverne er for øyeblikket ikke tilgjengelige. Prøv igjen senere.";
 

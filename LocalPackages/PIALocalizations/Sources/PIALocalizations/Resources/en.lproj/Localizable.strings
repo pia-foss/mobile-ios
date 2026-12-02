@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Log out";
 
 "menu.renewal.title" = "Renewal";
-"menu.renewal.purchase" = "Purchase";
 "menu.renewal.renew" = "Renew";
-"menu.renewal.message.trial" = "Trial accounts are not eligible for renewal. Please purchase a new account upon expiry to continue service.";
 "menu.renewal.message.website" = "Please use our website to renew your subscription.";
 "menu.renewal.message.unavailable" = "Apple servers currently unavailable. Please try again later.";
 

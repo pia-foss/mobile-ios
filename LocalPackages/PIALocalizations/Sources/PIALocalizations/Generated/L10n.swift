@@ -545,15 +545,11 @@ public enum L10n {
       public static let title = L10n.tr("Localizable", "menu.logout.title", fallback: "Log out")
     }
     public enum Renewal {
-      /// Purchase
-      public static let purchase = L10n.tr("Localizable", "menu.renewal.purchase", fallback: "Purchase")
       /// Renew
       public static let renew = L10n.tr("Localizable", "menu.renewal.renew", fallback: "Renew")
       /// Renewal
       public static let title = L10n.tr("Localizable", "menu.renewal.title", fallback: "Renewal")
       public enum Message {
-        /// Trial accounts are not eligible for renewal. Please purchase a new account upon expiry to continue service.
-        public static let trial = L10n.tr("Localizable", "menu.renewal.message.trial", fallback: "Trial accounts are not eligible for renewal. Please purchase a new account upon expiry to continue service.")
         /// Apple servers currently unavailable. Please try again later.
         public static let unavailable = L10n.tr("Localizable", "menu.renewal.message.unavailable", fallback: "Apple servers currently unavailable. Please try again later.")
         /// Please use our website to renew your subscription.

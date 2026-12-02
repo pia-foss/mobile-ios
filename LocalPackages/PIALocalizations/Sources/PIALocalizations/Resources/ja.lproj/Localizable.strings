@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "ログアウト";
 
 "menu.renewal.title" = "更新";
-"menu.renewal.purchase" = "購入";
 "menu.renewal.renew" = "更新";
-"menu.renewal.message.trial" = "トライアルアカウントは更新できません。サービスを引き続きご利用いただくには、期限切れの際に新規アカウントを購入してください。";
 "menu.renewal.message.website" = "サブスクリプションを更新するには、弊社のウェブサイトをご使用ください。";
 "menu.renewal.message.unavailable" = "Appleサーバーが現在ご利用いただけません。後でもう一度お試しください。";
 

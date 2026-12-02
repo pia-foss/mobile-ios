@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "ออกจากระบบ";
 
 "menu.renewal.title" = "การต่ออายุ";
-"menu.renewal.purchase" = "ซื้อ";
 "menu.renewal.renew" = "ต่ออายุ";
-"menu.renewal.message.trial" = "บัญชีทดลองไม่สามารถต่ออายุได้ กรุณาซื้อบัญชีใหม่เมื่อหมดอายุเพื่อใช้บริการต่อ";
 "menu.renewal.message.website" = "โปรดใช้เว็บไซต์ของเราเพื่อต่ออายุสมาชิกของคุณ";
 "menu.renewal.message.unavailable" = "ไม่พบเซิร์ฟเวอร์แอปเปิ้ลในขณะนี้ โปรดลองใหม่ภายหลัง";
 

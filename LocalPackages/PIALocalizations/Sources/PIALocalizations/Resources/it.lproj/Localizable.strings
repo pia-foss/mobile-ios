@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Esci";
 
 "menu.renewal.title" = "Rinnovo";
-"menu.renewal.purchase" = "Acquista";
 "menu.renewal.renew" = "Rinnova";
-"menu.renewal.message.trial" = "Gli account di prova non prevedono il rinnovo. Acquista un nuovo account alla scadenza per proseguire con il servizio.";
 "menu.renewal.message.website" = "Usa il nostro sito web per rinnovare il tuo abbonamento.";
 "menu.renewal.message.unavailable" = "Server Apple attualmente non disponibili. Riprova più tardi.";
 

@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Log ud";
 
 "menu.renewal.title" = "Fornyelse";
-"menu.renewal.purchase" = "Køb";
 "menu.renewal.renew" = "Forny";
-"menu.renewal.message.trial" = "Prøvekonti er ikke berettiget til fornyelse. Køb venligst en ny konto ved udløb, for at fortsætte service.";
 "menu.renewal.message.website" = "Brug venligst vores hjemmeside til at forny dit abonnement.";
 "menu.renewal.message.unavailable" = "Apple-servere er ikke tilgængelige i øjeblikket. Prøv venligst igen senere.";
 

@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Uitloggen";
 
 "menu.renewal.title" = "Vernieuwing";
-"menu.renewal.purchase" = "Kopen";
 "menu.renewal.renew" = "Vernieuwen";
-"menu.renewal.message.trial" = "Proefaccounts kunnen niet worden verlengd. Koop een nieuw account als het proefaccount verloopt om van onze diensten gebruik te blijven maken.";
 "menu.renewal.message.website" = "Gebruik onze website om uw abonnement te vernieuwen.";
 "menu.renewal.message.unavailable" = "De Apple-servers zijn momenteel niet beschikbaar. Probeer het later opnieuw.";
 

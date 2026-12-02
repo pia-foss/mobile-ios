@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Çıkış yap";
 
 "menu.renewal.title" = "Yenileme";
-"menu.renewal.purchase" = "Satın Al";
 "menu.renewal.renew" = "Yenile";
-"menu.renewal.message.trial" = "Deneme hesabı yenilenemez. Hizmeti kullanmaya devam etmek için süresi dolduktan sonra lütfen yeni bir hesap satın alın.";
 "menu.renewal.message.website" = "Aboneliğinizi yenilemek için lütfen web sitemizi kullanın.";
 "menu.renewal.message.unavailable" = "Apple sunucuları şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.";
 

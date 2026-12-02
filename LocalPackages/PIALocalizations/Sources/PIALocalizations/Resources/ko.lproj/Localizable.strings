@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "로그아웃";
 
 "menu.renewal.title" = "갱신";
-"menu.renewal.purchase" = "구매";
 "menu.renewal.renew" = "갱신";
-"menu.renewal.message.trial" = "체험 계정은 갱신할 수 없습니다. 서비스를 계속 이용하려면 만료 시 새 계정을 구매해주십시오.";
 "menu.renewal.message.website" = "저희 웹 사이트를 통해 정기 이용을 갱신해주십시오.";
 "menu.renewal.message.unavailable" = "현재 Apple 서버를 이용할 수 없습니다. 나중에 다시 시도해주십시오.";
 

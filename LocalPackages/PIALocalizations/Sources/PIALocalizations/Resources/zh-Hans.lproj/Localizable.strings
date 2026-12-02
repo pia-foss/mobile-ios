@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "登出";
 
 "menu.renewal.title" = "续订";
-"menu.renewal.purchase" = "购买";
 "menu.renewal.renew" = "续期";
-"menu.renewal.message.trial" = "试用帐户不符合续订条件。请在到期时购买新帐户以继续服务。";
 "menu.renewal.message.website" = "请使用我们的网站为您的订阅续期。";
 "menu.renewal.message.unavailable" = "Apple 服务器目前不可用。请稍后重试。";
 

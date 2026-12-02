@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Выход";
 
 "menu.renewal.title" = "Продление";
-"menu.renewal.purchase" = "Купить";
 "menu.renewal.renew" = "Обновить";
-"menu.renewal.message.trial" = "Пробные учетные записи не дают права на продление подписки. Для продолжения пользования услугой после окончания пробного периода приобретите новую учетную запись.";
 "menu.renewal.message.website" = "Для продления подписки перейдите на наш веб-сайт.";
 "menu.renewal.message.unavailable" = "Серверы Apple временно недоступны. Повторите попытку позже.";
 

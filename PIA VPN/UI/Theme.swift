@@ -275,11 +275,6 @@ public class Theme {
     }
 
     /// :nodoc:
-    public func applyWarningBackground(_ view: UIView) {
-        view.backgroundColor = palette.accent1
-    }
-
-    /// :nodoc:
     public func applyMessagesBackground(_ view: UIView) {
         view.backgroundColor = palette.appearance == .dark ? UIColor.piaGrey8 : UIColor.piaGrey2
     }
@@ -362,15 +357,6 @@ public class Theme {
         textView.textColor = palette.textColor(forRelevance: 2, appearance: appearance)
     }
 
-    /// :nodoc:
-    public func applySmallInfo(_ label: UILabel, appearance: Appearance) {
-        if palette.appearance == Appearance.light {
-            label.style(style: TextStyle.textStyle12)
-        } else {
-            label.style(style: TextStyle.textStyle11)
-        }
-    }
-
     /// Method to apply a second style for the same UILabel
     /// label.text should be previously set
     public func makeSmallLabelToStandOut(
@@ -402,12 +388,6 @@ public class Theme {
     public func applyTag(_ label: UILabel, appearance: Appearance) {
         label.font = typeface.regularFont(size: 12.0)
         label.textColor = palette.textColor(forRelevance: 1, appearance: appearance)
-    }
-
-    /// :nodoc:
-    public func applyBlackLabelInBox(_ label: UILabel) {
-        label.font = typeface.regularFont(size: 12.0)
-        label.textColor = .black
     }
 
     /// :nodoc:
@@ -475,13 +455,6 @@ public class Theme {
         button.backgroundColor = palette.emphasis
         button.textColor = palette.solidButtonText
         button.cornerRadius = cornerRadius
-    }
-
-    /// :nodoc:
-    public func applyCancelButton(_ button: UIButton, appearance: Appearance) {
-        button.setTitle("×", for: .normal)
-        button.titleLabel?.font = typeface.mediumFont(size: 36.0)
-        button.setTitleColor(palette.textColor(forRelevance: 1, appearance: appearance), for: .normal)
     }
 
     public func applyUnderlinedSubtitleButton(_ button: UIButton) {
@@ -595,11 +568,6 @@ public class Theme {
         circleProgressView.outerColor = palette.brandBackground
         circleProgressView.innerColor = palette.divider
         circleProgressView.fixedColor = palette.emphasis
-    }
-
-    /// :nodoc:
-    public func applyLinkAttributes(_ textView: UITextView) {
-        textView.tintColor = palette.lineColor
     }
 
     public func applyMessageLinkAttributes(_ textView: UITextView, withColor color: UIColor) {

@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Abmelden";
 
 "menu.renewal.title" = "Verlängerung";
-"menu.renewal.purchase" = "Kaufen";
 "menu.renewal.renew" = "Verlängern";
-"menu.renewal.message.trial" = "Probe-Konten können nicht verlängert werden. Erwerbe nach Ablauf bitte ein neues Konto, um den Dienst weiterhin nutzen zu können.";
 "menu.renewal.message.website" = "Bitte erneuere dein Abonnement über unsere Website.";
 "menu.renewal.message.unavailable" = "Die Apple-Server sind momentan nicht verfügbar. Bitte später erneut versuchen.";
 
