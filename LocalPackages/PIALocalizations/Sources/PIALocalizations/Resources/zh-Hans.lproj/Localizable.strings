@@ -165,7 +165,6 @@
 "settings.log.information" = "保存调试日志，以便提交给技术支持团队帮助排查问题。";
 
 "settings.geo.servers.description" = "显示地理定位区域";
-"settings.cards.history.title" = "最新消息";
 
 "settings.section.general" = "一般";
 "settings.section.protocols" = "协议";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "发送反馈";
 
 // CALLING CARDS
-"card.wireguard.title" = "立即试用 WireGuard®！";
-"card.wireguard.description" = "这是更有效的全新 VPN 协议，可提高性能、降低 CPU 使用率并延长电池寿命。";
-"card.wireguard.cta.activate" = "立即试用 WireGuard®";
-"card.wireguard.cta.learn" = "了解更多";
 
 // DEDICATED IP
 "dedicated.ip.title" = "专用 IP";

@@ -25,10 +25,5 @@ import PIALibrary
 
 extension Notification.Name {
 
-    static let ReloadSettings = Notification.Name("ReloadSettings")
-    static let ResetSettingsNavigationStack = Notification.Name("ResetSettingsNavigationStack")
     static let Unauthorized = Notification.Name("Unauthorized")
-    static let OpenSettings = Notification.Name("OpenSettings")
-    static let OpenSettingsAndActivateWireGuard = Notification.Name("OpenSettingsAndActivateWireGuard")
-    static let RefreshWireGuardSettings = Notification.Name("RefreshWireGuardSettings")
 }

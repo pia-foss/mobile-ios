@@ -34,17 +34,14 @@ private let log = PIALogger.logger(for: SettingsCoordinator.self)
 final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
     private weak var presenter: UIViewController?
     private weak var host: SettingsHostingController?
-    private let activatesWireGuard: Bool
     private let subject = PassthroughSubject<Void, Never>()
-    private var cancellables = Set<AnyCancellable>()
     private var pendingPreferences: Client.Preferences.Editable!
     private var isResetting = false
 
     var output: AnyPublisher<Void, Never> { subject.eraseToAnyPublisher() }
 
-    init(presenter: UIViewController, activatesWireGuard: Bool = false) {
+    init(presenter: UIViewController) {
         self.presenter = presenter
-        self.activatesWireGuard = activatesWireGuard
     }
 
     func start() {
@@ -53,11 +50,9 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
             return
         }
 
-        reloadPreferences()
-        if activatesWireGuard {
-            activateWireGuard()
-        }
-        observeNotifications()
+        pendingPreferences = Client.preferences.editable()
+        validateRemotePort()
+        validateDNSList()
 
         let host = SettingsHostingController(
             rootView: makeRootView(),
@@ -111,19 +106,6 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
         Task { await coordinator.startAsync() }
     }
 
-    private func observeNotifications() {
-        let center = NotificationCenter.default
-        center.publisher(for: .ReloadSettings)
-            .sink { [weak self] _ in self?.reloadPreferences() }
-            .store(in: &cancellables)
-        center.publisher(for: .RefreshWireGuardSettings)
-            .sink { [weak self] _ in self?.activateWireGuard() }
-            .store(in: &cancellables)
-        center.publisher(for: .ResetSettingsNavigationStack)
-            .sink { [weak self] _ in self?.host?.navigationController?.popToRootViewController(animated: true) }
-            .store(in: &cancellables)
-    }
-
     // MARK: SettingsDelegate
 
     func savePreferences() {
@@ -170,18 +152,6 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
     }
 
     // MARK: Preferences
-
-    private func reloadPreferences() {
-        pendingPreferences = Client.preferences.editable()
-        validateRemotePort()
-        validateDNSList()
-        refreshRootView()
-    }
-
-    private func activateWireGuard() {
-        pendingPreferences.vpnType = KapePlatformSDKVPNType.wireGuard.rawValue
-        savePreferences()
-    }
 
     private func validateRemotePort() {
         let port = UInt16(exactly: pendingPreferences.openVPNPort) ?? 0

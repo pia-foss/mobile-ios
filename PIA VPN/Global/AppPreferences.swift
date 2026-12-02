@@ -32,8 +32,6 @@ final class AppPreferences {
 
     private enum Entries {
 
-        static let appVersion = "AppVersion"
-
         static let version = "Version"
 
         static let launched = "Launched"  // discard 2.2 key and invert logic
@@ -398,15 +396,6 @@ final class AppPreferences {
         }
     }
 
-    var appVersion: String? {
-        get {
-            return defaults.string(forKey: Entries.appVersion)
-        }
-        set {
-            defaults.set(newValue, forKey: Entries.appVersion)
-        }
-    }
-
     var dismissedMessages: [String] {
         get {
             return defaults.array(forKey: Entries.dismissedMessages) as? [String] ?? []
@@ -493,7 +482,6 @@ final class AppPreferences {
             defaults.register(defaults: [
 
                 Entries.version: AppPreferences.currentVersion,
-                Entries.appVersion: "",
                 Entries.launched: false,
                 Entries.regionFilter: RegionFilter.latency.rawValue,
                 Entries.didAskToEnableNotifications: false,

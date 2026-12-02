@@ -45,9 +45,6 @@ extension HelpSettings {
 
             case .serviceQualityEventsTapped:
                 return .fireAndForget { [dependencies] in dependencies.showServiceQualityEvents() }
-
-            case .latestNewsTapped:
-                return .fireAndForget { [dependencies] in dependencies.showLatestNews() }
             }
         }
     }

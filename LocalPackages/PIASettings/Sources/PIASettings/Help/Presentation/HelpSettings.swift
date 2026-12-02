@@ -52,7 +52,6 @@ extension HelpSettings {
         case shareServiceQualityDataToggled(Bool)
         case serviceQualityInformationTapped
         case serviceQualityEventsTapped
-        case latestNewsTapped
     }
 
     public struct Dependencies: Sendable {
@@ -61,7 +60,6 @@ extension HelpSettings {
         public let showDebugReport: @MainActor @Sendable () -> Void
         public let showServiceQualityInformation: @MainActor @Sendable () -> Void
         public let showServiceQualityEvents: @MainActor @Sendable () -> Void
-        public let showLatestNews: @MainActor @Sendable () -> Void
 
         public init(
             setDebugLogging: @MainActor @Sendable @escaping (Bool) -> Void,
@@ -69,14 +67,12 @@ extension HelpSettings {
             showDebugReport: @MainActor @Sendable @escaping () -> Void,
             showServiceQualityInformation: @MainActor @Sendable @escaping () -> Void,
             showServiceQualityEvents: @MainActor @Sendable @escaping () -> Void,
-            showLatestNews: @MainActor @Sendable @escaping () -> Void,
         ) {
             self.setDebugLogging = setDebugLogging
             self.setSharesServiceQualityData = setSharesServiceQualityData
             self.showDebugReport = showDebugReport
             self.showServiceQualityInformation = showServiceQualityInformation
             self.showServiceQualityEvents = showServiceQualityEvents
-            self.showLatestNews = showLatestNews
         }
     }
 }

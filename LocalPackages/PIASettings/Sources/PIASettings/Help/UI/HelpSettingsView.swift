@@ -63,12 +63,6 @@ public struct HelpSettingsView: View, ViewWithTitle {
 
             SettingsGap()
 
-            SettingsNavigationRow(title: L10n.Settings.Cards.History.title) {
-                store.send(.latestNewsTapped)
-            }
-
-            SettingsGap()
-
             SettingsRow(store.state.version) {
                 EmptyView()
             }

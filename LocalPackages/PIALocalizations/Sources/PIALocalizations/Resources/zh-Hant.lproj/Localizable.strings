@@ -165,7 +165,6 @@
 "settings.log.information" = "儲存錯誤偵測記錄，再提交到技術支援中心可幫助解決問題。";
 
 "settings.geo.servers.description" = "顯示地理定位區域";
-"settings.cards.history.title" = "最新消息";
 
 "settings.section.general" = "一般";
 "settings.section.protocols" = "協定";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "發送反饋";
 
 // CALLING CARDS
-"card.wireguard.title" = "立即體驗 WireGuard®！";
-"card.wireguard.description" = "這是款全新高效的 VPN 通訊協定，具備更佳的性能、更低的 CPU 使用率和更長的電池壽命。";
-"card.wireguard.cta.activate" = "立即體驗 WireGuard®";
-"card.wireguard.cta.learn" = "深入了解";
 
 // DEDICATED IP
 "dedicated.ip.title" = "專屬 IP";

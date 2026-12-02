@@ -165,7 +165,6 @@
 "settings.log.information" = "حفظ سجلات تصحيح الأخطاء التي يمكن إرسالها إلى الدعم الفني للمساعدة في استكشاف المشكلات وإصلاحها.";
 
 "settings.geo.servers.description" = "إظهار المناطق المحدد موقعها جغرافيًا";
-"settings.cards.history.title" = "آخر الأخبار";
 
 "settings.section.general" = "عام";
 "settings.section.protocols" = "البروتوكولات";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "إرسال ملاحظات";
 
 // CALLING CARDS
-"card.wireguard.title" = "جرّب ®WireGuard اليوم!";
-"card.wireguard.description" = "إنه بروتوكول VPN جديد وأكثر كفاءة يوفر أداءً أفضل واستخدامًا أقل للمعالج وعمرًا أطول للبطارية.";
-"card.wireguard.cta.activate" = "جرّب ®WireGuard الآن";
-"card.wireguard.cta.learn" = "معرفة المزيد";
 
 // DEDICATED IP
 "dedicated.ip.title" = "عنوان IP مخصّص";

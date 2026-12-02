@@ -165,7 +165,6 @@
 "settings.log.information" = "Lagre feillogger, som kan sendes til teknisk kundestøtte for å feilsøke problemer.";
 
 "settings.geo.servers.description" = "Vis geolokaliserte regioner";
-"settings.cards.history.title" = "Siste nytt";
 
 "settings.section.general" = "Generelt";
 "settings.section.protocols" = "Protokoller";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "Send tilbakemelding";
 
 // CALLING CARDS
-"card.wireguard.title" = "Prøv WireGuard® i dag!";
-"card.wireguard.description" = "Det er en ny mer effektiv VPN-protokoll som tilbyr bedre ytelse, lavere CPU-bruk og lengre batteritid.";
-"card.wireguard.cta.activate" = "Prøv WireGuard® nå";
-"card.wireguard.cta.learn" = "Finn ut mer";
 
 // DEDICATED IP
 "dedicated.ip.title" = "Dedikert IP";
