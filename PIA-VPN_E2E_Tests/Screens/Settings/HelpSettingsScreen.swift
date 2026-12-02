@@ -19,12 +19,8 @@ extension XCUIApplication {
     var helpImprovePIASwitch: XCUIElement { switches(with: helpImprovePIAString) }
     var connectionStatsButtonString: String { getString(key: "settings.service.quality.show.title", comment: "Connection stats") }
     var connectionStatsButton: XCUIElement { staticText(with: connectionStatsButtonString) }
-    var latestNewsButtonString: String { getString(key: "settings.cards.history.title", comment: "Latest News") }
-    var latestNewsButton: XCUIElement { staticText(with: latestNewsButtonString) }
     var versionNoString: String { getString(key: "global.version", comment: "Version") }
     var versionNo: XCUIElement { findElementWithPartialText(versionNoString)! }
-    var tryWireguardNowButtonString: String { getString(key: "card.wireguard.cta.activate", comment: "Try WireGuard® now") }
-    var tryWireguardNowButton: XCUIElement { findElementWithPartialText(tryWireguardNowButtonString)! }
 
     // Debug report review screen, opened by the "Send Debug Log to support" row. Queried by
     // accessibility identifier because its strings live in the PIALocalizations package bundle.

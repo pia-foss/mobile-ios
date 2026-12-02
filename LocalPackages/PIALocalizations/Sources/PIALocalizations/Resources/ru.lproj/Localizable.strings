@@ -165,7 +165,6 @@
 "settings.log.information" = "Сохранение файлов журнала отладки, которые можно отправить в службу технической поддержки для более быстрого устранения неполадок.";
 
 "settings.geo.servers.description" = "Показывать регионы, определенные по местоположению";
-"settings.cards.history.title" = "Последние новости";
 
 "settings.section.general" = "Общие";
 "settings.section.protocols" = "Протоколы";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "Отправить отзыв";
 
 // CALLING CARDS
-"card.wireguard.title" = "Опробуйте WireGuard® сегодня!";
-"card.wireguard.description" = "Это новый, более эффективный протокол VPN, который обеспечивает более высокую производительность, меньшую нагрузку на процессор и более длительную автономную работу устройства.";
-"card.wireguard.cta.activate" = "Опробуйте WireGuard®";
-"card.wireguard.cta.learn" = "Подробнее";
 
 // DEDICATED IP
 "dedicated.ip.title" = "Выделенный IP-адрес";

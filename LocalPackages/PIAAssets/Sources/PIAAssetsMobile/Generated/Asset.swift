@@ -25,7 +25,6 @@ public typealias AssetImageTypeAlias = ImageAsset.Image
 public enum Asset {
   public enum Cards {
     public enum WireGuard {
-      public static let wgBackground = ImageAsset(name: "Cards/WireGuard/wg-background")
       public static let wgMain = ImageAsset(name: "Cards/WireGuard/wg-main")
     }
   }

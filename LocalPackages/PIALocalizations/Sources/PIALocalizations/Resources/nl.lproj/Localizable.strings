@@ -165,7 +165,6 @@
 "settings.log.information" = "Sla debuglogboeken op die kunnen worden verzonden naar de technische ondersteuning voor het oplossen van problemen.";
 
 "settings.geo.servers.description" = "Geolocatie-regio's weergeven";
-"settings.cards.history.title" = "Laatste nieuws";
 
 "settings.section.general" = "Algemeen";
 "settings.section.protocols" = "Protocollen";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "Feedback sturen";
 
 // CALLING CARDS
-"card.wireguard.title" = "Probeer WireGuard® vandaag nog!";
-"card.wireguard.description" = "Het is een nieuw, efficiënter VPN-protocol met betere prestaties, een lager CPU-gebruik en een langere levensduur van de batterij.";
-"card.wireguard.cta.activate" = "Probeer WireGuard® nu";
-"card.wireguard.cta.learn" = "Meer informatie";
 
 // DEDICATED IP
 "dedicated.ip.title" = "Toegewijde IP";

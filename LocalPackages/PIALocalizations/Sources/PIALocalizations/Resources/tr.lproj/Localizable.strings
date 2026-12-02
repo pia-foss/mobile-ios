@@ -165,7 +165,6 @@
 "settings.log.information" = "Sorunların giderilmesine yardımcı olması için teknik desteğe gönderilebilen hata ayıklama günlüklerini kaydedin.";
 
 "settings.geo.servers.description" = "Coğrafi Konum Bölgelerini Göster";
-"settings.cards.history.title" = "Son haberler";
 
 "settings.section.general" = "Genel";
 "settings.section.protocols" = "Protokoller.";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "Geri bildirim gönder";
 
 // CALLING CARDS
-"card.wireguard.title" = "WireGuard®'ı bugün deneyin!";
-"card.wireguard.description" = "Bu, daha iyi performans, daha düşük CPU kullanımı ve daha uzun pil ömrü sunan, yeni, daha verimli bir VPN protokolü.";
-"card.wireguard.cta.activate" = "WireGuard®'ı hemen deneyin";
-"card.wireguard.cta.learn" = "Daha fazlasını öğrenin";
 
 // DEDICATED IP
 "dedicated.ip.title" = "Atanmış IP VPN";

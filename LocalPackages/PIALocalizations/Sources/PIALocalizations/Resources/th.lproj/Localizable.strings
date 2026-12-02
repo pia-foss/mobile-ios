@@ -165,7 +165,6 @@
 "settings.log.information" = "บันทึกการบันทึกดีบั๊กที่สามารถส่งไปยังฝ่ายสนับสนุนด้านเทคนิคเพื่อช่วยแก้ไขปัญหาได้";
 
 "settings.geo.servers.description" = "แสดงภูมิภาคตามที่ตั้งทางภูมิศาสตร์";
-"settings.cards.history.title" = "ข่าวล่าสุด";
 
 "settings.section.general" = "ทั่วไป";
 "settings.section.protocols" = "โปรโตคอล";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "ส่งความคิดเห็น";
 
 // CALLING CARDS
-"card.wireguard.title" = "ลอง WireGuard® ได้แล้ววันนี้!";
-"card.wireguard.description" = "นี่คือโปรโตคอล VPN ใหม่ที่มีประสิทธิภาพมากขึ้น ลดการใช้ CPU และยืดอายุแบตเตอรี่";
-"card.wireguard.cta.activate" = "ลอง WireGuard® ได้แล้วตอนนี้";
-"card.wireguard.cta.learn" = "เรียนรู้เพิ่มเติม";
 
 // DEDICATED IP
 "dedicated.ip.title" = "IP เฉพาะ";

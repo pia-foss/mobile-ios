@@ -60,7 +60,6 @@ final class HelpSettingsCoordinator: @MainActor FlowCoordinator {
                 showDebugReport: { [weak self] in self?.showDebugReport() },
                 showServiceQualityInformation: { [weak self] in self?.showServiceQualityInformation() },
                 showServiceQualityEvents: { [weak self] in self?.showServiceQualityEvents() },
-                showLatestNews: { [weak self] in self?.showLatestNews() },
             )
         )
         let host = NavigationHostingController(rootView: view) { [subject] in
@@ -119,17 +118,5 @@ final class HelpSettingsCoordinator: @MainActor FlowCoordinator {
             }
         }
         parent.pushViewController(NavigationHostingController(rootView: view) {}, animated: true)
-    }
-
-    @MainActor
-    private func showLatestNews() {
-        let cards = CardFactory.getAllCards()
-        guard let host, !cards.isEmpty,
-            let cardsController = UIStoryboard(name: "Main", bundle: nil)
-                .instantiateViewController(withIdentifier: "PIACardsViewController") as? PIACardsViewController
-        else { return }
-        cardsController.setupWith(cards: cards)
-        cardsController.modalPresentationStyle = .overCurrentContext
-        host.present(cardsController, animated: true)
     }
 }

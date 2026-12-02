@@ -141,16 +141,6 @@ class SettingsTests: BaseTest {
         XCTAssertTrue(app.successfulSendDebugMessage.waitForExistence(timeout: app.defaultTimeout))
     }
 
-    func testLatestNewsShowsTryWireGuard() {
-        app.navigateToHelpSettings()
-        app.latestNewsButton.tap()
-        XCTAssertTrue(app.tryWireguardNowButton.waitForExistence(timeout: app.defaultTimeout))
-
-        app.tryWireguardNowButton.tap()
-        XCTAssertTrue(app.protocolsSettingsButton.waitForExistence(timeout: app.defaultTimeout))
-        XCTAssertTrue(app.wireguard.waitForExistence(timeout: app.defaultTimeout))
-    }
-
     func testHelpImprovePIAShowsConnectionStats() {
         app.navigateToHelpSettings()
         app.enableHelpImprovePIA()

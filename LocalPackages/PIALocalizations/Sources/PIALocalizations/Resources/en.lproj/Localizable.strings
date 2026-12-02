@@ -165,7 +165,6 @@
 "settings.log.information" = "Save debug logs which can be submitted to technical support to help troubleshoot problems.";
 
 "settings.geo.servers.description" = "Show Geo-located Regions";
-"settings.cards.history.title" = "Latest News";
 
 "settings.section.general" = "General";
 "settings.section.protocols" = "Protocols";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "Send feedback";
 
 // CALLING CARDS
-"card.wireguard.title" = "Try WireGuard® today!";
-"card.wireguard.description" = "It's a new, more efficient VPN protocol that offers better performance, lower CPU usage and longer battery life.";
-"card.wireguard.cta.activate" = "Try WireGuard® now";
-"card.wireguard.cta.learn" = "Learn more";
 
 // DEDICATED IP
 "dedicated.ip.title" = "Dedicated IP";

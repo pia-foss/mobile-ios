@@ -81,20 +81,6 @@ public enum L10n {
       public static let caption = L10n.tr("Localizable", "account.username.caption", fallback: "Username")
     }
   }
-  public enum Card {
-    public enum Wireguard {
-      /// It's a new, more efficient VPN protocol that offers better performance, lower CPU usage and longer battery life.
-      public static let description = L10n.tr("Localizable", "card.wireguard.description", fallback: "It's a new, more efficient VPN protocol that offers better performance, lower CPU usage and longer battery life.")
-      /// Try WireGuard® today!
-      public static let title = L10n.tr("Localizable", "card.wireguard.title", fallback: "Try WireGuard® today!")
-      public enum Cta {
-        /// Try WireGuard® now
-        public static let activate = L10n.tr("Localizable", "card.wireguard.cta.activate", fallback: "Try WireGuard® now")
-        /// Learn more
-        public static let learn = L10n.tr("Localizable", "card.wireguard.cta.learn", fallback: "Learn more")
-      }
-    }
-  }
   public enum ContentBlocker {
     /// Safari Content Blocker
     public static let title = L10n.tr("Localizable", "content_blocker.title", fallback: "Safari Content Blocker")
@@ -934,12 +920,6 @@ public enum L10n {
         public static let footer = L10n.tr("Localizable", "settings.application_settings.reconnect_notifications.footer", fallback: "Get alerts when VPN is reconnecting to a different location. Disable to stop receiving these notifications.")
         /// Reconnect Notifications
         public static let title = L10n.tr("Localizable", "settings.application_settings.reconnect_notifications.title", fallback: "Reconnect Notifications")
-      }
-    }
-    public enum Cards {
-      public enum History {
-        /// Latest News
-        public static let title = L10n.tr("Localizable", "settings.cards.history.title", fallback: "Latest News")
       }
     }
     public enum Commit {

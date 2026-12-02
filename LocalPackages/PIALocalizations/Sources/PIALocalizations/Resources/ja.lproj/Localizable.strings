@@ -165,7 +165,6 @@
 "settings.log.information" = "デバッグログを保存してください。問題解決に役立てるため、保存したログをテクニカルサポートに送信できます。";
 
 "settings.geo.servers.description" = "ジオロケーション地域を表示";
-"settings.cards.history.title" = "最新情報";
 
 "settings.section.general" = "一般";
 "settings.section.protocols" = "プロトコル";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "フィードバックを送信";
 
 // CALLING CARDS
-"card.wireguard.title" = "WireGuard®を今すぐお試しください！";
-"card.wireguard.description" = "より優れたパフォーマンス、より低いCPU使用率、およびより長いバッテリー寿命を提供する、新しくより効率的なVPNプロトコルです。";
-"card.wireguard.cta.activate" = "WireGuard®を今すぐ試す";
-"card.wireguard.cta.learn" = "詳しく知る";
 
 // DEDICATED IP
 "dedicated.ip.title" = "専用IP";

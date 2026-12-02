@@ -165,7 +165,6 @@
 "settings.log.information" = "문제 해결을 돕기 위하여 기술 지원팀에 제출할 디버그 로그를 저장합니다.";
 
 "settings.geo.servers.description" = "지리적 위치 기반 지역 표시";
-"settings.cards.history.title" = "최신 뉴스";
 
 "settings.section.general" = "일반";
 "settings.section.protocols" = "프로토콜";
@@ -320,10 +319,6 @@
 "rating.error.button.send" = "피드백 보내기";
 
 // CALLING CARDS
-"card.wireguard.title" = "지금 WireGuard®를 사용해 보세요!";
-"card.wireguard.description" = "새롭고 더 효율적인 VPN 프로토콜을 통해 더 우수한 성능, 더 적은 CPU 사용량 및 더 긴 배터리 수명을 제공합니다.";
-"card.wireguard.cta.activate" = "지금 WireGuard® 사용해 보기";
-"card.wireguard.cta.learn" = "자세히 보기";
 
 // DEDICATED IP
 "dedicated.ip.title" = "전용 IP";

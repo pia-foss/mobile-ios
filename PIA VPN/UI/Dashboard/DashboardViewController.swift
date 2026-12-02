@@ -192,7 +192,6 @@ final class DashboardViewController: AutolayoutViewController {
 
         reloadTiles()
         updateCurrentStatus()
-        setupCallingCards()
         PromoOfferBannerState.shared.checkEligibilityIfNeeded()
 
         checkTVOSTokenToBind()
@@ -290,8 +289,6 @@ final class DashboardViewController: AutolayoutViewController {
         nc.addObserver(self, selector: #selector(checkAccountEmail), name: .PIAAccountDidRefresh, object: nil)
         nc.addObserver(self, selector: #selector(vpnDidFail), name: .PIAVPNDidFail, object: nil)
         nc.addObserver(self, selector: #selector(unauthorized), name: .Unauthorized, object: nil)
-        nc.addObserver(self, selector: #selector(openSettings), name: .OpenSettings, object: nil)
-        nc.addObserver(self, selector: #selector(openSettingsAndWireGuard), name: .OpenSettingsAndActivateWireGuard, object: nil)
         nc.addObserver(self, selector: #selector(checkVPNConnectingStatus(notification:)), name: .PIADaemonsConnectingVPNStatus, object: nil)
         nc.addObserver(self, selector: #selector(handleDismissModal), name: .PIADashboardShouldDismissModal, object: nil)
 
@@ -333,27 +330,6 @@ final class DashboardViewController: AutolayoutViewController {
         Task {
             await coordinator.startAsync()
         }
-    }
-
-    // MARK: Calling Cards
-    private func setupCallingCards() {
-
-        if AppPreferences.shared.appVersion == nil || (AppPreferences.shared.appVersion != nil && AppPreferences.shared.appVersion != Macros.versionString()) {
-
-            let callingCards = CardFactory.getCardsForVersion(Macros.versionString())
-            if !callingCards.isEmpty {
-                let storyboard = UIStoryboard(name: "Main", bundle: nil)
-                if let cardsController = storyboard.instantiateViewController(withIdentifier: "PIACardsViewController") as? PIACardsViewController {
-                    cardsController.setupWith(cards: callingCards)
-                    cardsController.modalPresentationStyle = .overCurrentContext
-                    self.present(cardsController, animated: true)
-                }
-            }
-
-            AppPreferences.shared.appVersion = Macros.versionString()
-
-        }
-
     }
 
     // MARK: Actions
@@ -627,18 +603,10 @@ final class DashboardViewController: AutolayoutViewController {
         }
     }
 
-    @objc func openSettings() {
-        presentSettings(activatesWireGuard: false)
-    }
-
-    @objc func openSettingsAndWireGuard() {
-        presentSettings(activatesWireGuard: true)
-    }
-
-    private func presentSettings(activatesWireGuard: Bool) {
+    func openSettings() {
         dismissModalViewController { [weak self] in
             guard let self else { return }
-            let coordinator = SettingsCoordinator(presenter: self, activatesWireGuard: activatesWireGuard)
+            let coordinator = SettingsCoordinator(presenter: self)
             Task {
                 await coordinator.startAsync()
             }
