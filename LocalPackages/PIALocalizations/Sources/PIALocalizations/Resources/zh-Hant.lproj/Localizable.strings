@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "登出";
 
 "menu.renewal.title" = "續訂";
-"menu.renewal.purchase" = "購買";
 "menu.renewal.renew" = "續約";
-"menu.renewal.message.trial" = "試用版帳號不符合續訂資格，若您希望帳號到期後仍能繼續使用服務，請購買一個新帳戶。";
 "menu.renewal.message.website" = "請透過我們的網站進行續約。";
 "menu.renewal.message.unavailable" = "Apple 伺服器目前無法使用，請稍後再試。";
 
@@ -558,7 +556,6 @@
 "signup.purchase.trials.price.after"= "然後 %@";
 "signup.purchase.trials.region"= "90多個國家的安全伺服器";
 
-"signup.purchase.subscribe.now"= "馬上訂閱";
 
 "signup.purchase.existing.subscription.title"= "找到訂閱";
 "signup.purchase.existing.subscription.message"= "您的App Store帳戶已有有效的Private Internet Access訂閱。還原它以取得您的帳戶詳細資訊，而不是再次購買。";
@@ -609,13 +606,12 @@
 "welcome.login.error.unauthorized"= "您的使用者名稱或密碼不正確。";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "我們的伺服器目前無法使用。請稍後再試。";
+"welcome.login.error.expired"= "您的帳戶已過期。請重新訂閱。";
 "welcome.login.receipt.button"= "使用購買收據登入";
 "welcome.login.magic.link.title"= "使用神奇的電子郵件連結登入";
 "welcome.login.magic.link.response"= "請確認電子信箱是否已收到登入連結。";
 "welcome.login.magic.link.send"= "傳送連結";
 
-"welcome.purchase.title"= "選擇 VPN 方案";
-"welcome.purchase.subtitle"= "30 天退款保證";
 "welcome.purchase.email.placeholder"= "電子郵件地址";
 "welcome.purchase.continue"= "繼續";
 "welcome.purchase.error.connectivity.title"= "連線失敗";
@@ -623,18 +619,12 @@
 "welcome.purchase.email.why"= "請提供電子郵件以便我們傳送使用者名稱及密碼。";
 "welcome.purchase.submit"= "提交";
 
-"welcome.upgrade.header"= "歡迎回來！";
-"welcome.upgrade.title"= "如果要使用 Private Internet Access，您必須續訂。";
-"welcome.upgrade.renew.now"= "立即續訂";
 
 "welcome.redeem.title"= "兌換禮品卡";
-"welcome.redeem.accessibility.back"= "返回";
 
 "welcome.plan.monthly.title"= "月繳";
 "welcome.plan.yearly.title"= "年繳";
-"welcome.plan.yearly.detail_format"= "每年 %@";
 "welcome.plan.price_format"= "每月 %@";
-"welcome.plan.best_value"= "最佳值";
 "welcome.plan.accessibility.per_month"= "/ 月";
 
 "welcome.restore.title"= "回復未貸記購買項目";

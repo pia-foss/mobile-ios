@@ -34,7 +34,6 @@ private let log = PIALogger.logger(for: SideMenuCoordinator.self)
 final class SideMenuCoordinator: @MainActor FlowCoordinator {
     enum Output {
         case show(SideMenu.Destination)
-        case upgradeTrial
     }
 
     private weak var split: UISplitViewController?
@@ -67,11 +66,10 @@ final class SideMenuCoordinator: @MainActor FlowCoordinator {
         case .show(let destination):
             hideOverlay()
             subject.send(.show(destination))
-        case .upgradeTrial:
-            hideOverlay()
-            subject.send(.upgradeTrial)
         case .open(let website):
             UIApplication.shared.open(website.url)
+        case .renewOnWebsite:
+            UIApplication.shared.open(AppConstants.Web.subscriptionURL)
         case .manageSubscription:
             guard let windowScene = split?.view.window?.windowScene else {
                 log.error("Unable to get window scene for manage subscriptions")

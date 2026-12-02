@@ -288,11 +288,9 @@
                         <outlet property="labelMessage" destination="DeX-IC-DrJ" id="krF-0y-jxm"/>
                         <outlet property="labelTitle" destination="Ft5-a5-fyn" id="09c-gZ-3f2"/>
                         <outlet property="viewContainer" destination="FOS-At-tdM" id="XI0-HX-Gz3"/>
-                        <segue destination="zQY-PS-IRO" kind="unwind" identifier="UnwindFailureSegueIdentifier" unwindAction="unwoundSignupFailureWithSegue:" id="QDN-qf-WUK"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="bKz-eA-o6j" userLabel="First Responder" sceneMemberID="firstResponder"/>
-                <exit id="zQY-PS-IRO" userLabel="Exit" sceneMemberID="exit"/>
             </objects>
             <point key="canvasLocation" x="-1498.125" y="-1900"/>
         </scene>

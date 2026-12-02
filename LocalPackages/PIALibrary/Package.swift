@@ -49,6 +49,7 @@ let package = Package(
             name: "PIALibraryTests",
             dependencies: [
                 "PIALibrary",
+                .product(name: "PIABase", package: "PIABase"),
                 .product(name: "PIAKPI", package: "PIAKPI")
             ],
             resources: [

@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Logg ut";
 
 "menu.renewal.title" = "Forny";
-"menu.renewal.purchase" = "Kjøp";
 "menu.renewal.renew" = "Forny";
-"menu.renewal.message.trial" = "Prøvekontoer kan ikke fornyes. Du kan fortsette bruk av tjenesten ved å kjøpe en ny konto etter at prøvekontoen er gått ut.";
 "menu.renewal.message.website" = "Bruk nettstedet vårt til å fornye abonnementet.";
 "menu.renewal.message.unavailable" = "Apple-serverne er for øyeblikket ikke tilgjengelige. Prøv igjen senere.";
 
@@ -558,7 +556,6 @@
 "signup.purchase.trials.price.after"= "Deretter %@";
 "signup.purchase.trials.region"= "Sikre servere i over 90 land";
 
-"signup.purchase.subscribe.now"= "Abonner nå";
 
 "signup.purchase.existing.subscription.title"= "Abonnement funnet";
 "signup.purchase.existing.subscription.message"= "App Store-kontoen din har allerede et aktivt Private Internet Access-abonnement. Gjenopprett det for å få kontoopplysningene dine i stedet for å kjøpe på nytt.";
@@ -609,13 +606,12 @@ Du har alltid kontrollen. Du kan se hvilke data vi har samlet inn, i innstilling
 "welcome.login.error.unauthorized"= "Brukernavnet eller passordet ditt er feil.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Serveren vår er for øyeblikket utilgjengelig. Prøv igjen senere.";
+"welcome.login.error.expired"= "Kontoen din er utløpt. Abonner på nytt.";
 "welcome.login.receipt.button"= "Logg på med kjøpsbevis";
 "welcome.login.magic.link.title"= "Pålogging med magisk e-postkobling";
 "welcome.login.magic.link.response"= "Sjekk e-posten din for å finne påloggingskoblingen.";
 "welcome.login.magic.link.send"= "Send kobling";
 
-"welcome.purchase.title"= "Velg et VPN-abonnement";
-"welcome.purchase.subtitle"= "30 dagers pengene-tilbake-garanti";
 "welcome.purchase.email.placeholder"= "E-postadresse";
 "welcome.purchase.continue"= "Fortsett";
 "welcome.purchase.error.connectivity.title"= "Tilkoblingsfeil";
@@ -623,18 +619,12 @@ Du har alltid kontrollen. Du kan se hvilke data vi har samlet inn, i innstilling
 "welcome.purchase.email.why"= "Vi trenger e-posten din for å sende deg brukernavnet og passordet ditt.";
 "welcome.purchase.submit"= "Send inn";
 
-"welcome.upgrade.header"= "Velkommen tilbake!";
-"welcome.upgrade.title"= "For å bruke en privat internettilgang, må du fornye abonnementet ditt.";
-"welcome.upgrade.renew.now"= "Forny nå";
 
 "welcome.redeem.title"= "Løs inn gavekort";
-"welcome.redeem.accessibility.back"= "Tilbake";
 
 "welcome.plan.monthly.title"= "Månedlig";
 "welcome.plan.yearly.title"= "Årlig";
-"welcome.plan.yearly.detail_format"= "%@ per år";
 "welcome.plan.price_format"= "%@/mnd";
-"welcome.plan.best_value"= "Mest for pengene";
 "welcome.plan.accessibility.per_month"= "per måned";
 
 "welcome.restore.title"= "Gjenopprett ukreditert kjøp";

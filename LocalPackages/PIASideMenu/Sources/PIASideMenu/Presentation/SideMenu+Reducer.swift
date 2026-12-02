@@ -76,13 +76,9 @@ extension SideMenu {
                 state.isLoading = false
                 return nil
 
-            case .upgradeTrialConfirmed:
-                state.alert = nil
-                return emit(.upgradeTrial)
-
             case .renewOnWebsiteConfirmed:
                 state.alert = nil
-                return emit(.open(.home))
+                return emit(.renewOnWebsite)
 
             case .alertDismissed:
                 state.alert = nil
@@ -110,8 +106,7 @@ extension SideMenu.RenewalResult {
         switch self {
         case .renewed: .renewalSucceeded
         case .cancelled: nil
-        case .trial: .renewingTrial
-        case .nonRenewable: .renewingNonRenewable
+        case .websiteOnly: .renewingOnWebsite
         case .failed(let message): .failure(message: message)
         }
     }

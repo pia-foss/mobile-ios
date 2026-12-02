@@ -33,15 +33,12 @@ private let log = PIALogger.logger(for: SignupCoordinator.self)
 ///
 /// The paywall itself knows nothing about navigation — it reports what happened through
 /// `Paywall.Output` and this coordinator decides what that means. The downstream screens are still
-/// the existing UIKit ones; they report back through `WelcomeCompletionDelegate`, which (unlike
-/// `PIAWelcomeViewControllerDelegate`) takes a plain `UIViewController` and so can be satisfied by a
-/// SwiftUI-hosted flow.
+/// the existing UIKit ones; they report back through `WelcomeCompletionDelegate`.
 final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
 
     enum Output {
-        /// The customer signed up or signed in. `isSignup` distinguishes the two, because an
-        /// ephemeral signup has to have its user written back to the account provider.
-        case didAuthenticate(user: UserAccount, isSignup: Bool, topViewController: UIViewController)
+        /// The customer signed up or signed in.
+        case didAuthenticate(user: UserAccount, topViewController: UIViewController)
     }
 
     private let navigationController: UINavigationController
@@ -134,7 +131,7 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
             showSignupInProgress(with: transaction)
 
         case .didAuthenticate(let user):
-            finish(user: user, isSignup: false)
+            finish(user: user)
 
         case .showWarning(let message):
             // Banner styling lives in the app target (`Macros`), so the banner is raised here rather
@@ -148,15 +145,14 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
     private func handle(_ output: WelcomeBackCoordinator.Output) {
         switch output {
         case .didAuthenticate(let user):
-            finish(user: user, isSignup: false)
+            finish(user: user)
         }
     }
 
-    private func finish(user: UserAccount, isSignup: Bool) {
+    private func finish(user: UserAccount) {
         subject.send(
             .didAuthenticate(
                 user: user,
-                isSignup: isSignup,
                 topViewController: navigationController.topViewController ?? navigationController
             )
         )
@@ -186,9 +182,13 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
             },
             receiveValue: { [weak self] output in
                 switch output {
-                case .didAuthenticate(let user, let isSignup, let topViewController):
-                    self?.subject.send(
-                        .didAuthenticate(user: user, isSignup: isSignup, topViewController: topViewController)
+                case .didAuthenticate(let user, let topViewController):
+                    self?.subject.send(.didAuthenticate(user: user, topViewController: topViewController))
+                case .accountExpired:
+                    self?.returnToPaywall()
+                    Macros.displayImageNote(
+                        withImage: Asset.Piax.Global.iconWarning.image,
+                        message: L10n.Welcome.Login.Error.expired
                     )
                 }
             }
@@ -261,11 +261,11 @@ final class SignupCoordinator: NSObject, @MainActor FlowCoordinator {
 /// How every legacy signup screen reports back.
 extension SignupCoordinator: WelcomeCompletionDelegate {
     func welcomeDidLogin(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, isSignup: false, topViewController: topViewController))
+        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
     }
 
     func welcomeDidSignup(withUser user: UserAccount, topViewController: UIViewController) {
-        subject.send(.didAuthenticate(user: user, isSignup: true, topViewController: topViewController))
+        subject.send(.didAuthenticate(user: user, topViewController: topViewController))
     }
 }
 

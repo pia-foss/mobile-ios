@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Cerrar sesión";
 
 "menu.renewal.title" = "Renovación";
-"menu.renewal.purchase" = "Comprar";
 "menu.renewal.renew" = "Renovar";
-"menu.renewal.message.trial" = "Las cuentas de prueba no son aptas para renovación. Compra una cuenta nueva después de caducar para proseguir el servicio.";
 "menu.renewal.message.website" = "Por favor, usa nuestro sitio web para renovar tu suscripción.";
 "menu.renewal.message.unavailable" = "Actualmente, los servidores de Apple no están disponibles. Por favor, inténtalo de nuevo más tarde.";
 
@@ -558,7 +556,6 @@
 "signup.purchase.trials.price.after"= "Después, %@";
 "signup.purchase.trials.region"= "Servidores seguros en más de 90 países";
 
-"signup.purchase.subscribe.now"= "Suscríbete ahora";
 
 "signup.purchase.existing.subscription.title"= "Suscripción encontrada";
 "signup.purchase.existing.subscription.message"= "Tu cuenta de App Store ya tiene una suscripción activa de Private Internet Access. Restáurala para obtener los datos de tu cuenta en lugar de comprar de nuevo.";
@@ -609,13 +606,12 @@ Siempre tendrás el control. Puedes ver los datos que hemos recopilado desde los
 "welcome.login.error.unauthorized"= "Tu nombre de usuario o contraseña son incorrectos.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Nuestro servidor no está disponible en este momento. Por favor, inténtalo de nuevo más tarde.";
+"welcome.login.error.expired"= "Tu cuenta expiró. Por favor, vuelve a suscribirte.";
 "welcome.login.receipt.button"= "Inicia sesión con el recibo de compra";
 "welcome.login.magic.link.title"= "Inicia sesión con el vínculo mágico del correo electrónico.";
 "welcome.login.magic.link.response"= "Busca en tu correo electrónico un enlace de inicio de sesión.";
 "welcome.login.magic.link.send"= "Enviar enlace";
 
-"welcome.purchase.title"= "Selecciona un plan VPN";
-"welcome.purchase.subtitle"= "Garantía de devolución de 30 días";
 "welcome.purchase.email.placeholder"= "Dirección de correo electrónico";
 "welcome.purchase.continue"= "Continuar";
 "welcome.purchase.error.connectivity.title"= "Falla en la conexión";
@@ -623,18 +619,12 @@ Siempre tendrás el control. Puedes ver los datos que hemos recopilado desde los
 "welcome.purchase.email.why"= "Necesitamos tu dirección de correo electrónico para enviar tu nombre de usuario y tu contraseña.";
 "welcome.purchase.submit"= "Enviar";
 
-"welcome.upgrade.header"= "¡Hola otra vez!";
-"welcome.upgrade.title"= "Para usar Private Internet Access debes renovar tu suscripción.";
-"welcome.upgrade.renew.now"= "Renovar ahora";
 
 "welcome.redeem.title"= "Canjear tarjeta de regalo";
-"welcome.redeem.accessibility.back"= "Volver";
 
 "welcome.plan.monthly.title"= "Mensual";
 "welcome.plan.yearly.title"= "Anual";
-"welcome.plan.yearly.detail_format"= "%@ al año";
 "welcome.plan.price_format"= "%@/m";
-"welcome.plan.best_value"= "Mejor oferta";
 "welcome.plan.accessibility.per_month"= "por mes";
 
 "welcome.restore.title"= "Restablecer compra no acreditada";

@@ -198,11 +198,7 @@ public struct SideMenuView: View {
             Button(L10n.Global.cancel, role: .cancel) {}
             Button(L10n.Menu.Logout.confirm, role: .destructive) { store.send(.logoutConfirmed) }
                 .accessibilityIdentifier(A11y.Dialog.destructive)
-        case .renewingTrial:
-            Button(L10n.Global.cancel, role: .cancel) {}
-            Button(L10n.Menu.Renewal.purchase) { store.send(.upgradeTrialConfirmed) }
-                .keyboardShortcut(.defaultAction)
-        case .renewingNonRenewable:
+        case .renewingOnWebsite:
             Button(L10n.Global.cancel, role: .cancel) {}
             Button(L10n.Menu.Renewal.renew) { store.send(.renewOnWebsiteConfirmed) }
                 .keyboardShortcut(.defaultAction)
@@ -274,7 +270,7 @@ extension SideMenu.Alert {
     fileprivate var title: String {
         switch self {
         case .logoutConfirmation: L10n.Menu.Logout.title
-        case .renewingTrial, .renewingNonRenewable: L10n.Menu.Renewal.title
+        case .renewingOnWebsite: L10n.Menu.Renewal.title
         case .renewalSucceeded: L10n.Renewal.Success.title
         case .failure: L10n.Global.error
         }
@@ -283,8 +279,7 @@ extension SideMenu.Alert {
     fileprivate var message: String {
         switch self {
         case .logoutConfirmation: L10n.Menu.Logout.message
-        case .renewingTrial: L10n.Menu.Renewal.Message.trial
-        case .renewingNonRenewable: L10n.Menu.Renewal.Message.website
+        case .renewingOnWebsite: L10n.Menu.Renewal.Message.website
         case .renewalSucceeded: L10n.Renewal.Success.message
         case .failure(let message): message
         }

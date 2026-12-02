@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "로그아웃";
 
 "menu.renewal.title" = "갱신";
-"menu.renewal.purchase" = "구매";
 "menu.renewal.renew" = "갱신";
-"menu.renewal.message.trial" = "체험 계정은 갱신할 수 없습니다. 서비스를 계속 이용하려면 만료 시 새 계정을 구매해주십시오.";
 "menu.renewal.message.website" = "저희 웹 사이트를 통해 정기 이용을 갱신해주십시오.";
 "menu.renewal.message.unavailable" = "현재 Apple 서버를 이용할 수 없습니다. 나중에 다시 시도해주십시오.";
 
@@ -558,7 +556,6 @@
 "signup.purchase.trials.price.after"= "그 후 %@";
 "signup.purchase.trials.region"= "90개 이상의 국가에 보안 서버";
 
-"signup.purchase.subscribe.now"= "지금 구독";
 
 "signup.purchase.existing.subscription.title"= "구독을 찾았습니다";
 "signup.purchase.existing.subscription.message"= "App Store 계정에 이미 활성 Private Internet Access 구독이 있습니다. 다시 구매하는 대신 복원하여 계정 정보를 받으세요.";
@@ -609,13 +606,12 @@
 "welcome.login.error.unauthorized"= "사용자명 또는 비밀번호가 틀립니다.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "현재 서버를 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+"welcome.login.error.expired"= "계정이 만료되었습니다. 다시 구독해 주세요.";
 "welcome.login.receipt.button"= "구매 영수증을 사용해 로그인";
 "welcome.login.magic.link.title"= "이메일 링크를 사용해 간편하게 로그인";
 "welcome.login.magic.link.response"= "로그인 링크가 담긴 이메일을 확인하세요.";
 "welcome.login.magic.link.send"= "링크 보내기";
 
-"welcome.purchase.title"= "VPN 플랜 선택";
-"welcome.purchase.subtitle"= "30일 이내 환불 보장";
 "welcome.purchase.email.placeholder"= "이메일 주소";
 "welcome.purchase.continue"= "계속";
 "welcome.purchase.error.connectivity.title"= "연결 실패";
@@ -623,18 +619,12 @@
 "welcome.purchase.email.why"= "사용자 이름 및 비밀번호를 보내 드리면 고객님의 이메일 주소가 필요합니다.";
 "welcome.purchase.submit"= "제출";
 
-"welcome.upgrade.header"= "다시 오신 걸 환영합니다!";
-"welcome.upgrade.title"= "Private Internet Access를 사용하려면 구독을 갱신하셔야 합니다.";
-"welcome.upgrade.renew.now"= "지금 갱신";
 
 "welcome.redeem.title"= "기프트 카드 청구";
-"welcome.redeem.accessibility.back"= "뒤로";
 
 "welcome.plan.monthly.title"= "월간";
 "welcome.plan.yearly.title"= "연간";
-"welcome.plan.yearly.detail_format"= "매년 %@";
 "welcome.plan.price_format"= "%@/월";
-"welcome.plan.best_value"= "최저가";
 "welcome.plan.accessibility.per_month"= "매월";
 
 "welcome.restore.title"= "인정되지 않은 구매 항목 복원";

@@ -119,8 +119,7 @@ struct SideMenuStoreTests {
         arguments: [
             (SideMenu.RenewalResult.renewed, SideMenu.Alert?.some(.renewalSucceeded)),
             (.cancelled, nil),
-            (.trial, .renewingTrial),
-            (.nonRenewable, .renewingNonRenewable),
+            (.websiteOnly, .renewingOnWebsite),
             (.failed(message: "Nope"), .failure(message: "Nope"))
         ])
     func renewalOutcome(result: SideMenu.RenewalResult, alert: SideMenu.Alert?) async throws {
@@ -145,25 +144,14 @@ struct SideMenuStoreTests {
         #expect(spy.renewCallCount == 0)
     }
 
-    @Test("A trial upgrades instead of renewing")
-    func upgradeTrial() async {
-        let sut = makeStore(state: .init(account: .stub(), alert: .renewingTrial))
-
-        sut.send(.upgradeTrialConfirmed)
-        await sut.finish()
-
-        #expect(sut.state.alert == nil)
-        #expect(spy.emittedOutputs == [.upgradeTrial])
-    }
-
-    @Test("A non-renewable subscription renews on the website")
+    @Test("Confirming the website alert opens the subscription page")
     func renewOnWebsite() async {
-        let sut = makeStore(state: .init(account: .stub(), alert: .renewingNonRenewable))
+        let sut = makeStore(state: .init(account: .stub(), alert: .renewingOnWebsite))
 
         sut.send(.renewOnWebsiteConfirmed)
         await sut.finish()
 
         #expect(sut.state.alert == nil)
-        #expect(spy.emittedOutputs == [.open(.home)])
+        #expect(spy.emittedOutputs == [.renewOnWebsite])
     }
 }

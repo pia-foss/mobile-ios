@@ -251,13 +251,10 @@ Most of this module makes more sense for use in our own apps. The module is almo
 - Some custom views and view controllers
 - Form validation
 - Theming support
-- Welcome view controllers
 
 The `Theme` class helps the consumer app comply with a set of styles. Rather than explicitly setting colors and fonts, we centralize the typography definition in a `Theme.Palette` (colors) and a `Theme.Typeface` (fonts), to later use `Theme` methods to apply symbolic styles.
 
 In such a setup, the use of `AutolayoutViewController` allows dynamic theme changes across the whole app.
-
-`PIAWelcomeViewController` is a quick user interface to support login and signup to the PIA services in an app.
 
 ### Util
 

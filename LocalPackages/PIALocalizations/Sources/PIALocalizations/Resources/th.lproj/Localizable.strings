@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "ออกจากระบบ";
 
 "menu.renewal.title" = "การต่ออายุ";
-"menu.renewal.purchase" = "ซื้อ";
 "menu.renewal.renew" = "ต่ออายุ";
-"menu.renewal.message.trial" = "บัญชีทดลองไม่สามารถต่ออายุได้ กรุณาซื้อบัญชีใหม่เมื่อหมดอายุเพื่อใช้บริการต่อ";
 "menu.renewal.message.website" = "โปรดใช้เว็บไซต์ของเราเพื่อต่ออายุสมาชิกของคุณ";
 "menu.renewal.message.unavailable" = "ไม่พบเซิร์ฟเวอร์แอปเปิ้ลในขณะนี้ โปรดลองใหม่ภายหลัง";
 
@@ -558,7 +556,6 @@
 "signup.purchase.trials.price.after"= "จากนั้น %@";
 "signup.purchase.trials.region"= "เซิร์ฟเวอร์ที่ปลอดภัยในกว่า 90 ประเทศ";
 
-"signup.purchase.subscribe.now"= "สมัครสมาชิกตอนนี้";
 
 "signup.purchase.existing.subscription.title"= "พบการสมัครสมาชิก";
 "signup.purchase.existing.subscription.message"= "บัญชี App Store ของคุณมีการสมัครสมาชิก Private Internet Access ที่ใช้งานอยู่แล้ว กู้คืนเพื่อรับรายละเอียดบัญชีของคุณแทนการซื้อใหม่";
@@ -609,13 +606,12 @@
 "welcome.login.error.unauthorized"= "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "เซิร์ฟเวอร์ของเราไม่พร้อมใช้งานในขณะนี้ กรุณาลองอีกครั้งในภายหลัง";
+"welcome.login.error.expired"= "บัญชีของคุณหมดอายุแล้ว กรุณาสมัครสมาชิกอีกครั้ง";
 "welcome.login.receipt.button"= "เข้าสู่ระบบโดยใช้ใบเสร็จรับเงิน";
 "welcome.login.magic.link.title"= "เข้าสู่ระบบโดยใช้ลิงก์อีเมลวิเศษ";
 "welcome.login.magic.link.response"= "โปรดตรวจสอบอีเมลของคุณเพื่อดูลิงค์สำหรับเข้าสู่ระบบ";
 "welcome.login.magic.link.send"= "ส่งลิงก์";
 
-"welcome.purchase.title"= "เลือกแผน VPN";
-"welcome.purchase.subtitle"= "รับประกันการคืนเงินภายใน 30 วัน";
 "welcome.purchase.email.placeholder"= "อีเมลแอดเดรส";
 "welcome.purchase.continue"= "ดำเนินการต่อ";
 "welcome.purchase.error.connectivity.title"= "ความล้มเหลวในการเชื่อมต่อ";
@@ -623,18 +619,12 @@
 "welcome.purchase.email.why"= "โปรดแจ้งอีเมลสำหรับส่งชื่อผู้ใช้และรหัสผ่านของคุณ";
 "welcome.purchase.submit"= "ส่ง";
 
-"welcome.upgrade.header"= "ยินดีต้อนรับกลับมา!";
-"welcome.upgrade.title"= "หากต้องการใช้ Private Internet Access คุณจะต้องต่ออายุสมาชิกของคุณ";
-"welcome.upgrade.renew.now"= "ต่ออายุตอนนี้";
 
 "welcome.redeem.title"= "ใช้สิทธิ์บัตรของขวัญ";
-"welcome.redeem.accessibility.back"= "กลับ";
 
 "welcome.plan.monthly.title"= "รายเดือน";
 "welcome.plan.yearly.title"= "รายปี";
-"welcome.plan.yearly.detail_format"= "%@ ต่อปี";
 "welcome.plan.price_format"= "%@/เดือน";
-"welcome.plan.best_value"= "คุ้มค่าที่สุด";
 "welcome.plan.accessibility.per_month"= "ต่อเดือน";
 
 "welcome.restore.title"= "คืนค่าการซื้อยังไม่ได้คิดเครดิต";

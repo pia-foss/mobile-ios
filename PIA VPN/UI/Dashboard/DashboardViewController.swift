@@ -211,7 +211,8 @@ final class DashboardViewController: AutolayoutViewController {
         // check run on the next appearance, once it is dismissed.
         if TransientState.shouldRequestVPNPermission {
             TransientState.shouldRequestVPNPermission = false
-            showVPNModal(target: self)
+            let coordinator = VPNPermissionCoordinator(presenter: self)
+            Task { await coordinator.startAsync() }
             return
         }
 
@@ -456,17 +457,6 @@ final class DashboardViewController: AutolayoutViewController {
 
     public static func instanceInNavigationStack() -> DashboardViewController? {
         return RootCoordinator.shared.dashboard
-    }
-
-    func presentPurchaseForTrial() {
-        var preset = AppConfiguration.Welcome.defaultPreset()
-        preset.pages = .purchase
-        preset.allowsCancel = true
-        preset.isEphemeral = true
-        preset.openFromDashboard = true
-
-        let vc = PIAWelcomeViewController.with(preset: preset, delegate: self)
-        present(vc, animated: true, completion: nil)
     }
 
     @objc private func unauthorized() {
@@ -1066,44 +1056,6 @@ final class DashboardViewController: AutolayoutViewController {
 
         collectionView.collectionViewLayout.invalidateLayout()
         reloadTiles()
-    }
-}
-
-extension DashboardViewController: PIAWelcomeViewControllerDelegate {
-    func welcomeController(_ welcomeController: PIAWelcomeViewController, didLoginWith user: UserAccount, topViewController: UIViewController) {
-        showVPNModal(target: topViewController, thenClose: welcomeController)
-    }
-
-    func welcomeController(_ welcomeController: PIAWelcomeViewController, didSignupWith user: UserAccount, topViewController: UIViewController) {
-
-        // trial account did purchase, replace current user
-        if welcomeController.preset.isEphemeral {
-            Client.providers.accountProvider.currentUser = user
-        }
-
-        showVPNModal(target: topViewController, thenClose: welcomeController)
-    }
-
-    func welcomeControllerDidCancel(_ welcomeController: PIAWelcomeViewController) {
-        dismiss(animated: true)
-    }
-
-    private func showVPNModal(target: UIViewController) {
-        let coordinator = VPNPermissionCoordinator(presenter: target)
-        Task { await coordinator.startAsync() }
-    }
-
-    /// The purchase flow the dashboard presented (trial upgrade) ends on its last screen; nothing
-    /// else closes it, so it is dismissed once the VPN permission is settled.
-    private func showVPNModal(target: UIViewController, thenClose welcomeController: PIAWelcomeViewController) {
-        let coordinator = VPNPermissionCoordinator(presenter: target)
-        Task { [weak welcomeController] in
-            await coordinator.startAsync()
-            // From whatever presented the flow: dismissing the welcome screen itself would only
-            // close what it presented on top (the sign-up screens), leaving the purchase screen up.
-            let flow = welcomeController?.navigationController ?? welcomeController
-            flow?.presentingViewController?.dismiss(animated: true)
-        }
     }
 }
 

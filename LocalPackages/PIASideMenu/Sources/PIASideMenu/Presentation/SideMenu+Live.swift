@@ -83,12 +83,9 @@ extension SideMenu.Dependencies {
                 return .failed(message: L10n.Menu.Renewal.Message.unavailable)
             }
             fallbackPlan = first
-        case .failure(ClientError.renewingTrial):
-            log.error("Account: Cannot renew trial account")
-            return .trial
-        case .failure(ClientError.renewingNonRenewable):
-            log.error("Account: Account is not renewable")
-            return .nonRenewable
+        case .failure(ClientError.renewingTrial), .failure(ClientError.renewingNonRenewable):
+            log.error("Account: Only the website can renew this account")
+            return .websiteOnly
         case .failure(let error):
             return .failed(message: error.localizedDescription)
         }

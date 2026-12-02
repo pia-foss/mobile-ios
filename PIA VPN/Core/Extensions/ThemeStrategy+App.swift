@@ -66,8 +66,7 @@ private struct LightThemeStrategy: ThemeStrategy {
 
     func statusBarAppearance(for viewController: AutolayoutViewController) -> UIStatusBarStyle {
         switch viewController {
-        case is PIAWelcomeViewController,
-            is SignupInProgressViewController,
+        case is SignupInProgressViewController,
             is SignupFailureViewController,
             is SignupUnreachableViewController:
             return .default

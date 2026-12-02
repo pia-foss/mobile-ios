@@ -71,9 +71,7 @@
 "menu.logout.confirm" = "Uitloggen";
 
 "menu.renewal.title" = "Vernieuwing";
-"menu.renewal.purchase" = "Kopen";
 "menu.renewal.renew" = "Vernieuwen";
-"menu.renewal.message.trial" = "Proefaccounts kunnen niet worden verlengd. Koop een nieuw account als het proefaccount verloopt om van onze diensten gebruik te blijven maken.";
 "menu.renewal.message.website" = "Gebruik onze website om uw abonnement te vernieuwen.";
 "menu.renewal.message.unavailable" = "De Apple-servers zijn momenteel niet beschikbaar. Probeer het later opnieuw.";
 
@@ -558,7 +556,6 @@
 "signup.purchase.trials.price.after"= "Daarna %@";
 "signup.purchase.trials.region"= "Beveiligde servers in meer dan 90 landen";
 
-"signup.purchase.subscribe.now"= "Nu abonneren";
 
 "signup.purchase.existing.subscription.title"= "Abonnement gevonden";
 "signup.purchase.existing.subscription.message"= "Uw App Store-account heeft al een actief Private Internet Access-abonnement. Herstel het om uw accountgegevens te ontvangen in plaats van opnieuw te kopen.";
@@ -609,13 +606,12 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "welcome.login.error.unauthorized"= "Uw gebruikersnaam of wachtwoord is onjuist.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
 "welcome.login.error.backendUnavailable"= "Onze server is momenteel niet beschikbaar. Probeer het later opnieuw.";
+"welcome.login.error.expired"= "Uw account is verlopen. Neem opnieuw een abonnement.";
 "welcome.login.receipt.button"= "Inloggen met aankoopbewijs";
 "welcome.login.magic.link.title"= "Log in met de magische link in uw e-mail";
 "welcome.login.magic.link.response"= "Controleer uw e-mail voor een inloglink.";
 "welcome.login.magic.link.send"= "Link verzenden";
 
-"welcome.purchase.title"= "Selecteer een VPN-abonnement";
-"welcome.purchase.subtitle"= "30 dagen lang niet-goed-geld-teruggarantie";
 "welcome.purchase.email.placeholder"= "E-mailadres";
 "welcome.purchase.continue"= "Doorgaan";
 "welcome.purchase.error.connectivity.title"= "Verbindingsfout";
@@ -623,18 +619,12 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "welcome.purchase.email.why"= "We hebben uw e-mailadres nodig om uw gebruikersnaam en wachtwoord te versturen.";
 "welcome.purchase.submit"= "Versturen";
 
-"welcome.upgrade.header"= "Welkom terug!";
-"welcome.upgrade.title"= "U moet uw abonnement vernieuwen om Private Internet Access te kunnen gebruiken.";
-"welcome.upgrade.renew.now"= "Nu vernieuwen";
 
 "welcome.redeem.title"= "Cadeaubon inwisselen";
-"welcome.redeem.accessibility.back"= "Terug";
 
 "welcome.plan.monthly.title"= "Maandelijks";
 "welcome.plan.yearly.title"= "Jaarlijks";
-"welcome.plan.yearly.detail_format"= "%@ per jaar";
 "welcome.plan.price_format"= "%@/ma";
-"welcome.plan.best_value"= "Beste waarde";
 "welcome.plan.accessibility.per_month"= "per maand";
 
 "welcome.restore.title"= "Aankoop herstellen";

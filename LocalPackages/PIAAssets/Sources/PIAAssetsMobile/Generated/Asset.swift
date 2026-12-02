@@ -54,8 +54,6 @@ public enum Asset {
       public static let killswitchInactive = ImageAsset(name: "PIAX/Global/killswitch-inactive")
       public static let nmtActive = ImageAsset(name: "PIAX/Global/nmt-active")
       public static let nmtInactive = ImageAsset(name: "PIAX/Global/nmt-inactive")
-      public static let planSelected = ImageAsset(name: "PIAX/Global/plan-selected")
-      public static let planUnselected = ImageAsset(name: "PIAX/Global/plan-unselected")
       public static let regionSelected = ImageAsset(name: "PIAX/Global/region-selected")
       public static let scrollableMap = ImageAsset(name: "PIAX/Global/scrollableMap")
     }

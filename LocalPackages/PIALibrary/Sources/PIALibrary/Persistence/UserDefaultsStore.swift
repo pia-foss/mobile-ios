@@ -30,8 +30,6 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
 
         case accountInfo = "LoggedAccountInfo"  // legacy
 
-        case lastSignupEmail = "LastSignupEmail"  // legacy
-
         case publicIP = "PublicIP"
 
         case geoCountryCode = "GeoCountryCode"

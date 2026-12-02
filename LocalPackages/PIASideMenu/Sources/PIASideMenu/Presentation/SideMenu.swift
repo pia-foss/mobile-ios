@@ -78,10 +78,8 @@ extension SideMenu {
 
     public enum Alert: Equatable, Sendable {
         case logoutConfirmation
-        /// Trials can't renew, only upgrade to a paid plan.
-        case renewingTrial
-        /// Only the website can renew this subscription.
-        case renewingNonRenewable
+        /// Trials and non-renewable subscriptions renew on the website.
+        case renewingOnWebsite
         case renewalSucceeded
         case failure(message: String)
     }
@@ -90,8 +88,8 @@ extension SideMenu {
     public enum RenewalResult: Equatable, Sendable {
         case renewed
         case cancelled
-        case trial
-        case nonRenewable
+        /// Trials and non-renewable subscriptions renew on the website.
+        case websiteOnly
         case failed(message: String)
     }
 
@@ -117,7 +115,6 @@ extension SideMenu {
         case renewalFinished(RenewalResult)
         case logoutConfirmed
         case logoutFinished
-        case upgradeTrialConfirmed
         case renewOnWebsiteConfirmed
         case alertDismissed
     }
@@ -127,7 +124,8 @@ extension SideMenu {
         case show(Destination)
         case open(Website)
         case manageSubscription
-        case upgradeTrial
+        /// Opens the subscription page on the website.
+        case renewOnWebsite
     }
 
     public struct Dependencies: Sendable {

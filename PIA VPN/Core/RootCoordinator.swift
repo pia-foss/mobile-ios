@@ -178,7 +178,6 @@ final class RootCoordinator {
         case .show(.dedicatedIP): dashboard.openDedicatedIp()
         case .show(.settings): dashboard.openSettings()
         case .show(.about): dashboard.openAbout()
-        case .upgradeTrial: dashboard.presentPurchaseForTrial()
         }
     }
 
@@ -207,17 +206,11 @@ final class RootCoordinator {
     }
 
     private func makeLoginRoot() -> UIViewController {
-        var preset = AppConfiguration.Welcome.defaultPreset()
-
         signupCancellables.removeAll()
-        let coordinator = SignupCoordinator(accountProvider: preset.accountProvider)
+        let coordinator = SignupCoordinator(accountProvider: Client.providers.accountProvider)
         coordinator.output
             .sink { [weak self] event in
-                guard case .didAuthenticate(let user, let isSignup, _) = event else { return }
-                // Preserves the ephemeral-signup branch the old delegate had.
-                if isSignup, preset.isEphemeral {
-                    Client.providers.accountProvider.currentUser = user
-                }
+                guard case .didAuthenticate = event else { return }
                 self?.handleAuthenticationSuccess()
             }
             .store(in: &signupCancellables)
