@@ -26,6 +26,9 @@ import PIAUIKit
 import SwiftUI
 import UIKit
 
+/// Deprecated: the UIKit host of the feedback tile in `DashboardViewController`. The SwiftUI dashboard
+/// (`DashboardView` in PIADashboard) draws the feedback tile inside `TileContainer` instead. Delete it with
+/// `FeedbackTileView` when the SwiftUI dashboard replaces `DashboardViewController`.
 class FeedbackTile: UIView, Tileable {
     var view: UIView!
     var detailSegueIdentifier: String!

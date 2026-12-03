@@ -22,7 +22,7 @@
 
 import Foundation
 
-public enum AvailableTiles: Int {
+public enum AvailableTiles: Int, Sendable {
     case region
     case quickConnect
     case ip
@@ -53,7 +53,7 @@ public enum AvailableTiles: Int {
 
 }
 
-public enum TileStatus {
+public enum TileStatus: Sendable {
     case normal
     case edit
 }

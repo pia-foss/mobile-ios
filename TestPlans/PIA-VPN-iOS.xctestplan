@@ -183,6 +183,13 @@
         "identifier" : "PIASideMenuTests",
         "name" : "PIASideMenuTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:LocalPackages\/PIADashboard",
+        "identifier" : "PIADashboardTests",
+        "name" : "PIADashboardTests"
+      }
     }
   ],
   "version" : 1
