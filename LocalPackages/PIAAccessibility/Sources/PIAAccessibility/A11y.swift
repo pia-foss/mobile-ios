@@ -114,6 +114,13 @@ public enum A11y {
         public static let submit = "id.restoreSignup.submit"
     }
 
+    public enum SignupProgress {
+        public static let screen = "id.signupProgress.screen"
+        public static let progress = "id.signupProgress.progress"
+        public static let close = "id.signupProgress.close"
+        public static let retry = "id.signupProgress.retry"
+    }
+
     /// The dashboard tiles: each tile's view, and the collection view cell that hosts it.
     public enum Tiles {
         public static let connectionCell = "ConnectionTileCollectionViewCell"

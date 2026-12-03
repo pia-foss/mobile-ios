@@ -1,9 +1,8 @@
 //
-//  SignupMetadata.swift
-//  PIA VPN
+//  SignupProgressError.swift
+//  PIASignup
 //
-//  Created by Davide De Rosa on 5/9/18.
-//  Copyright © 2020 Private Internet Access, Inc.
+//  Copyright © 2026 Private Internet Access, Inc.
 //
 //  This file is part of the Private Internet Access iOS Client.
 //
@@ -20,16 +19,20 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import Foundation
+import PIALibrary
 
-public struct SignupMetadata {
-    public var email: String
+public enum SignupProgressError: Error, Equatable, Sendable {
+    /// No connection; worth trying again.
+    case unreachable
+    /// Anything else.
+    case failed
+}
 
-    public var title: String?
-
-    public var bodySubtitle: String?
-
-    public init(email: String) {
-        self.email = email
+extension SignupProgressError {
+    init(_ error: (any Error)?) {
+        switch error as? ClientError {
+        case .internetUnreachable: self = .unreachable
+        default: self = .failed
+        }
     }
 }

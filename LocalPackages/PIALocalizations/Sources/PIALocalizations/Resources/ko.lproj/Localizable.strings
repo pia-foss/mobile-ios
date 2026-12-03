@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "비밀번호";
 "signup.success.submit"= "시작하기";
 
-"signup.failure.vc_title"= "회원 가입 실패";
 "signup.failure.title"= "계정 생성 실패";
 "signup.failure.message"= "지금은 계정을 생성할 수 없습니다. 나중에 다시 시도해주십시오.\n\n 앱을 다시 열면 계정 생성을 다시 시도합니다.";
 "signup.failure.purchase.sandbox.message"= "선택하신 샌드박스 구독은 생산에 사용할 수 없습니다.";
 "signup.failure.purchase.pending.message"= "구매가 승인 대기 중입니다. 승인되면 앱을 다시 열어 계정 설정을 완료하세요.";
-"signup.failure.redeem.invalid.title"= "유효하지 않은 카드 PIN";
-"signup.failure.redeem.invalid.message"= "유효하지 않은 카드 PIN을 입력한 것 같습니다. 다시 시도하세요.";
-"signup.failure.redeem.claimed.title"= "이미 청구한 카드";
-"signup.failure.redeem.claimed.message"= "이 카드는 이미 다른 계정에서 청구한 것 같습니다. 다른 PIN을 입력해 보세요.";
 "signup.failure.submit"= "뒤로";
 "signup.failure.internal"= "내부 앱 오류 (%d)";
 "signup.failure.unknown"= "알 수 없는 오류: %@ (%d)";
 
-"signup.unreachable.vc_title"= "오류";
 "signup.unreachable.title"= "앗!";
 "signup.unreachable.message"= "인터넷에 연결되지 않았습니다. 인터넷에 연결되어 있는지 확인하신 후 아래에서 다시 시도를 누르십시오.\n\n나중에 앱에 다시 돌아와서 이 과정을 완료할 수 있습니다.";
 "signup.unreachable.submit"= "다시 시도";
@@ -620,7 +614,6 @@
 "welcome.purchase.submit"= "제출";
 
 
-"welcome.redeem.title"= "기프트 카드 청구";
 
 "welcome.plan.monthly.title"= "월간";
 "welcome.plan.yearly.title"= "연간";

@@ -29,9 +29,7 @@ import UIKit
 /// Asks the account a purchase just created for its email, then shows its credentials.
 ///
 /// Takes over the sign-up navigation, replacing the in-progress screen so there is no way back to
-/// it. Every flow that ends in `SignupInProgressViewController` runs it, through `run(for:...)`:
-/// `SignupCoordinator` (purchase), `LoginCoordinator` (restored purchase) and the legacy
-/// `PurchaseViewController` (trial upgrade, expired account).
+/// it. `SignupProgressCoordinator` runs it when the new account has no email.
 ///
 /// The screen offers no way out but finishing, so `.finished` is the only output. Any other end of
 /// the screen still completes the stream, so whoever awaits the flow is never left waiting.
@@ -99,27 +97,5 @@ final class AddEmailAfterPurchaseCoordinator: @MainActor FlowCoordinator {
             break
         }
         subject.send(completion: .finished)
-    }
-}
-
-extension AddEmailAfterPurchaseCoordinator {
-    /// Runs the email step on `navigation` for the account sign-up just created, then hands
-    /// `completion` the screen the flow continues from. The task keeps the coordinator alive.
-    @MainActor
-    static func run(
-        for user: UserAccount,
-        accountProvider: AccountProvider,
-        in navigation: UINavigationController,
-        completion: @escaping @MainActor (UIViewController) -> Void
-    ) {
-        let coordinator = AddEmailAfterPurchaseCoordinator(
-            user: user,
-            accountProvider: accountProvider,
-            navigation: navigation
-        )
-        Task { @MainActor in
-            guard case .finished(let topViewController)? = await coordinator.startAsync() else { return }
-            completion(topViewController)
-        }
     }
 }

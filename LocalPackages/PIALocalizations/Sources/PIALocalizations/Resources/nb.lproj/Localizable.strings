@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "Passord";
 "signup.success.submit"= "Komme i gang";
 
-"signup.failure.vc_title"= "Registrering mislyktes";
 "signup.failure.title"= "Kunne ikke opprette kontoen";
 "signup.failure.message"= "Vi kunne ikke opprette en konto nå. Prøv på nytt senere.\n\nNår du åpner appen igjen, vil den prøve å opprette kontoen på nytt.";
 "signup.failure.purchase.sandbox.message"= "Det valgte sandboksabonnementet er ikke tilgjengelig i produksjon.";
 "signup.failure.purchase.pending.message"= "Kjøpet ditt venter på godkjenning. Når det er godkjent, åpne appen på nytt for å fullføre oppsettet av kontoen din.";
-"signup.failure.redeem.invalid.title"= "Ugyldig kort-PIN";
-"signup.failure.redeem.invalid.message"= "Ser ut til at du brukte en ugyldig kort-PIN. Prøv igjen";
-"signup.failure.redeem.claimed.title"= "Kortet er allerede brukt";
-"signup.failure.redeem.claimed.message"= "Ser ut til at kortet allerede er brukt av en annen konto. Du kan prøve med en annen PIN.";
 "signup.failure.submit"= "GÅ TILBAKE";
 "signup.failure.internal"= "Intern app-feil (%d)";
 "signup.failure.unknown"= "Ukjent feil: %@ (%d)";
 
-"signup.unreachable.vc_title"= "Feil";
 "signup.unreachable.title"= "Ups!";
 "signup.unreachable.message"= "Ingen internettilkobling. Bekreft at du er koblet til Internett og trykk på Prøv igjen nedenfor.\n\nDu kan komme tilbake til appen senere for å fullføre prosessen.";
 "signup.unreachable.submit"= "PRØV PÅ NYTT";
@@ -620,7 +614,6 @@ Du har alltid kontrollen. Du kan se hvilke data vi har samlet inn, i innstilling
 "welcome.purchase.submit"= "Send inn";
 
 
-"welcome.redeem.title"= "Løs inn gavekort";
 
 "welcome.plan.monthly.title"= "Månedlig";
 "welcome.plan.yearly.title"= "Årlig";

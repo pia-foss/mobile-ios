@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "Contraseña ";
 "signup.success.submit"= "Empieza";
 
-"signup.failure.vc_title"= "Falló el registro";
 "signup.failure.title"= "Falló la creación de la cuenta";
 "signup.failure.message"= "No pudimos crear una cuenta en este momento. Por favor, inténtalo de nuevo más tarde. \nSi vuelves a abrir la aplicación intentaremos crear una cuenta otra vez.";
 "signup.failure.purchase.sandbox.message"= "La suscripción del entorno aislado seleccionado no está disponible en la producción.";
 "signup.failure.purchase.pending.message"= "Tu compra está pendiente de aprobación. Una vez aprobada, vuelve a abrir la aplicación para terminar de configurar tu cuenta.";
-"signup.failure.redeem.invalid.title"= "El PIN de la tarjeta no es válido";
-"signup.failure.redeem.invalid.message"= "Parece que ingresaste un PIN de tarjeta inválido. Por favor, inténtalo de nuevo.";
-"signup.failure.redeem.claimed.title"= "La tarjeta ya fue reclamada";
-"signup.failure.redeem.claimed.message"= "Parece que esta tarjeta ha sido reclamada por otra cuenta. Puedes intentar ingresar un PIN diferente.";
 "signup.failure.submit"= "ATRÁS";
 "signup.failure.internal"= "Error interno de la aplicación (%d)";
 "signup.failure.unknown"= "Error desconocido: %@ (%d)";
 
-"signup.unreachable.vc_title"= "Error";
 "signup.unreachable.title"= "¡Ups!";
 "signup.unreachable.message"= "No se encontró conexión a Internet. Por favor, confirma que tienes una conexión a Internet y toca en intentar de nuevo más abajo.\n\nPuedes regresar después a la aplicación para terminar el proceso.";
 "signup.unreachable.submit"= "VOLVER A INTENTAR";
@@ -620,7 +614,6 @@ Siempre tendrás el control. Puedes ver los datos que hemos recopilado desde los
 "welcome.purchase.submit"= "Enviar";
 
 
-"welcome.redeem.title"= "Canjear tarjeta de regalo";
 
 "welcome.plan.monthly.title"= "Mensual";
 "welcome.plan.yearly.title"= "Anual";

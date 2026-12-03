@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "Пароль";
 "signup.success.submit"= "Начать";
 
-"signup.failure.vc_title"= "Ошибка регистрации";
 "signup.failure.title"= "Сбой создания учетной записи";
 "signup.failure.message"= "Нам не удалось создать учетную запись. Повторите попытку позже.\nПри повторном открытии приложения создание учетной записи будет возобновлено.";
 "signup.failure.purchase.sandbox.message"= "Выбранная подписка на «песочницу» недоступна в производственной среде.";
 "signup.failure.purchase.pending.message"= "Ваша покупка ожидает подтверждения. После подтверждения снова откройте приложение, чтобы завершить настройку учётной записи.";
-"signup.failure.redeem.invalid.title"= "Неверный PIN-код карты";
-"signup.failure.redeem.invalid.message"= "Похоже, вы ввели неверный PIN-код карты. Попробуйте еще раз.";
-"signup.failure.redeem.claimed.title"= "Карта уже использована";
-"signup.failure.redeem.claimed.message"= "Похоже, эту карту уже использовали с другой учетной записи. Попробуйте ввести другой PIN.";
 "signup.failure.submit"= "ВОЗВРАТ";
 "signup.failure.internal"= "Внутренняя ошибка приложения (%d)";
 "signup.failure.unknown"= "Неизвестная ошибка: %@ (%d)";
 
-"signup.unreachable.vc_title"= "Ошибка";
 "signup.unreachable.title"= "Ой!";
 "signup.unreachable.message"= "Интернет-соединение не найдено. Пожалуйста, убедитесь, что у вас есть подключение к Интернету, и повторите попытку позже.\n\nМожно вернуться в приложение позже и завершить процесс.";
 "signup.unreachable.submit"= "ПОВТОРИТЬ";
@@ -620,7 +614,6 @@
 "welcome.purchase.submit"= "Отправить";
 
 
-"welcome.redeem.title"= "Исп-ть подарочную карту";
 
 "welcome.plan.monthly.title"= "Ежемесячно";
 "welcome.plan.yearly.title"= "Ежегодно";

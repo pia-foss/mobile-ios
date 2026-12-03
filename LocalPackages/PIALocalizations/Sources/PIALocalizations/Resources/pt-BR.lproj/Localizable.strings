@@ -533,20 +533,14 @@
 "signup.success.password.caption"= "Senha";
 "signup.success.submit"= "Comece Agora";
 
-"signup.failure.vc_title"= "Falha ao registrar";
 "signup.failure.title"= "Falha ao Criar Conta";
 "signup.failure.message"= "Não podemos criar uma conta neste momento. Tente novamente mais tarde.\n\nApós a reabertua do aplicativo, uma nova tentativa de criação de conta será realizada.";
 "signup.failure.purchase.sandbox.message"= "A assinatura da área restrita selecionada não está disponível em produção.";
 "signup.failure.purchase.pending.message"= "Sua compra está aguardando aprovação. Assim que for aprovada, reabra o app para concluir a configuração da sua conta.";
-"signup.failure.redeem.invalid.title"= "PIN de cartão inválido";
-"signup.failure.redeem.invalid.message"= "Parece que você inseriu um PIN de cartão inválido. Por favor, tente novamente.";
-"signup.failure.redeem.claimed.title"= "O cartão já foi resgatado";
-"signup.failure.redeem.claimed.message"= "Parece que este cartão já foi resgatado por outra conta. Você pode tentar usar um PIN diferente.";
 "signup.failure.submit"= "VOLTAR";
 "signup.failure.internal"= "Erro interno do aplicativo (%d)";
 "signup.failure.unknown"= "Erro desconhecido: %@ (%d)";
 
-"signup.unreachable.vc_title"= "Erro";
 "signup.unreachable.title"= "Ops!";
 "signup.unreachable.message"= "Nenhuma conexão com a Internet encontrada. Confirme que você possui uma conexão com a Internet e pressione Tentar Novamente abaixo.\n\nVocê pode retornar ao aplicativo mais tarde para finalizar o processo.";
 "signup.unreachable.submit"= "TENTAR NOVAMENTE";
@@ -622,7 +616,6 @@ Você sempre terá o controle. Você pode ver quais dados coletamos nas configur
 "welcome.purchase.submit"= "Enviar";
 
 
-"welcome.redeem.title"= "Resgatar cartão-presente";
 
 "welcome.plan.monthly.title"= "Mensal";
 "welcome.plan.yearly.title"= "Anual";

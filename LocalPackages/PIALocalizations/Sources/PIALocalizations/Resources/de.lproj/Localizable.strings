@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "Passwort";
 "signup.success.submit"= "Erste Schritte";
 
-"signup.failure.vc_title"= "Registrierung fehlgeschlagen";
 "signup.failure.title"= "Konto nicht erstellt";
 "signup.failure.message"= "Zur Zeit können wir kein Konto erstellen. Bitte später erneut versuchen.\n\nBeim erneuten Öffnen der App wird wieder versucht, ein Konto zu erstellen.";
 "signup.failure.purchase.sandbox.message"= "Das ausgewählte Sandbox-Abonnement ist in der Produktion nicht verfügbar.";
 "signup.failure.purchase.pending.message"= "Dein Kauf wartet auf Genehmigung. Sobald er genehmigt wurde, öffne die App erneut, um die Einrichtung deines Kontos abzuschließen.";
-"signup.failure.redeem.invalid.title"= "Ungültige Karten-PIN";
-"signup.failure.redeem.invalid.message"= "Anscheinend haben Sie eine ungültige PIN eingegeben. Bitte erneut versuchen.";
-"signup.failure.redeem.claimed.title"= "Karte bereits eingelöst";
-"signup.failure.redeem.claimed.message"= "Anscheinend wurde diese Karte bereits über ein anderes Konto eingelöst. Geben Sie eine andere PIN ein.";
 "signup.failure.submit"= "ZURÜCK";
 "signup.failure.internal"= "Interner App-Fehler (%d)";
 "signup.failure.unknown"= "Unbekannter Fehler: %@ (%d)";
 
-"signup.unreachable.vc_title"= "Fehler";
 "signup.unreachable.title"= "Ups!";
 "signup.unreachable.message"= "Keine Internetverbindung gefunden. Bitte deine Internetverbindung überprüfen und erneut versuchen.\n\nDu kannst die App später erneut aufrufen, um den Vorgang abzuschließen.";
 "signup.unreachable.submit"= "WIEDERHOLEN";
@@ -620,7 +614,6 @@ Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Da
 "welcome.purchase.submit"= "Senden";
 
 
-"welcome.redeem.title"= "Geschenkkarte einlösen";
 
 "welcome.plan.monthly.title"= "Monatlich";
 "welcome.plan.yearly.title"= "Jährlich";

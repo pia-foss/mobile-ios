@@ -531,20 +531,14 @@
 "signup.success.password.caption"= "Password";
 "signup.success.submit"= "GET STARTED";
 
-"signup.failure.vc_title"= "Sign-up failed";
 "signup.failure.title"= "Account creation failed";
 "signup.failure.message"= "We're unable to create an account at this time. Please try again later. Reopening the app will re-attempt to create an account.";
 "signup.failure.purchase.sandbox.message"= "The selected sandbox subscription is not available in production.";
 "signup.failure.purchase.pending.message"= "Your purchase is awaiting approval. Once it's approved, reopen the app to finish setting up your account.";
-"signup.failure.redeem.invalid.title"= "Invalid card PIN";
-"signup.failure.redeem.invalid.message"= "Looks like you entered an invalid card PIN. Please try again.";
-"signup.failure.redeem.claimed.title"= "Card claimed already";
-"signup.failure.redeem.claimed.message"= "Looks like this card has already been claimed by another account. You can try entering a different PIN.";
 "signup.failure.submit"= "GO BACK";
 "signup.failure.internal"= "Internal app error (%d)";
 "signup.failure.unknown"= "Unknown error: %@ (%d)";
 
-"signup.unreachable.vc_title"= "Error";
 "signup.unreachable.title"= "Whoops!";
 "signup.unreachable.message"= "No internet connection found. Please confirm that you have an internet connection and hit retry below.\n\nYou can come back to the app later to finish the process.";
 "signup.unreachable.submit"= "TRY AGAIN";
@@ -679,7 +673,6 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.purchase.submit"= "Submit";
 
 
-"welcome.redeem.title"= "Redeem gift card";
 
 "welcome.plan.monthly.title"= "Monthly";
 "welcome.plan.yearly.title"= "Yearly";
