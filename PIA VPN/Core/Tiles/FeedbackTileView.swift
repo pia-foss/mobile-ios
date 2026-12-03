@@ -26,6 +26,9 @@ import PIALibrary
 import PIALocalizations
 import SwiftUI
 
+/// Deprecated: replaced by `FeedbackTileView` in PIADashboard (`Tiles/Feedback/FeedbackTileView.swift`), which
+/// `DashboardView` shows as its fixed tile. Kept only while `DashboardViewController` is the dashboard;
+/// delete it with `FeedbackTile` when the SwiftUI dashboard replaces it.
 struct FeedbackTileView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass

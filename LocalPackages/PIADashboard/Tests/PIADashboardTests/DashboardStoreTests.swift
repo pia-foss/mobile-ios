@@ -1,0 +1,175 @@
+//
+//  DashboardStoreTests.swift
+//  PIADashboardTests
+//
+//  Copyright © 2026 Private Internet Access, Inc.
+//
+//  This file is part of the Private Internet Access iOS Client.
+//
+//  The Private Internet Access iOS Client is free software: you can redistribute it and/or
+//  modify it under the terms of the GNU General Public License as published by the Free
+//  Software Foundation, either version 3 of the License, or (at your option) any later version.
+//
+//  The Private Internet Access iOS Client is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+//  or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+//  details.
+//
+//  You should have received a copy of the GNU General Public License along with the Private
+//  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
+//
+
+#if os(iOS)
+    import CoreArchitecture
+    import Foundation
+    import PIALibrary
+    import Testing
+
+    @testable import PIADashboard
+
+    @MainActor
+    struct DashboardStoreTests {
+
+        private let spy = DashboardDependencySpy()
+
+        private func makeStore(
+            state: Dashboard.State = Dashboard.State(
+                orderedTiles: [.region, .quickConnect, .ip, .usage],
+                visibleTiles: [.region, .ip]
+            )
+        ) -> TestStore<Dashboard.State, Dashboard.Action> {
+            TestStore(initial: state, reduce: Dashboard.Reducer(dependencies: spy.makeDependencies()).reduce)
+        }
+
+        // MARK: Appearing
+
+        @Test("Appearing reads the fixed tile, then follows its updates")
+        func appearing() async throws {
+            let sut = makeStore()
+            spy.fixedTile = .feedback
+
+            sut.send(.onAppear)
+            #expect(try #require(await sut.receive()) == .fixedTileChanged(.feedback))
+            #expect(sut.state.fixedTile == .feedback)
+
+            spy.fixedTile = nil
+            spy.fixedTileUpdates.yield()
+            #expect(try #require(await sut.receive()) == .fixedTileChanged(nil))
+            spy.fixedTileUpdates.finish()
+            await sut.finish()
+
+            #expect(sut.state.fixedTile == nil)
+        }
+
+        // MARK: Listed tiles
+
+        @Test("Normal mode lists the visible tiles in the saved order")
+        func normalListsVisibleTiles() {
+            let state = Dashboard.State(orderedTiles: [.region, .quickConnect, .ip], visibleTiles: [.ip, .region])
+
+            #expect(state.listedTiles == [.region, .ip])
+        }
+
+        @Test("Edit mode lists every tile, so hidden ones can be shown again")
+        func editListsAllTiles() {
+            let state = Dashboard.State(status: .edit, orderedTiles: [.region, .quickConnect, .ip], visibleTiles: [.ip])
+
+            #expect(state.listedTiles == [.region, .quickConnect, .ip])
+        }
+
+        @Test("The fixed tile hides while editing")
+        func fixedTileHidesWhileEditing() async {
+            let sut = makeStore(
+                state: Dashboard.State(orderedTiles: [.region], visibleTiles: [.region], fixedTile: .feedback)
+            )
+            #expect(sut.state.shownFixedTile == .feedback)
+
+            sut.send(.editTapped)
+            #expect(sut.state.status == .edit)
+            #expect(sut.state.shownFixedTile == nil)
+
+            sut.send(.doneTapped)
+            #expect(sut.state.status == .normal)
+            #expect(sut.state.shownFixedTile == .feedback)
+            await sut.finish()
+        }
+
+        // MARK: Show and hide
+
+        @Test("Hiding a tile removes it and saves the visible tiles")
+        func hidingTile() async {
+            let sut = makeStore()
+
+            sut.send(.visibilityToggled(.region))
+            await sut.finish()
+
+            #expect(sut.state.visibleTiles == [.ip])
+            #expect(spy.savedVisibleTiles == [[.ip]])
+        }
+
+        @Test("Showing a tile puts it back in its saved position")
+        func showingTile() async {
+            let sut = makeStore()
+
+            sut.send(.visibilityToggled(.quickConnect))
+            await sut.finish()
+
+            #expect(sut.state.visibleTiles == [.region, .quickConnect, .ip])
+            #expect(spy.savedVisibleTiles == [[.region, .quickConnect, .ip]])
+        }
+
+        @Test("Fixed tiles can't be hidden", arguments: AvailableTiles.fixedTiles())
+        func fixedTilesCantBeToggled(tile: AvailableTiles) async {
+            let sut = makeStore()
+
+            sut.send(.visibilityToggled(tile))
+            await sut.finish()
+
+            #expect(sut.state.visibleTiles == [.region, .ip])
+            #expect(spy.savedVisibleTiles.isEmpty)
+        }
+
+        // MARK: Reordering
+
+        @Test("Moving a tile while editing reorders the tiles and saves the order")
+        func movingTile() async {
+            var state = Dashboard.State(orderedTiles: [.region, .quickConnect, .ip, .usage], visibleTiles: [.region, .ip])
+            state.status = .edit
+            let sut = makeStore(state: state)
+
+            sut.send(.tilesMoved(from: IndexSet(integer: 2), to: 0))
+            await sut.finish()
+
+            #expect(sut.state.orderedTiles == [.ip, .region, .quickConnect, .usage])
+            #expect(sut.state.visibleTiles == [.ip, .region])
+            #expect(spy.savedOrderedTiles == [[.ip, .region, .quickConnect, .usage]])
+        }
+
+        @Test("Tiles don't move outside edit mode")
+        func movingOutsideEditMode() async {
+            let sut = makeStore()
+
+            sut.send(.tilesMoved(from: IndexSet(integer: 1), to: 0))
+            await sut.finish()
+
+            #expect(sut.state.orderedTiles == [.region, .quickConnect, .ip, .usage])
+            #expect(spy.savedOrderedTiles.isEmpty)
+        }
+
+        // MARK: Feedback
+
+        @Test(
+            "Each feedback button goes to the rating manager",
+            arguments: [
+                Dashboard.FeedbackAction.positive, .negative, .dismiss
+            ])
+        func feedback(action: Dashboard.FeedbackAction) async {
+            let sut = makeStore()
+
+            sut.send(.feedback(action))
+            await sut.finish()
+
+            #expect(spy.feedbackCalls == [action])
+        }
+    }
+#endif
