@@ -34,6 +34,8 @@
             switch tile {
             case .ip:
                 IPTileView(dependencies: .live)
+            case .subscription:
+                SubscriptionTileView(dependencies: .live)
             case .usage:
                 UsageTileView(dependencies: .live)
             default:
