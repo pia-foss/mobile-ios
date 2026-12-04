@@ -46,6 +46,7 @@ struct NetworkRuleCard: View {
         } label: {
             content
         }
+        .modifier(CardMenuStyle())
         .accessibilityLabel("\(rule.network.title) \(rule.behavior.title)")
         .accessibilityHint(L10n.Global.edit)
     }
@@ -92,6 +93,27 @@ struct NetworkRuleCard: View {
         }
         .cornerRadius(PIARadius.r12)
         .contentShape(RoundedRectangle(cornerRadius: PIARadius.r12))
+    }
+}
+
+/// Keeps the whole card as the menu's label. With the Mac idiom a `Menu` is drawn as a native pop-up
+/// button showing only the label's image and first text, so the card would collapse to "Secure WiFi ⌄".
+private struct CardMenuStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        #if targetEnvironment(macCatalyst)
+            if #available(macCatalyst 16.0, *) {
+                content
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .menuIndicator(.hidden)
+            } else {
+                content
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+            }
+        #else
+            content
+        #endif
     }
 }
 
