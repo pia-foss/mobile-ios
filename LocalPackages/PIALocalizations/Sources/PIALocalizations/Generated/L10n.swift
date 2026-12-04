@@ -438,8 +438,8 @@ public enum L10n {
     }
     public enum ContactSupport {
       public enum QrCode {
-        /// Scan the QR code to get in touch to our Support Team.
-        public static let message = L10n.tr("Localizable", "help_menu.contact_support.qr_code.message", fallback: "Scan the QR code to get in touch to our Support Team.")
+        /// Scan the QR code to get in touch with our Support Team.
+        public static let message = L10n.tr("Localizable", "help_menu.contact_support.qr_code.message", fallback: "Scan the QR code to get in touch with our Support Team.")
         /// Contact Support
         public static let title = L10n.tr("Localizable", "help_menu.contact_support.qr_code.title", fallback: "Contact Support")
       }
@@ -577,8 +577,8 @@ public enum L10n {
           public static let disconnect = L10n.tr("Localizable", "network.management.tool.always.disconnect", fallback: "Always disconnect VPN")
         }
         public enum Choose {
-          /// Choose a WiFi network to add a new rule. 
-          public static let wifi = L10n.tr("Localizable", "network.management.tool.choose.wifi", fallback: "Choose a WiFi network to add a new rule. ")
+          /// Choose a WiFi network to add a new rule.
+          public static let wifi = L10n.tr("Localizable", "network.management.tool.choose.wifi", fallback: "Choose a WiFi network to add a new rule.")
         }
         public enum Enable {
           /// Enable Automation
@@ -653,9 +653,9 @@ public enum L10n {
       }
       /// Dismiss offer
       public static let dismiss = L10n.tr("Localizable", "promo_offer.banner.dismiss", fallback: "Dismiss offer")
-      /// Your access Ends on **%@**
+      /// Your access ends on **%@**
       public static func expiry(_ p1: Any) -> String {
-        return L10n.tr("Localizable", "promo_offer.banner.expiry", String(describing: p1), fallback: "Your access Ends on **%@**")
+        return L10n.tr("Localizable", "promo_offer.banner.expiry", String(describing: p1), fallback: "Your access ends on **%@**")
       }
       /// free
       public static let free = L10n.tr("Localizable", "promo_offer.banner.free", fallback: "free")
@@ -846,9 +846,9 @@ public enum L10n {
         public static let caption = L10n.tr("Localizable", "set.email.password.caption", fallback: "Password")
       }
       public enum Success {
-        /// We have sent your account username and password at your email address at %@
+        /// We have sent your account username and password to your email address at %@
         public static func messageFormat(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "set.email.success.message_format", String(describing: p1), fallback: "We have sent your account username and password at your email address at %@")
+          return L10n.tr("Localizable", "set.email.success.message_format", String(describing: p1), fallback: "We have sent your account username and password to your email address at %@")
         }
       }
     }
@@ -985,8 +985,8 @@ public enum L10n {
         public enum Success {
           /// Continue
           public static let button = L10n.tr("Localizable", "settings.dedicatedip.alert.success.button", fallback: "Continue")
-          /// Your Dedicated IP it's now active.
-          public static let message = L10n.tr("Localizable", "settings.dedicatedip.alert.success.message", fallback: "Your Dedicated IP it's now active.")
+          /// Your Dedicated IP is now active.
+          public static let message = L10n.tr("Localizable", "settings.dedicatedip.alert.success.message", fallback: "Your Dedicated IP is now active.")
           /// You're all set
           public static let title = L10n.tr("Localizable", "settings.dedicatedip.alert.success.title", fallback: "You're all set")
         }
@@ -1077,8 +1077,8 @@ public enum L10n {
       }
     }
     public enum Hotspothelper {
-      /// Configure how PIA will behaves on connection to WiFi or cellular networks. This excludes disconnecting manually.
-      public static let description = L10n.tr("Localizable", "settings.hotspothelper.description", fallback: "Configure how PIA will behaves on connection to WiFi or cellular networks. This excludes disconnecting manually.")
+      /// Configure how PIA will behave on connection to WiFi or cellular networks. This excludes disconnecting manually.
+      public static let description = L10n.tr("Localizable", "settings.hotspothelper.description", fallback: "Configure how PIA will behave on connection to WiFi or cellular networks. This excludes disconnecting manually.")
       public enum Available {
         /// To populate this list go to iOS Settings > WiFi.
         public static let help = L10n.tr("Localizable", "settings.hotspothelper.available.help", fallback: "To populate this list go to iOS Settings > WiFi.")
@@ -1419,9 +1419,9 @@ public enum L10n {
       }
     }
     public enum Success {
-      /// Thank you for signing up with us. We have sent your account username and password at your email address at %@
+      /// Thank you for signing up with us. We have sent your account username and password to your email address at %@
       public static func messageFormat(_ p1: Any) -> String {
-        return L10n.tr("Localizable", "signup.success.message_format", String(describing: p1), fallback: "Thank you for signing up with us. We have sent your account username and password at your email address at %@")
+        return L10n.tr("Localizable", "signup.success.message_format", String(describing: p1), fallback: "Thank you for signing up with us. We have sent your account username and password to your email address at %@")
       }
       /// GET STARTED
       public static let submit = L10n.tr("Localizable", "signup.success.submit", fallback: "GET STARTED")
@@ -1468,8 +1468,8 @@ public enum L10n {
   public enum Siri {
     public enum Shortcuts {
       public enum Add {
-        /// There was an error adding the Siri shortcut. Please, try it again.
-        public static let error = L10n.tr("Localizable", "siri.shortcuts.add.error", fallback: "There was an error adding the Siri shortcut. Please, try it again.")
+        /// There was an error adding the Siri shortcut. Please try again.
+        public static let error = L10n.tr("Localizable", "siri.shortcuts.add.error", fallback: "There was an error adding the Siri shortcut. Please try again.")
       }
       public enum Connect {
         /// Connect PIA VPN
@@ -1685,8 +1685,8 @@ public enum L10n {
           public static let button = L10n.tr("Localizable", "tvos.signup.credentials.details.button", fallback: "Get Started")
           /// You will also receive an email shortly with your username and password.
           public static let subtitle = L10n.tr("Localizable", "tvos.signup.credentials.details.subtitle", fallback: "You will also receive an email shortly with your username and password.")
-          /// Card redeemed sucessfully
-          public static let title = L10n.tr("Localizable", "tvos.signup.credentials.details.title", fallback: "Card redeemed sucessfully")
+          /// Card redeemed successfully
+          public static let title = L10n.tr("Localizable", "tvos.signup.credentials.details.title", fallback: "Card redeemed successfully")
         }
       }
       public enum Email {
