@@ -31,9 +31,14 @@
         let tile: AvailableTiles
 
         var body: some View {
-            Text(String(describing: tile))
-                .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            switch tile {
+            case .ip:
+                IPTileView(dependencies: .live)
+            default:
+                Text(String(describing: tile))
+                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
     }
 #endif
