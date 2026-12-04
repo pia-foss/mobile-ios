@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "常にVPNを切断する";
 "network.management.tool.retain.state" = "VPN状態を保持する";
 "network.management.tool.add.rule" = "新しいルールを追加する";
-"network.management.tool.choose.wifi" = "新しいルールを追加するWiFiネットワークを選択してください。 ";
+"network.management.tool.choose.wifi" = "新しいルールを追加するWiFiネットワークを選択してください。";
 "network.management.tool.title" = "自動化を管理する";
 "network.management.tool.alert" = "自動化設定は、現在のネットワーク条件下でVPNを切断された状態に保つように構成されています。";
 "network.management.tool.disable" = "自動化を無効にする";
