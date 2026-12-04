@@ -123,6 +123,7 @@ public enum A11y {
 
     /// The dashboard tiles: each tile's view, and the collection view cell that hosts it.
     public enum Tiles {
+        public static let connection = "ConnectionTile"
         public static let connectionCell = "ConnectionTileCollectionViewCell"
         public static let favoriteServers = "FavoriteServersTile"
         public static let favoriteServersCell = "FavoriteServersTileCollectionViewCell"
