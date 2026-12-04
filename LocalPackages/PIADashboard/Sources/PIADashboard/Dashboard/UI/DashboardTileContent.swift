@@ -34,6 +34,8 @@
             switch tile {
             case .ip:
                 IPTileView(dependencies: .live)
+            case .usage:
+                UsageTileView(dependencies: .live)
             default:
                 Text(String(describing: tile))
                     .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
