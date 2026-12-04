@@ -32,6 +32,8 @@
 
         var body: some View {
             switch tile {
+            case .connectionTile:
+                ConnectionTileView(dependencies: .live)
             case .ip:
                 IPTileView(dependencies: .live)
             case .subscription:
