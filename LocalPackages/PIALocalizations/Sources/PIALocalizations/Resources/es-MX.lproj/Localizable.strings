@@ -67,7 +67,7 @@
 "menu.item.web.support" = "Asistencia";
 
 "menu.logout.title" = "Cerrar sesión";
-"menu.logout.message" = "Cerrar la sesión desactivará el VPN y te dejará sin protección.";
+"menu.logout.message" = "Cerrar la sesión desactivará la VPN y te dejará sin protección.";
 "menu.logout.confirm" = "Cerrar sesión";
 
 "menu.renewal.title" = "Renovación";
@@ -79,13 +79,13 @@
 
 "account.email.placeholder" = "Dirección de correo electrónico";
 "account.username.caption" = "Nombre de usuario";
-"account.restore.title" = "Restablecer compra no acreditada ";
-"account.restore.description" = "Si renovaste tu plan, pero tu cuenta todavía dice que está a punto de caducar, puedes reiniciar la renovación desde aquí. No se realizarán cargos durante este proceso. ";
+"account.restore.title" = "Restablecer compra no acreditada";
+"account.restore.description" = "Si renovaste tu plan, pero tu cuenta todavía dice que está a punto de caducar, puedes reiniciar la renovación desde aquí. No se realizarán cargos durante este proceso.";
 "account.restore.button" = "Restablecer compra";
 "account.restore.failure.title" = "Restablecer compra";
 "account.restore.failure.message" = "No se encontró ninguna compra canjeable para renovación.";
-"account.expiry_date.information" = "Su plan va a expirar el %@.";
-"account.expiry_date.expired" = "Su plan ya expiró.";
+"account.expiry_date.information" = "Tu plan va a expirar el %@.";
+"account.expiry_date.expired" = "Tu plan ya expiró.";
 "account.subscriptions.message" = "Puedes gestionar tu suscripción aquí.";
 "account.subscriptions.linkMessage" = "aquí.";
 "account.set.email.error" = "Se ha producido un error al añadir el correo electrónico. Vuelve a intentarlo más tarde.";
@@ -105,10 +105,10 @@
 "settings.connection.remote_port.title" = "Puerto remoto";
 
 "settings.encryption.cipher.title" = "Cifrado de datos";
-"settings.encryption.handshake.title" = "Apretón de manos";
+"settings.encryption.handshake.title" = "Handshake";
 
 "settings.application_settings.kill_switch.title" = "Interruptor de corte de VPN";
-"settings.application_settings.kill_switch.footer" = "El botón de pánico de VPN evita el acceso a Internet si la conexión VPN se está volviendo a conectar. Esto excluye la desconexión manual.";
+"settings.application_settings.kill_switch.footer" = "El interruptor de corte de VPN evita el acceso a Internet si la conexión VPN se está volviendo a conectar. Esto excluye la desconexión manual.";
 "settings.application_settings.reconnect_notifications.title" = "Notificaciones de reconexión";
 "settings.application_settings.reconnect_notifications.footer" = "Recibe alertas cuando la VPN se reconecta a una ubicación diferente. Desactiva esta opción para dejar de recibir estas notificaciones.";
 
@@ -153,7 +153,7 @@
 
 "settings.reset.defaults.title" = "Restablecer la configuración a los valores predeterminados";
 "settings.reset.defaults.confirm.title" = "Restablecer configuración";
-"settings.reset.defaults.confirm.message" = "Esto llevará a la aplicación a los valores predeterminados. Perderá todos los cambios que haya realizado.";
+"settings.reset.defaults.confirm.message" = "Esto llevará a la aplicación a los valores predeterminados. Perderás todos los cambios que hayas realizado.";
 "settings.reset.defaults.confirm.button" = "Restablecer";
 "settings.reset.footer" = "Esto restablecerá todos los ajustes anteriores a los valores predeterminados.";
 
@@ -230,10 +230,10 @@
 "settings.hotspothelper.description" = "Configura la forma en que PIA actúa al conectarse a una red móvil o wifi. Esto excluye la desconexión manual.";
 "settings.hotspothelper.available.help" = "Para rellenar esta lista, ve a los ajustes de iOS > Wifi.";
 "hotspothelper.display.name" = "🔒 Activa la protección wifi VPN en los ajustes de PIA para proteger esta conexión.";
-"hotspothelper.display.protected.name" = "🔒 Protección wifi VPN de PIA activada: Te protegemos.";
+"hotspothelper.display.protected.name" = "🔒 Protección wifi VPN de PIA activada: te protegemos.";
 "tiles.quicksetting.automation.title" = "Automatización";
 "tiles.quicksetting.private.browser.title" = "Navegador privado";
-"settings.nmt.killswitch.disabled" = "El interruptor de desconexión de emergencia está deshabilitado. Para garantizar que el interruptor de desconexión de emergencia funciona y que puedes reconectar al cambiar de red, habilita el interruptor de desconexión de emergencia de VPN en los ajustes.";
+"settings.nmt.killswitch.disabled" = "El interruptor de corte de VPN está deshabilitado. Para garantizar que la Automatización funciona y que puedes reconectarte al cambiar de red, habilita el interruptor de corte de VPN en los ajustes.";
 "settings.nmt.killswitch.disable.confirmation" = "Al desactivar el interruptor de corte de VPN, también se desactiva la Automatización.";
 "settings.service.quality.share.title" = "Ayúdanos a mejorar PIA";
 "settings.service.quality.share.description" = "Comparte tus estadísticas de conexión de VPN para ayudarnos a mejorar. Estos informes no contienen ninguna información personal identificable.";
@@ -245,7 +245,7 @@
 "network.management.tool.mobile.data" = "Datos móviles";
 "network.management.tool.always.connect" = "Conectar VPN siempre";
 "network.management.tool.always.disconnect" = "Desconectar VPN siempre";
-"network.management.tool.retain.state" = "Conservar el estado del VPN";
+"network.management.tool.retain.state" = "Conservar el estado de la VPN";
 "network.management.tool.add.rule" = "Añadir nueva regla";
 "network.management.tool.choose.wifi" = "Escoge una red wifi para agregar una nueva regla.";
 "network.management.tool.title" = "Gestionar automatización";
@@ -263,7 +263,7 @@
 "region.filter.favorites" = "Favoritos";
 "region.accessibility.favorite" = "Añadir una región preferida";
 "region.accessibility.unfavorite" = "Eliminar una región preferida";
-"region.refresh.connected.error" = "No se puede actualizar la latencia mientras está conectado a la VPN";
+"region.refresh.connected.error" = "No se puede actualizar la latencia mientras estás conectado a la VPN";
 
 // TILES
 "tiles.quick.connect.title" = "Conexión rápida";
@@ -273,10 +273,10 @@
 "tiles.subscription.trial" = "Prueba";
 "tiles.subscription.monthly" = "Mensual";
 "tiles.subscription.yearly" = "Anual";
-"tiles.subscription.days.left" = "(hace %d días)";
+"tiles.subscription.days.left" = "(quedan %d días)";
 "tiles.usage.title" = "Uso";
-"tiles.usage.upload" = "Subir";
-"tiles.usage.download" = "Descargar";
+"tiles.usage.upload" = "Subida";
+"tiles.usage.download" = "Descarga";
 "tiles.nmt.accessibility.trusted" = "Red fiable";
 "tiles.quicksettings.title" = "Ajustes rápidos";
 "tiles.quicksettings.killswitch.enabled" = "Interruptor de corte de VPN habilitado";
@@ -288,8 +288,8 @@
 "tiles.feedback.title" = "¿Cómo lo estamos haciendo?";
 
 //SIRI SHORTCUTS
-"siri.shortcuts.connect.row.title" = "Conectar acceso directo de Siri";
-"siri.shortcuts.disconnect.row.title" = "Desconectar acceso directo de Siri";
+"siri.shortcuts.connect.row.title" = "Atajo de Siri «Conectar»";
+"siri.shortcuts.disconnect.row.title" = "Atajo de Siri «Desconectar»";
 "siri.shortcuts.connect.title" = "Conectar VPN de PIA";
 "siri.shortcuts.disconnect.title" = "Desconectar VPN de PIA";
 "siri.shortcuts.add.error" = "Se ha producido un error al añadir el acceso directo de Siri. Vuelve a intentarlo.";
@@ -308,7 +308,7 @@
 "set.email.password.caption" = "Contraseña";
 
 // EMAIL VALIDATOR
-"email.validation.invalid" = "Correo electrónico inválido. Por favor, intente de nuevo.";
+"email.validation.invalid" = "Correo electrónico inválido. Por favor, inténtalo de nuevo.";
 "email.validation.empty" = "El correo electrónico no puede estar vacío.";
 
 // RATING
@@ -320,7 +320,7 @@
 
 // DEDICATED IP
 "dedicated.ip.title" = "IP dedicada";
-"dedicated.ip.plural.title" = "Tu IP dedicadas";
+"dedicated.ip.plural.title" = "Tus IP dedicadas";
 "dedicated.ip.activation.description" = "Pega tu token en el siguiente formulario para activar tu IP dedicada. Si adquiriste recientemente una IP dedicada, puedes generar el token en el sitio web de PIA.";
 "dedicated.ip.token.textfield.placeholder" = "Pega tu token aquí";
 "dedicated.ip.token.textfield.accessibility" = "El campo de texto para introducir el token de IP dedicada";
@@ -333,7 +333,7 @@
 "dedicated.ip.message.error.retryafter" = "Demasiadas solicitudes de activación de token fallidas. Vuelve a intentarlo pasados %@ segundo(s).";
 "dedicated.ip.message.token.willexpire" = "Tu IP dedicada caducará pronto. Obtén una nueva.";
 "dedicated.ip.message.token.willexpire.link" = "Obtén una nueva";
-"dedicated.ip.message.ip.updated" = "Tu IP dedicada perfil se actualizó.";
+"dedicated.ip.message.ip.updated" = "Tu IP dedicada se actualizó.";
 "dedicated.ip.country.flag.accessibility" = "Bandera de país para %@";
 "dedicated.ip.remove" = "¿Seguro que quieres eliminar la región seleccionada?";
 "dedicated.ip.limit.title" = "Protege tus conexiones remotas a cualquier activo con una IP dedicada del país que elijas. Durante tu suscripción, esta IP será tuya exclusivamente, por lo que tus transferencias de datos estarán protegidas con la encriptación más segura que existe.";
@@ -358,7 +358,7 @@
 "regions.list.optimal_location.title" = "Ubicación óptima";
 "regions.list.optimal_location_with_dip_location.title" = "Ubicación óptima/IP dedicada";
 "regions.search.recommended_locations.title" = "Ubicaciones recomendadas";
-"regions.search.results.title" = "Buscar resultados";
+"regions.search.results.title" = "Resultados de búsqueda";
 "regions.search.button.title" = "Buscar una ubicación";
 "regions.search.input_field.placeholder" = "Buscar por ciudad o país";
 "regions.search.previous_results.title" = "Últimas ubicaciones buscadas";
@@ -386,7 +386,7 @@
 "tvos.welcome.button.signup" = "Crear cuenta";
 
 //Login (tvOS)
-"tvos.login.title" = "Introduce los datos de su cuenta de la VPN PIA";
+"tvos.login.title" = "Introduce los datos de tu cuenta de la VPN PIA";
 "tvos.login.placeholder.username" = "Introducir usuario";
 "tvos.login.placeholder.password" = "Introducir contraseña";
 
@@ -426,12 +426,12 @@
 "settings.account.log_out_button.title" = "Cerrar sesión";
 "settings.account.log_out_alert.title" = "¿Estás seguro?";
 "settings.account.log_out_alert.message" = "Si cierras la sesión, interrumpirás las conexiones VPN activas y te quedarás desprotegido.";
-"settings.account.subscription_expiry.title" = "La suscripción caduca en";
+"settings.account.subscription_expiry.title" = "La suscripción caduca el";
 
 // Dedicated IP
 "settings.dedicatedip.title1" = "Introduce tu IP dedicada";
 "settings.dedicatedip.title2" = "IP dedicada";
-"settings.dedicatedip.subtitle" = "Activa tu IP dedicada escribiendo tu token en el campo \n. Puedes comprar una IP dedicada en el panel de control \nde cliente en la página web de la VPN PIA.";
+"settings.dedicatedip.subtitle" = "Activa tu IP dedicada escribiendo tu token en el campo de abajo.\nPuedes comprar una IP dedicada en el panel de control de cliente en la página web de la VPN PIA.";
 "settings.dedicatedip.placeholder" = "Escribe aquí el token de la IP dedicada";
 "settings.dedicatedip.button" = "Activar";
 "settings.dedicatedip.alert.failure.title" = "Algo salió mal";
@@ -463,7 +463,7 @@
 "help_menu.about_options.acknowledgements.title" = "Agradecimientos";
 "help_menu.about_options.privacy_policy.title" = "Política de Privacidad";
 
-"help_menu.about_section.privacy_policy.description" = "Esta política de privacidad ('Política de Privacidad' o 'Política') explica las prácticas de privacidad de Private Internet Access, Inc. (denominado colectivamente 'Nosotros', 'Controlador de datos', 'Compañía', o 'PIA') y se aplica a los usuarios ('Usuarios' o 'Usted') de los servicios de PIA, incluyendo, entre otras cosas, el servicio VPN de PIA ('Servicio') y la página web de PIA en www. rivateinternetaccess.com ('Página Web').";
+"help_menu.about_section.privacy_policy.description" = "Esta política de privacidad ('Política de Privacidad' o 'Política') explica las prácticas de privacidad de Private Internet Access, Inc. (denominado colectivamente 'Nosotros', 'Controlador de datos', 'Compañía', o 'PIA') y se aplica a los usuarios ('Usuarios' o 'Tú') de los servicios de PIA, incluyendo, entre otras cosas, el servicio VPN de PIA ('Servicio') y la página web de PIA en www.privateinternetaccess.com ('Página Web').";
 "help_menu.about_section.privacy_policy.qr_code.message" = "Escanea el código QR para acceder a la Política de Privacidad completa en tu dispositivo.";
 
 "help_menu.help_improve.enabled.title" = "Habilitado";
@@ -477,7 +477,7 @@
 "tvos.signup.item1" = "Servidores VPN en 91 países";
 "tvos.signup.item2" = "Velocidad de vértigo";
 "tvos.signup.item3" = "Asistencia al cliente ininterrumpida";
-"tvos.signup.cta" = "Scan the QR Code and download the app to create a new account.";
+"tvos.signup.cta" = "Escanea el código QR y descarga la app para crear una cuenta nueva.";
 
 //Sign in expired (tvOS)
 "tvos.signin.expired.title" = "La suscripción ha caducado";
@@ -512,7 +512,7 @@
 "tvos.signup.terms_conditions.title" = "Términos y condiciones";
 
 "tvos.signup.terms_conditions.description" = "Este Acuerdo de Términos de Servicio (\"Contrato\") cubre el alcance de tu uso y acceso al sitio web (“Sitio”) Private Internet Access Inc. de PIA. (\"PIA\") ubicado en www.privateinternetaccess.com, la red privada virtual ('VPN'), y los servicios de PIA ofrecidos a través del Sitio (\"Servicio(s)\"). Al visitar el Sitio, comprar una suscripción y/o utilizar los Servicios, tú (\"Tú\" o el \"Suscriptor\") (\"PIA\" y el \"Suscriptor\" colectivamente conocidos como las \"Partes\") reconocen que han leído el acuerdo, entienden perfectamente los términos y aceptan remitirse a todos los términos del acuerdo.";
-"tvos.signup.terms_conditions.qr_code.message" = "Escanea el código QR para acceder a la Política de Privacidad completa en tu dispositivo.";
+"tvos.signup.terms_conditions.qr_code.message" = "Escanea el código QR para acceder a los Términos y condiciones completos en tu dispositivo.";
 
 //Force update (iOS)
 "forceupdate.label.title" = "Mejora tu experiencia";
@@ -523,12 +523,12 @@
 "global.version.format" = "Versión %@ (%@)";
 
 "signup.in_progress.title"= "Confirmar registro";
-"signup.in_progress.message"= "Estamos confirmando la compra en el sistema. Podrías tardar unos instantes, así que espera.";
+"signup.in_progress.message"= "Estamos confirmando la compra en el sistema. Podría tardar unos instantes, así que espera.";
 
 "signup.success.title"= "Compra completa";
 "signup.success.message_format"= "Gracias por registrarte con nosotros. Te enviamos el nombre de usuario y contraseña de tu cuenta a tu dirección de email en %@";
 "signup.success.username.caption"= "Nombre de usuario";
-"signup.success.password.caption"= "Contraseña ";
+"signup.success.password.caption"= "Contraseña";
 "signup.success.submit"= "Empieza";
 
 "signup.failure.title"= "Falló la creación de la cuenta";
@@ -540,7 +540,7 @@
 "signup.failure.unknown"= "Error desconocido: %@ (%d)";
 
 "signup.unreachable.title"= "¡Ups!";
-"signup.unreachable.message"= "No se encontró conexión a Internet. Por favor, confirma que tienes una conexión a Internet y toca en intentar de nuevo más abajo.\n\nPuedes regresar después a la aplicación para terminar el proceso.";
+"signup.unreachable.message"= "No se encontró conexión a Internet. Por favor, confirma que tienes una conexión a Internet y toca «Volver a intentar» más abajo.\n\nPuedes regresar después a la aplicación para terminar el proceso.";
 "signup.unreachable.submit"= "VOLVER A INTENTAR";
 
 "signup.purchase.uncredited.alert.message"= "Tienes transacciones sin acreditar. ¿Seguro que quieres recuperar los detalles de tu cuenta?";
@@ -592,13 +592,13 @@ Siempre tendrás el control. Puedes ver los datos que hemos recopilado desde los
 
 "welcome.login.title"= "Inicia sesión en tu cuenta";
 "welcome.login.username.placeholder"= "Nombre de usuario (p1234567)";
-"welcome.login.password.placeholder"= "Contraseña ";
+"welcome.login.password.placeholder"= "Contraseña";
 "welcome.login.submit"= "INICIAR SESIÓN";
 "welcome.login.restore.button"= "¿No has recibido los detalles de la cuenta?";
 "welcome.login.error.title"= "Iniciar sesión";
-"welcome.login.error.validation"= "Debe ingresar un nombre de usuario y una contraseña.";
+"welcome.login.error.validation"= "Debes ingresar un nombre de usuario y una contraseña.";
 "welcome.login.error.unauthorized"= "Tu nombre de usuario o contraseña son incorrectos.";
-"welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
+"welcome.login.error.throttled"= "Demasiados intentos fallidos de inicio de sesión con este usuario. Vuelve a intentarlo pasados %@ segundo(s).";
 "welcome.login.error.backendUnavailable"= "Nuestro servidor no está disponible en este momento. Por favor, inténtalo de nuevo más tarde.";
 "welcome.login.error.expired"= "Tu cuenta expiró. Por favor, vuelve a suscribirte.";
 "welcome.login.receipt.button"= "Inicia sesión con el recibo de compra";
@@ -617,11 +617,11 @@ Siempre tendrás el control. Puedes ver los datos que hemos recopilado desde los
 
 "welcome.plan.monthly.title"= "Mensual";
 "welcome.plan.yearly.title"= "Anual";
-"welcome.plan.price_format"= "%@/m";
+"welcome.plan.price_format"= "%@/mes";
 "welcome.plan.accessibility.per_month"= "por mes";
 
 "welcome.restore.title"= "Restablecer compra no acreditada";
-"welcome.restore.subtitle"= "Si compraste un plan a través de esta aplicación y no recibes tus credenciales, puedes reiniciar la renovación desde aquí. No se realizarán cargos durante este proceso. \n";
+"welcome.restore.subtitle"= "Si compraste un plan a través de esta aplicación y no recibiste tus credenciales, puedes volver a solicitarlas desde aquí. No se realizarán cargos durante este proceso.";
 "welcome.restore.email.placeholder"= "Correo electrónico";
 "welcome.restore.submit"= "CONFIRMAR";
 

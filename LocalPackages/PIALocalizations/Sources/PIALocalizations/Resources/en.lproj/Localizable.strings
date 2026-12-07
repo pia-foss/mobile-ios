@@ -227,7 +227,7 @@
 
 // HOTSPOT HELPER
 
-"settings.hotspothelper.description" = "Configure how PIA will behaves on connection to WiFi or cellular networks. This excludes disconnecting manually.";
+"settings.hotspothelper.description" = "Configure how PIA will behave on connection to WiFi or cellular networks. This excludes disconnecting manually.";
 "settings.hotspothelper.available.help" = "To populate this list go to iOS Settings > WiFi.";
 "hotspothelper.display.name" = "🔒 Activate VPN WiFi Protection in PIA Settings to secure this connection.";
 "hotspothelper.display.protected.name" = "🔒 PIA VPN WiFi Protection Enabled - We got your back.";
@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "Always disconnect VPN";
 "network.management.tool.retain.state" = "Retain VPN State";
 "network.management.tool.add.rule" = "Add new rule";
-"network.management.tool.choose.wifi" = "Choose a WiFi network to add a new rule. ";
+"network.management.tool.choose.wifi" = "Choose a WiFi network to add a new rule.";
 "network.management.tool.title" = "Manage Automation";
 "network.management.tool.alert" = "Your automation settings are configured to keep the VPN disconnected under the current network conditions.";
 "network.management.tool.disable" = "Disable Automation";
@@ -292,7 +292,7 @@
 "siri.shortcuts.disconnect.row.title" = "'Disconnect' Siri Shortcut";
 "siri.shortcuts.connect.title" = "Connect PIA VPN";
 "siri.shortcuts.disconnect.title" = "Disconnect PIA VPN";
-"siri.shortcuts.add.error" = "There was an error adding the Siri shortcut. Please, try it again.";
+"siri.shortcuts.add.error" = "There was an error adding the Siri shortcut. Please try again.";
 
 //TODAY WIDGET
 "today.widget.login" = "Login";
@@ -304,7 +304,7 @@
 // SET EMAIL
 "set.email.form.email" = "Enter your email address";
 "set.email.why" = "We need your email to send your username and password.";
-"set.email.success.message_format" = "We have sent your account username and password at your email address at %@";
+"set.email.success.message_format" = "We have sent your account username and password to your email address at %@";
 "set.email.password.caption" = "Password";
 
 // EMAIL VALIDATOR
@@ -438,7 +438,7 @@
 "settings.dedicatedip.alert.failure.message" = "Your token is either invalid or has expired.";
 "settings.dedicatedip.alert.failure.message.empty" = "Your token can't be empty.";
 "settings.dedicatedip.alert.success.title" = "You're all set";
-"settings.dedicatedip.alert.success.message" = "Your Dedicated IP it's now active.";
+"settings.dedicatedip.alert.success.message" = "Your Dedicated IP is now active.";
 "settings.dedicatedip.alert.success.button" = "Continue";
 
 "settings.dedicatedip.stats.dedicatedip" = "Dedicated IP";
@@ -458,7 +458,7 @@
 // Help menu (tvOS)
 "help_menu.app_version_section.title" = "App Version";
 "help_menu.contact_support.qr_code.title" = "Contact Support";
-"help_menu.contact_support.qr_code.message" = "Scan the QR code to get in touch to our Support Team.";
+"help_menu.contact_support.qr_code.message" = "Scan the QR code to get in touch with our Support Team.";
 
 "help_menu.about_options.acknowledgements.title" = "Acknowledgements";
 "help_menu.about_options.privacy_policy.title" = "Privacy Policy";
@@ -504,7 +504,7 @@
 "tvos.signup.email.error.message.generic" = "We're unable to create an account at this time. Please try again later";
 
 "tvos.signup.credentials.title" = "Success!";
-"tvos.signup.credentials.details.title" = "Card redeemed sucessfully";
+"tvos.signup.credentials.details.title" = "Card redeemed successfully";
 "tvos.signup.credentials.details.subtitle" = "You will also receive an email shortly with your username and password.";
 
 "tvos.signup.credentials.details.button" = "Get Started";
@@ -526,7 +526,7 @@
 "signup.in_progress.message"= "We're confirming your purchase with our system. It could take a moment so hang in there.";
 
 "signup.success.title"= "Purchase complete";
-"signup.success.message_format"= "Thank you for signing up with us. We have sent your account username and password at your email address at %@";
+"signup.success.message_format"= "Thank you for signing up with us. We have sent your account username and password to your email address at %@";
 "signup.success.username.caption"= "Username";
 "signup.success.password.caption"= "Password";
 "signup.success.submit"= "GET STARTED";
@@ -711,7 +711,7 @@ You will always be in control. You can see what data we’ve collected from Sett
 
 "promo_offer.cta.claim"= "Claim My Free Days";
 "promo_offer.banner.dismiss"= "Dismiss offer";
-"promo_offer.banner.expiry"= "Your access Ends on **%@**";
+"promo_offer.banner.expiry"= "Your access ends on **%@**";
 "promo_offer.banner.days"= "%d days";
 "promo_offer.banner.free"= "free";
 "promo_offer.banner.subtitle"= "Resume subscription to claim your free days.";
