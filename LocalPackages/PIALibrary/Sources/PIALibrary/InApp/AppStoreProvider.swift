@@ -40,6 +40,7 @@ final class AppStoreProvider: NSObject, InAppProvider {
 
     func currentSubscriptionReceipt() async -> SubscriptionReceipt? {
         var newest: (purchaseDate: Date, receipt: SubscriptionReceipt?)?
+        let now = Date()
         for await result in Transaction.currentEntitlements {
             switch result {
             case .unverified(let transaction, let error):
@@ -47,9 +48,27 @@ final class AppStoreProvider: NSObject, InAppProvider {
                 // we allow unverified transactions, the backend will allways re verify them with Apple.
                 fallthrough
             case .verified(let transaction):
+                var expiration = transaction.expirationDate
+                if transaction.productType == .nonRenewable {
+                    // StoreKit never expires these, so the term is worked out here.
+                    guard
+                        NonRenewingSubscriptionTerm.isActive(
+                            productID: transaction.productID,
+                            purchaseDate: transaction.purchaseDate,
+                            now: now
+                        )
+                    else {
+                        log.debug("Skipping expired non-renewing entitlement: \(transaction.productID)")
+                        continue
+                    }
+                    expiration = NonRenewingSubscriptionTerm.expiration(
+                        productID: transaction.productID,
+                        purchaseDate: transaction.purchaseDate
+                    )
+                }
                 if newest == nil || transaction.purchaseDate > newest!.purchaseDate {
                     if let jws = JWS(result.jwsRepresentation) {
-                        let receipt = SubscriptionReceipt(jws: jws, expiration: transaction.expirationDate)
+                        let receipt = SubscriptionReceipt(jws: jws, expiration: expiration)
                         newest = (purchaseDate: transaction.purchaseDate, receipt: receipt)
                     }
                 }
