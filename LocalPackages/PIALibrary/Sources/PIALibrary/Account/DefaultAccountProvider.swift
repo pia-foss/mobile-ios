@@ -470,6 +470,13 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
         }
 
         public func restorePurchases() async -> Result<JWS, ClientError> {
+            // Syncing prompts for the Apple ID and can be slow, so only do it when the device has no receipt.
+            if let jws = await accessedStore.currentSubscriptionReceipt()?.jws {
+                log.debug("Restoring with the receipt on the device")
+                return .success(jws)
+            }
+
+            log.debug("No receipt on the device, syncing with the App Store")
             let syncError = await accessedStore.synchronizeEntitlements()
             if let syncError {
                 log.warning("Entitlements sync failed: \(syncError)")

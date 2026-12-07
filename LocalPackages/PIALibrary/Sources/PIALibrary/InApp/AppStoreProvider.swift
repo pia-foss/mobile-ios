@@ -39,7 +39,8 @@ final class AppStoreProvider: NSObject, InAppProvider {
     private(set) var availableProducts: [any InAppProduct]?
 
     func currentSubscriptionReceipt() async -> SubscriptionReceipt? {
-        var newest: (purchaseDate: Date, receipt: SubscriptionReceipt?)?
+        var newest: (purchaseDate: Date, productID: String, receipt: SubscriptionReceipt?)?
+        let now = Date()
         for await result in Transaction.currentEntitlements {
             switch result {
             case .unverified(let transaction, let error):
@@ -47,15 +48,35 @@ final class AppStoreProvider: NSObject, InAppProvider {
                 // we allow unverified transactions, the backend will allways re verify them with Apple.
                 fallthrough
             case .verified(let transaction):
+                var expiration = transaction.expirationDate
+                if transaction.productType == .nonRenewable {
+                    // StoreKit never expires these, so the term is worked out here.
+                    guard
+                        NonRenewingSubscriptionTerm.isActive(
+                            productID: transaction.productID,
+                            purchaseDate: transaction.purchaseDate,
+                            now: now
+                        )
+                    else {
+                        log.debug("Skipping expired non-renewing entitlement: \(transaction.productID)")
+                        continue
+                    }
+                    expiration = NonRenewingSubscriptionTerm.expiration(
+                        productID: transaction.productID,
+                        purchaseDate: transaction.purchaseDate
+                    )
+                }
                 if newest == nil || transaction.purchaseDate > newest!.purchaseDate {
                     if let jws = JWS(result.jwsRepresentation) {
-                        let receipt = SubscriptionReceipt(jws: jws, expiration: transaction.expirationDate)
-                        newest = (purchaseDate: transaction.purchaseDate, receipt: receipt)
+                        let receipt = SubscriptionReceipt(jws: jws, expiration: expiration)
+                        newest = (purchaseDate: transaction.purchaseDate, productID: transaction.productID, receipt: receipt)
                     }
                 }
             }
         }
         if let newest {
+            let expiration = newest.receipt?.expiration.map { "\($0)" } ?? "none"
+            log.debug("Current entitlement: \(newest.productID), expires: \(expiration)")
             return newest.receipt
         }
         log.debug("No current entitlements found")
@@ -100,6 +121,7 @@ final class AppStoreProvider: NSObject, InAppProvider {
         log.debug("Synchronizing entitlements with the App Store...")
         do {
             try await AppStore.sync()
+            log.debug("AppStore.sync() succeeded")
             return nil
         } catch {
             log.error("AppStore.sync() failed: \(error)")
