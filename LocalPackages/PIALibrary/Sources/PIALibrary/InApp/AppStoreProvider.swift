@@ -39,7 +39,7 @@ final class AppStoreProvider: NSObject, InAppProvider {
     private(set) var availableProducts: [any InAppProduct]?
 
     func currentSubscriptionReceipt() async -> SubscriptionReceipt? {
-        var newest: (purchaseDate: Date, receipt: SubscriptionReceipt?)?
+        var newest: (purchaseDate: Date, productID: String, receipt: SubscriptionReceipt?)?
         let now = Date()
         for await result in Transaction.currentEntitlements {
             switch result {
@@ -69,12 +69,14 @@ final class AppStoreProvider: NSObject, InAppProvider {
                 if newest == nil || transaction.purchaseDate > newest!.purchaseDate {
                     if let jws = JWS(result.jwsRepresentation) {
                         let receipt = SubscriptionReceipt(jws: jws, expiration: expiration)
-                        newest = (purchaseDate: transaction.purchaseDate, receipt: receipt)
+                        newest = (purchaseDate: transaction.purchaseDate, productID: transaction.productID, receipt: receipt)
                     }
                 }
             }
         }
         if let newest {
+            let expiration = newest.receipt?.expiration.map { "\($0)" } ?? "none"
+            log.debug("Current entitlement: \(newest.productID), expires: \(expiration)")
             return newest.receipt
         }
         log.debug("No current entitlements found")
@@ -119,6 +121,7 @@ final class AppStoreProvider: NSObject, InAppProvider {
         log.debug("Synchronizing entitlements with the App Store...")
         do {
             try await AppStore.sync()
+            log.debug("AppStore.sync() succeeded")
             return nil
         } catch {
             log.error("AppStore.sync() failed: \(error)")
