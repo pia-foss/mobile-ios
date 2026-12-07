@@ -75,6 +75,12 @@ final class LoginCoordinator: @MainActor FlowCoordinator {
             dependencies: .live(
                 accountProvider: accountProvider,
                 currentReceipt: {
+                    // Syncing prompts for the Apple ID and can be slow, so only do it when the device has no receipt.
+                    if let jws = await store.currentSubscriptionReceipt()?.jws {
+                        log.debug("Signing in with the receipt on the device")
+                        return LoginReceiptRequest(receipt: jws)
+                    }
+                    log.debug("No receipt on the device, syncing with the App Store")
                     if let error = await store.synchronizeEntitlements() {
                         log.warning("Entitlements sync failed, checking cached entitlements: \(error)")
                     }

@@ -70,7 +70,8 @@ public protocol InAppProvider: AnyObject {
 public struct SubscriptionReceipt: Sendable {
     /// The signed JSON token.
     public let jws: JWS
-    /// `nil` for entitlements that carry no expiration, e.g. a non-renewing purchase.
+    /// `nil` for entitlements that carry no expiration, e.g. a non-consumable. A non-renewing
+    /// subscription carries the end of its term, which StoreKit itself does not provide.
     public let expiration: Date?
 
     public init(jws: JWS, expiration: Date?) {
