@@ -31,6 +31,7 @@
         let tile: AvailableTiles
         /// Builds the Favorite Servers tile's dependencies; only called for that tile.
         let favoriteServers: @MainActor () -> FavoriteServersTile.Dependencies
+        let onQuickSettingsOutput: @MainActor (QuickSettingsTile.Output) -> Void
 
         var body: some View {
             switch tile {
@@ -40,6 +41,8 @@
                 FavoriteServersTileView(dependencies: favoriteServers())
             case .ip:
                 IPTileView(dependencies: .live)
+            case .quickSettings:
+                QuickSettingsTileView(dependencies: .live(emit: onQuickSettingsOutput))
             case .subscription:
                 SubscriptionTileView(dependencies: .live)
             case .usage:

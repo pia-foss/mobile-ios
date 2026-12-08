@@ -77,12 +77,15 @@
             case fixedTileChanged(FixedTile?)
             case feedback(FeedbackAction)
             case favoriteServers(FavoriteServersTile.Output)
+            case quickSettings(QuickSettingsTile.Output)
         }
 
         /// What the dashboard asks its host to do.
         public enum Output: Equatable, Sendable {
             /// A tile picked this server; the host decides whether to connect to it, ask first or ignore it.
             case selectServer(Server)
+            /// A quick setting was switched; the host shows a banner naming it.
+            case quickSettings(QuickSettingsTile.Output)
         }
 
         public struct Dependencies: Sendable {

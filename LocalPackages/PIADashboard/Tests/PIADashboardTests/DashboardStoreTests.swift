@@ -184,5 +184,15 @@
 
             #expect(spy.emittedOutputs == [.selectServer(server)])
         }
+
+        @Test("A switched quick setting goes to the host")
+        func quickSettings() async {
+            let sut = makeStore()
+
+            sut.send(.quickSettings(.killSwitchChanged(isEnabled: true)))
+            await sut.finish()
+
+            #expect(spy.emittedOutputs == [.quickSettings(.killSwitchChanged(isEnabled: true))])
+        }
     }
 #endif
