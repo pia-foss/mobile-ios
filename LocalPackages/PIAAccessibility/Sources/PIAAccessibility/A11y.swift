@@ -136,6 +136,8 @@ public enum A11y {
         public static let ipCell = "IPTileCollectionViewCell"
         public static let publicIP = "id.tiles.ip.publicIP"
         public static let vpnIP = "id.tiles.ip.vpnIP"
+        public static let messages = "MessagesTile"
+        public static let messagesDismiss = "id.tiles.messages.dismiss"
         public static let promoOffer = "PromoOfferTile"
         public static let promoOfferCell = "PromoOfferTileCollectionViewCell"
         public static let quickConnect = "QuickConnectTile"

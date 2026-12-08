@@ -113,6 +113,22 @@
         @ViewBuilder
         private func fixedTileView(_ fixedTile: Dashboard.FixedTile) -> some View {
             switch fixedTile {
+            case .promoOffer(let offer):
+                TileContainer(tile: .promoOffer) {
+                    PromoOfferBannerView(
+                        data: offer,
+                        onShowDetails: { store.send(.promoOffer(.showDetails)) },
+                        onDismiss: { store.send(.promoOffer(.dismiss)) }
+                    )
+                }
+            case .message(let message):
+                TileContainer(tile: .messages) {
+                    MessageTileView(
+                        message: message,
+                        onOpen: { store.send(.message(.open)) },
+                        onDismiss: { store.send(.message(.dismiss)) }
+                    )
+                }
             case .feedback:
                 TileContainer(tile: .feedback) {
                     FeedbackTileView(
@@ -144,24 +160,30 @@
 
     #if DEBUG
         extension Dashboard.Dependencies {
-            static let preview = Self(
-                orderedTiles: { AvailableTiles.defaultOrderedTiles() },
-                visibleTiles: { AvailableTiles.defaultTiles() },
-                saveOrderedTiles: { _ in },
-                saveVisibleTiles: { _ in },
-                currentFixedTile: { .feedback },
-                fixedTileUpdates: { AsyncStream { _ in } },
-                ratePositive: {},
-                rateNegative: {},
-                dismissFeedback: {},
-                favoriteServers: { _ in .preview([]) },
-                quickConnect: { _ in .preview([]) },
-                emit: { _ in }
-            )
+            static func preview(fixedTile: Dashboard.FixedTile?) -> Self {
+                Self(
+                    orderedTiles: { AvailableTiles.defaultOrderedTiles() },
+                    visibleTiles: { AvailableTiles.defaultTiles() },
+                    saveOrderedTiles: { _ in },
+                    saveVisibleTiles: { _ in },
+                    currentFixedTile: { fixedTile },
+                    fixedTileUpdates: { AsyncStream { _ in } },
+                    ratePositive: {},
+                    rateNegative: {},
+                    dismissFeedback: {},
+                    dismissPromoOffer: {},
+                    openMessage: {},
+                    dismissMessage: {},
+                    favoriteServers: { _ in .preview([]) },
+                    quickConnect: { _ in .preview([]) },
+                    emit: { _ in }
+                )
+            }
         }
 
         private struct DashboardPreview: View {
             let status: TileStatus
+            var fixedTile: Dashboard.FixedTile? = .feedback
 
             var body: some View {
                 NavigationView {
@@ -170,9 +192,9 @@
                             status: status,
                             orderedTiles: AvailableTiles.defaultOrderedTiles(),
                             visibleTiles: AvailableTiles.defaultTiles(),
-                            fixedTile: .feedback
+                            fixedTile: fixedTile
                         ),
-                        dependencies: .preview
+                        dependencies: .preview(fixedTile: fixedTile)
                     )
                     .navigationBarTitleDisplayMode(.inline)
                 }
@@ -184,5 +206,10 @@
         #Preview("Edit") { DashboardPreview(status: .edit) }
         #Preview("Normal, dark") { DashboardPreview(status: .normal).environment(\.colorScheme, .dark) }
         #Preview("Edit, dark") { DashboardPreview(status: .edit).environment(\.colorScheme, .dark) }
+        #Preview("Promo offer") { DashboardPreview(status: .normal, fixedTile: .promoOffer(.preview)) }
+        #Preview("Message") { DashboardPreview(status: .normal, fixedTile: .message(.previewAPI)) }
+        #Preview("Message, dark") {
+            DashboardPreview(status: .normal, fixedTile: .message(.previewSystem)).environment(\.colorScheme, .dark)
+        }
     #endif
 #endif

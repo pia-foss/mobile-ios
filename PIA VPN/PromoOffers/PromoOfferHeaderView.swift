@@ -5,6 +5,7 @@
 //  Copyright © 2026 Private Internet Access, Inc.
 //
 
+import PIADashboard
 import PIADesignSystem
 import PIALocalizations
 import SwiftUI

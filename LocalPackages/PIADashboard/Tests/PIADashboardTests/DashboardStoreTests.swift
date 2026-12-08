@@ -219,5 +219,50 @@
 
             #expect(spy.emittedOutputs == [.showRegionList])
         }
+
+        // MARK: Promo offer and messages
+
+        @Test(
+            "The fixed tile is the promo offer, else a message, else feedback",
+            arguments: [
+                (PromoOfferBannerData?.some(.preview), Dashboard.Message?.some(.previewAPI), true, Dashboard.FixedTile?.some(.promoOffer(.preview))),
+                (nil, .previewAPI, true, .message(.previewAPI)),
+                (nil, nil, true, .feedback),
+                (nil, nil, false, nil)
+            ]
+        )
+        func fixedTilePriority(promoOffer: PromoOfferBannerData?, message: Dashboard.Message?, isFeedbackDue: Bool, expected: Dashboard.FixedTile?) {
+            #expect(Dashboard.FixedTile(promoOffer: promoOffer, message: message, isFeedbackDue: isFeedbackDue) == expected)
+        }
+
+        @Test("The promo offer's details are the host's to show")
+        func promoOfferDetails() async {
+            let sut = makeStore()
+
+            sut.send(.promoOffer(.showDetails))
+            await sut.finish()
+
+            #expect(spy.emittedOutputs == [.showPromoOfferDetails])
+        }
+
+        @Test("Dismissing the promo offer is the host's to do")
+        func promoOfferDismissed() async {
+            let sut = makeStore()
+
+            sut.send(.promoOffer(.dismiss))
+            await sut.finish()
+
+            #expect(spy.promoOfferDismissals == 1)
+        }
+
+        @Test("Message actions are the host's to run", arguments: [Dashboard.MessageAction.open, .dismiss])
+        func messageAction(action: Dashboard.MessageAction) async {
+            let sut = makeStore()
+
+            sut.send(.message(action))
+            await sut.finish()
+
+            #expect(spy.messageCalls == [action])
+        }
     }
 #endif

@@ -33,6 +33,8 @@
         private(set) var savedOrderedTiles: [[AvailableTiles]] = []
         private(set) var savedVisibleTiles: [[AvailableTiles]] = []
         private(set) var feedbackCalls: [Dashboard.FeedbackAction] = []
+        private(set) var promoOfferDismissals = 0
+        private(set) var messageCalls: [Dashboard.MessageAction] = []
         private(set) var emittedOutputs: [Dashboard.Output] = []
 
         /// Each `yield()` is one fixed tile update. Buffered, so a test can yield before the stream
@@ -55,6 +57,9 @@
                 ratePositive: { [self] in feedbackCalls.append(.positive) },
                 rateNegative: { [self] in feedbackCalls.append(.negative) },
                 dismissFeedback: { [self] in feedbackCalls.append(.dismiss) },
+                dismissPromoOffer: { [self] in promoOfferDismissals += 1 },
+                openMessage: { [self] in messageCalls.append(.open) },
+                dismissMessage: { [self] in messageCalls.append(.dismiss) },
                 favoriteServers: { emit in
                     .init(currentFavorites: { [] }, favoritesUpdates: { AsyncStream { _ in } }, emit: emit)
                 },

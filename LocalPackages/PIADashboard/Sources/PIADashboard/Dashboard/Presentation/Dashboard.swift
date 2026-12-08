@@ -57,9 +57,53 @@
             }
         }
 
-        /// The tile above the others. Only one shows at a time; promo offer and messages join in T9.
+        /// The tile above the others. Only one shows at a time.
         public enum FixedTile: Equatable, Sendable {
+            case promoOffer(PromoOfferBannerData)
+            case message(Message)
             case feedback
+
+            /// The first that is due, in the UIKit dashboard's order: promo offer, message, feedback.
+            public init?(promoOffer: PromoOfferBannerData?, message: Message?, isFeedbackDue: Bool) {
+                if let promoOffer {
+                    self = .promoOffer(promoOffer)
+                } else if let message {
+                    self = .message(message)
+                } else if isFeedbackDue {
+                    self = .feedback
+                } else {
+                    return nil
+                }
+            }
+        }
+
+        public struct Message: Equatable, Sendable {
+            public enum Level: Equatable, Sendable {
+                case api
+                case system
+            }
+
+            /// Localized; `$1` marks where the link goes.
+            public var text: String
+            /// Localized; `nil` when tapping the message does nothing.
+            public var link: String?
+            public var level: Level
+
+            public init(text: String, link: String? = nil, level: Level) {
+                self.text = text
+                self.link = link
+                self.level = level
+            }
+        }
+
+        public enum PromoOfferAction: Equatable, Sendable {
+            case showDetails
+            case dismiss
+        }
+
+        public enum MessageAction: Equatable, Sendable {
+            case open
+            case dismiss
         }
 
         public enum FeedbackAction: Equatable, Sendable {
@@ -76,6 +120,8 @@
             case tilesMoved(from: IndexSet, to: Int)
             case fixedTileChanged(FixedTile?)
             case feedback(FeedbackAction)
+            case promoOffer(PromoOfferAction)
+            case message(MessageAction)
             case favoriteServers(FavoriteServersTile.Output)
             case quickConnect(QuickConnectTile.Output)
             case quickSettings(QuickSettingsTile.Output)
@@ -89,6 +135,8 @@
             /// A quick setting was switched; the host shows a banner naming it.
             case quickSettings(QuickSettingsTile.Output)
             case showRegionList
+            /// The sheet states the offer's terms, and is the only place the purchase can start.
+            case showPromoOfferDetails
         }
 
         public struct Dependencies: Sendable {
@@ -102,6 +150,9 @@
             public var ratePositive: @MainActor () -> Void
             public var rateNegative: @MainActor () -> Void
             public var dismissFeedback: @MainActor () -> Void
+            public var dismissPromoOffer: @MainActor () -> Void
+            public var openMessage: @MainActor () -> Void
+            public var dismissMessage: @MainActor () -> Void
             /// Builds the Favorite Servers tile's dependencies; the dashboard passes in where the tile's outputs go.
             public var favoriteServers: @MainActor (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies
             /// Builds the Quick Connect tile's dependencies; the dashboard passes in where the tile's outputs go.
@@ -118,6 +169,9 @@
                 ratePositive: @MainActor @escaping () -> Void,
                 rateNegative: @MainActor @escaping () -> Void,
                 dismissFeedback: @MainActor @escaping () -> Void,
+                dismissPromoOffer: @MainActor @escaping () -> Void,
+                openMessage: @MainActor @escaping () -> Void,
+                dismissMessage: @MainActor @escaping () -> Void,
                 favoriteServers: @MainActor @escaping (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies,
                 quickConnect: @MainActor @escaping (@escaping @MainActor (QuickConnectTile.Output) -> Void) -> QuickConnectTile.Dependencies,
                 emit: @MainActor @escaping (Output) -> Void
@@ -131,6 +185,9 @@
                 self.ratePositive = ratePositive
                 self.rateNegative = rateNegative
                 self.dismissFeedback = dismissFeedback
+                self.dismissPromoOffer = dismissPromoOffer
+                self.openMessage = openMessage
+                self.dismissMessage = dismissMessage
                 self.favoriteServers = favoriteServers
                 self.quickConnect = quickConnect
                 self.emit = emit

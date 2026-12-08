@@ -1,6 +1,6 @@
 //
 //  PromoOfferShapesBackground.swift
-//  PIA VPN
+//  PIADashboard
 //
 //  Copyright © 2026 Private Internet Access, Inc.
 //
@@ -13,18 +13,22 @@ import SwiftUI
 ///
 /// Drawn rather than shipped as artwork so it stays crisp at any size with nothing to keep in sync.
 /// The shield is an icon rather than decoration, so it comes from the design system instead.
-struct PromoOfferShapesBackground: View {
-    enum Placement {
+public struct PromoOfferShapesBackground: View {
+    public enum Placement {
         case sheetHeader
         case bannerCard
     }
 
-    let placement: Placement
+    private let placement: Placement
+
+    public init(placement: Placement) {
+        self.placement = placement
+    }
 
     /// Not one of the semantic colour tokens, and deliberately the same in both colour schemes.
     private static let brandGreen = Color(red: 0x56 / 255, green: 0xB1 / 255, blue: 0x4D / 255)
 
-    var body: some View {
+    public var body: some View {
         Group {
             switch placement {
             case .sheetHeader: sheetHeaderShapes

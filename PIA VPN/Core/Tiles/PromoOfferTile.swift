@@ -1,4 +1,5 @@
 import PIAAccessibility
+import PIADashboard
 import PIALibrary
 import PIAUIKit
 import SwiftUI
