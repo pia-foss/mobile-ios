@@ -1,5 +1,6 @@
 import Foundation
 import Logging
+import PIADashboard
 import PIALibrary
 import PIALocalizations
 
@@ -9,18 +10,7 @@ private let log = PIALogger.logger(for: PromoOfferBannerState.self)
 final class PromoOfferBannerState {
     static let shared = PromoOfferBannerState()
 
-    struct BannerData: Equatable {
-        /// Approximate length in days. 1 month is always 30 days.
-        let freeDays: Int
-        /// When current access ends, and so the day the free days start.
-        let expiryDate: Date
-        /// `expiryDate` plus the offer's calendar length.
-        let renewalDate: Date
-        /// Already localized, e.g. "$11.95/month". `nil` when the App Store returned no price.
-        let renewalPrice: String?
-        let productIdentifier: String
-        let offerIdentifier: String
-    }
+    typealias BannerData = PromoOfferBannerData
 
     /// A signed offer waiting to be purchased, together with the token it was signed for: the
     /// purchase has to send back the exact same `appAccountToken`.

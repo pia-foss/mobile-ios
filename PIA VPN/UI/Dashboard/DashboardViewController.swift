@@ -24,6 +24,7 @@ import ActivityKit
 import NetworkExtension
 import PIAAccessibility
 import PIAAssetsMobile
+import PIADashboard
 import PIADesignSystem
 import PIALibrary
 import PIALocalizations

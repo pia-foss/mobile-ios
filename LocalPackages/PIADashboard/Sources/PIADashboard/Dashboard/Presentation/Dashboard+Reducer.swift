@@ -82,6 +82,21 @@
                         }
                     }
 
+                case .promoOffer(.showDetails):
+                    return .fireAndForget { [dependencies] in dependencies.emit(.showPromoOfferDetails) }
+
+                case .promoOffer(.dismiss):
+                    // As with feedback, a fixed tile update follows and hides the tile.
+                    return .fireAndForget { [dependencies] in dependencies.dismissPromoOffer() }
+
+                case .message(let message):
+                    return .fireAndForget { [dependencies] in
+                        switch message {
+                        case .open: dependencies.openMessage()
+                        case .dismiss: dependencies.dismissMessage()
+                        }
+                    }
+
                 case .favoriteServers(.selectServer(let server)),
                     .quickConnect(.selectServer(let server)):
                     return .fireAndForget { [dependencies] in

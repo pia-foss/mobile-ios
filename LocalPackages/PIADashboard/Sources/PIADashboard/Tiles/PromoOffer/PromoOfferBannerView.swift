@@ -1,6 +1,6 @@
 //
 //  PromoOfferBannerView.swift
-//  PIA VPN
+//  PIADashboard
 //
 //  Copyright © 2026 Private Internet Access, Inc.
 //
@@ -16,16 +16,26 @@ import UIKit
 /// The button opens the details sheet rather than starting the purchase: the renewal price and date
 /// have to be shown before the user commits.
 @MainActor
-struct PromoOfferBannerView: View {
+public struct PromoOfferBannerView: View {
     /// Injected rather than read from the shared state so previews render without a backend call.
-    let data: PromoOfferBannerState.BannerData?
-    /// Supplied by `PromoOfferTile`, which owns the view controller the sheet is presented from.
-    let onShowDetails: () -> Void
-    let onDismiss: () -> Void
+    private let data: PromoOfferBannerData?
+    /// The host presents the sheet, which states the terms and is the only place the purchase can start.
+    private let onShowDetails: () -> Void
+    private let onDismiss: () -> Void
 
     /// The intended display face is Baloo Tamma 2, which the app does not ship, so this is SF Pro at
     /// the same size.
     @ScaledMetric(relativeTo: .largeTitle) private var dayCountSize: CGFloat = 38
+
+    public init(
+        data: PromoOfferBannerData?,
+        onShowDetails: @escaping () -> Void,
+        onDismiss: @escaping () -> Void
+    ) {
+        self.data = data
+        self.onShowDetails = onShowDetails
+        self.onDismiss = onDismiss
+    }
 
     private enum Metrics {
         /// Wraps the sentence onto two lines.
@@ -36,7 +46,7 @@ struct PromoOfferBannerView: View {
         static let cardInset = EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)
     }
 
-    var body: some View {
+    public var body: some View {
         if let data {
             VStack(alignment: .leading, spacing: PIASpacing.s12) {
                 copy(for: data)
@@ -55,7 +65,7 @@ struct PromoOfferBannerView: View {
         }
     }
 
-    private func copy(for data: PromoOfferBannerState.BannerData) -> some View {
+    private func copy(for data: PromoOfferBannerData) -> some View {
         VStack(alignment: .leading, spacing: PIASpacing.s4) {
             Text(
                 PromoOfferText.markdown(
@@ -123,7 +133,7 @@ extension PromoOfferBannerView {
     private struct Measurement {
         let width: CGFloat
         let contentSizeCategory: UIContentSizeCategory
-        let data: PromoOfferBannerState.BannerData?
+        let data: PromoOfferBannerData?
         let height: CGFloat
     }
 
@@ -134,7 +144,7 @@ extension PromoOfferBannerView {
     /// Measured rather than hardcoded because the card grows with Dynamic Type, and the dashboard's
     /// fixed tile height would otherwise clip the button. Cached: the collection view asks on every
     /// layout pass.
-    static func preferredHeight(forWidth width: CGFloat, data: PromoOfferBannerState.BannerData?) -> CGFloat {
+    public static func preferredHeight(forWidth width: CGFloat, data: PromoOfferBannerData?) -> CGFloat {
         let contentSizeCategory = UIApplication.shared.preferredContentSizeCategory
 
         if let last = lastMeasurement, last.width == width,

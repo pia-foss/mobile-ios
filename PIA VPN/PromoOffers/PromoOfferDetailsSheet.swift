@@ -5,6 +5,7 @@
 //  Copyright © 2026 Private Internet Access, Inc.
 //
 
+import PIADashboard
 import PIADesignSystem
 import PIALocalizations
 import PIASwiftUI
@@ -88,19 +89,6 @@ struct PromoOfferDetailsSheet: View {
 }
 
 #if DEBUG
-    extension PromoOfferBannerState.BannerData {
-        static var preview: Self {
-            .init(
-                freeDays: 60,
-                expiryDate: Date(timeIntervalSince1970: 1_760_313_600),
-                renewalDate: Date(timeIntervalSince1970: 1_765_497_600),
-                renewalPrice: "$11.95/month",
-                productIdentifier: "com.privateinternetaccess.subscription.1month",
-                offerIdentifier: "autobilloff60d"
-            )
-        }
-    }
-
     #Preview("Light") {
         PromoOfferDetailsSheet(data: .preview, isPurchasing: false, errorMessage: nil, onClaim: {})
             .frame(width: 375)
