@@ -185,6 +185,17 @@
             #expect(spy.emittedOutputs == [.selectServer(server)])
         }
 
+        @Test("A server picked on the Quick Connect tile goes to the host")
+        func quickConnectServerSelected() async {
+            let sut = makeStore()
+            let server = makeServer("Japan", country: "JP")
+
+            sut.send(.quickConnect(.selectServer(server)))
+            await sut.finish()
+
+            #expect(spy.emittedOutputs == [.selectServer(server)])
+        }
+
         @Test("A switched quick setting goes to the host")
         func quickSettings() async {
             let sut = makeStore()

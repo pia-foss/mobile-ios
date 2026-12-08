@@ -58,6 +58,9 @@
                 favoriteServers: { emit in
                     .init(currentFavorites: { [] }, favoritesUpdates: { AsyncStream { _ in } }, emit: emit)
                 },
+                quickConnect: { emit in
+                    .init(currentEntries: { [] }, entriesUpdates: { AsyncStream { _ in } }, emit: emit)
+                },
                 emit: { [self] in emittedOutputs.append($0) }
             )
         }

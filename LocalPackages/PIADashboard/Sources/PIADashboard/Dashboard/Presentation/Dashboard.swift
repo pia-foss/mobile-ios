@@ -77,6 +77,7 @@
             case fixedTileChanged(FixedTile?)
             case feedback(FeedbackAction)
             case favoriteServers(FavoriteServersTile.Output)
+            case quickConnect(QuickConnectTile.Output)
             case quickSettings(QuickSettingsTile.Output)
             case regionTapped
         }
@@ -103,6 +104,8 @@
             public var dismissFeedback: @MainActor () -> Void
             /// Builds the Favorite Servers tile's dependencies; the dashboard passes in where the tile's outputs go.
             public var favoriteServers: @MainActor (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies
+            /// Builds the Quick Connect tile's dependencies; the dashboard passes in where the tile's outputs go.
+            public var quickConnect: @MainActor (@escaping @MainActor (QuickConnectTile.Output) -> Void) -> QuickConnectTile.Dependencies
             public var emit: @MainActor (Output) -> Void
 
             public init(
@@ -116,6 +119,7 @@
                 rateNegative: @MainActor @escaping () -> Void,
                 dismissFeedback: @MainActor @escaping () -> Void,
                 favoriteServers: @MainActor @escaping (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies,
+                quickConnect: @MainActor @escaping (@escaping @MainActor (QuickConnectTile.Output) -> Void) -> QuickConnectTile.Dependencies,
                 emit: @MainActor @escaping (Output) -> Void
             ) {
                 self.orderedTiles = orderedTiles
@@ -128,6 +132,7 @@
                 self.rateNegative = rateNegative
                 self.dismissFeedback = dismissFeedback
                 self.favoriteServers = favoriteServers
+                self.quickConnect = quickConnect
                 self.emit = emit
             }
         }

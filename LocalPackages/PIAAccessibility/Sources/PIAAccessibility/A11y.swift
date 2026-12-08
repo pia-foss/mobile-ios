@@ -138,6 +138,7 @@ public enum A11y {
         public static let vpnIP = "id.tiles.ip.vpnIP"
         public static let promoOffer = "PromoOfferTile"
         public static let promoOfferCell = "PromoOfferTileCollectionViewCell"
+        public static let quickConnect = "QuickConnectTile"
         public static let quickConnectCell = "QuickConnectTileCollectionViewCell"
         public static let quickSettings = "QuickSettingsTile"
         public static let quickSettingsAutomation = "id.tiles.quickSettings.automation"
