@@ -81,6 +81,11 @@
                         case .dismiss: dependencies.dismissFeedback()
                         }
                     }
+
+                case .favoriteServers(.selectServer(let server)):
+                    return .fireAndForget { [dependencies] in
+                        dependencies.emit(.selectServer(server))
+                    }
                 }
             }
 

@@ -19,6 +19,7 @@ let package = Package(
     dependencies: [
         .package(path: "../PIAAccessibility"),
         .package(path: "../PIAAssets"),
+        .package(path: "../PIAFavorites"),
         .package(path: "../PIALibrary"),
         .package(path: "../PIALocalizations"),
         .package(path: "../PIAUI"),
@@ -31,6 +32,8 @@ let package = Package(
                 .product(name: "PIAAccessibility", package: "PIAAccessibility"),
                 .product(name: "CoreArchitecture", package: "apple-core"),
                 .product(name: "PIAAssetsMobile", package: "PIAAssets", condition: .when(platforms: [.iOS, .macCatalyst])),
+                .product(name: "PIAAssetsFlags", package: "PIAAssets", condition: .when(platforms: [.iOS, .macCatalyst])),
+                .product(name: "PIAFavorites", package: "PIAFavorites"),
                 .product(name: "PIALibrary", package: "PIALibrary"),
                 .product(name: "PIADesignSystem", package: "PIAUI"),
                 .product(name: "PIASwiftUI", package: "PIAUI"),
@@ -43,6 +46,7 @@ let package = Package(
                 "PIADashboard",
                 .product(name: "CoreArchitecture", package: "apple-core"),
                 .product(name: "PIAAccessibility", package: "PIAAccessibility"),
+                .product(name: "PIAFavorites", package: "PIAFavorites"),
                 .product(name: "PIALibrary", package: "PIALibrary")
             ]
         )

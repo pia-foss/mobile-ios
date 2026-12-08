@@ -8,9 +8,10 @@ The Dashboard feature. Targets iOS 15 and tvOS 17.
 
 ## Dashboard
 
-`DashboardView` lists the tiles in a `List`: the fixed tile on top, then the tiles the user chose, in their order. Edit puts the list in edit mode: every tile shows its show/hide button, and the list its reorder control; Done goes back. Order and visibility are saved through `TileProvider` (`Dashboard.Dependencies.live(tileProvider:feedback:emit:)`).
+`DashboardView` lists the tiles in a `List`: the fixed tile on top, then the tiles the user chose, in their order. Edit puts the list in edit mode: every tile shows its show/hide button, and the list its reorder control; Done goes back. Order and visibility are saved through `TileProvider` (`Dashboard.Dependencies.live(tileProvider:feedback:favorites:showGeoServers:emit:)`). The host gets `Dashboard.Output` through `emit`: `.selectServer(Server)` when a tile picks a server.
 
-- **Adding a migrated tile**: replace its placeholder in `Dashboard/UI/DashboardTileContent.swift`. Nothing else in the dashboard changes.
+- **Adding a migrated tile**: replace its placeholder in `Dashboard/UI/DashboardTileContent.swift`. A tile with no outputs, which builds its dependencies from `Client` (Connection, IP), needs nothing else.
+- **A tile with outputs, or with dependencies only the app has** (Favorite Servers): `Dashboard.Dependencies` gets a factory for the tile's dependencies, which takes the tile's `emit`; `DashboardView` passes one that sends `Dashboard.Action.<tile>(Output)`; the reducer turns that into a `Dashboard.Output` for the host. The app's own objects (the shared favorites use case) come in as parameters of `Dashboard.Dependencies.live`.
 - **Fixed tile**: only Feedback for now (`Dashboard.FixedTile`). It hides while editing and follows `.PIAUpdateFixedTiles`. The promo banner and messages join later, with the priority promo > messages > feedback.
 - **Not there yet**: the header and connect button, the menu button, the promo banner and messages, and wiring it into the app in place of `DashboardViewController`.
 

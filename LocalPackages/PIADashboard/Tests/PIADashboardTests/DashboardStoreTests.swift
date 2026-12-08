@@ -171,5 +171,18 @@
 
             #expect(spy.feedbackCalls == [action])
         }
+
+        // MARK: Tile outputs
+
+        @Test("A server picked on the Favorite Servers tile goes to the host")
+        func favoriteServerSelected() async {
+            let sut = makeStore()
+            let server = makeServer("Germany", country: "DE")
+
+            sut.send(.favoriteServers(.selectServer(server)))
+            await sut.finish()
+
+            #expect(spy.emittedOutputs == [.selectServer(server)])
+        }
     }
 #endif
