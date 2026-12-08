@@ -82,7 +82,8 @@
                         }
                     }
 
-                case .favoriteServers(.selectServer(let server)):
+                case .favoriteServers(.selectServer(let server)),
+                    .quickConnect(.selectServer(let server)):
                     return .fireAndForget { [dependencies] in
                         dependencies.emit(.selectServer(server))
                     }

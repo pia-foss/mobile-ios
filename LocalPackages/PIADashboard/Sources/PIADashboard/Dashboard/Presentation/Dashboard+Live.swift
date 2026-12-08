@@ -48,12 +48,18 @@
 
     extension Dashboard.Dependencies {
 
+        /// - Parameters:
+        ///   - favorites: The app's shared favorites use case.
+        ///   - showGeoServers: The app's "Show Geo-located Regions" setting.
+        ///   - dedicatedIPs: The address each dedicated IP token had when it was added, by token
+        ///     (`AppPreferences.dedicatedTokenIPReleation`).
         @MainActor
         public static func live(
             tileProvider: TileProvider,
             feedback: Dashboard.Feedback,
             favorites: any FavoriteRegionUseCaseType & Sendable,
             showGeoServers: @MainActor @escaping () -> Bool,
+            dedicatedIPs: @MainActor @escaping () -> [String: String],
             emit: @MainActor @escaping (Dashboard.Output) -> Void
         ) -> Self {
             Self(
@@ -70,6 +76,14 @@
                 dismissFeedback: feedback.dismiss,
                 favoriteServers: { tileEmit in
                     FavoriteServersTile.Dependencies.live(favorites: favorites, showGeoServers: showGeoServers, emit: tileEmit)
+                },
+                quickConnect: { tileEmit in
+                    QuickConnectTile.Dependencies.live(
+                        favorites: favorites,
+                        showGeoServers: showGeoServers,
+                        dedicatedIPs: dedicatedIPs,
+                        emit: tileEmit
+                    )
                 },
                 emit: emit
             )

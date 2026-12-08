@@ -31,6 +31,8 @@
         let tile: AvailableTiles
         /// Builds the Favorite Servers tile's dependencies; only called for that tile.
         let favoriteServers: @MainActor () -> FavoriteServersTile.Dependencies
+        /// Builds the Quick Connect tile's dependencies; only called for that tile.
+        let quickConnect: @MainActor () -> QuickConnectTile.Dependencies
         let send: @MainActor (Dashboard.Action) -> Void
 
         var body: some View {
@@ -41,6 +43,8 @@
                 FavoriteServersTileView(dependencies: favoriteServers())
             case .ip:
                 IPTileView(dependencies: .live)
+            case .quickConnect:
+                QuickConnectTileView(dependencies: quickConnect())
             case .quickSettings:
                 QuickSettingsTileView(dependencies: .live(emit: { send(.quickSettings($0)) }))
             case .region:

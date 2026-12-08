@@ -8,10 +8,10 @@ The Dashboard feature. Targets iOS 15 and tvOS 17.
 
 ## Dashboard
 
-`DashboardView` lists the tiles in a `List`: the fixed tile on top, then the tiles the user chose, in their order. Edit puts the list in edit mode: every tile shows its show/hide button, and the list its reorder control; Done goes back. Order and visibility are saved through `TileProvider` (`Dashboard.Dependencies.live(tileProvider:feedback:favorites:showGeoServers:emit:)`). The host gets `Dashboard.Output` through `emit`: `.selectServer(Server)` when a tile picks a server.
+`DashboardView` lists the tiles in a `List`: the fixed tile on top, then the tiles the user chose, in their order. Edit puts the list in edit mode: every tile shows its show/hide button, and the list its reorder control; Done goes back. Order and visibility are saved through `TileProvider` (`Dashboard.Dependencies.live(tileProvider:feedback:favorites:showGeoServers:dedicatedIPs:emit:)`). The host gets `Dashboard.Output` through `emit`: `.selectServer(Server)` when a tile picks a server.
 
 - **Adding a migrated tile**: replace its placeholder in `Dashboard/UI/DashboardTileContent.swift`. A tile with no outputs, which builds its dependencies from `Client` (Connection, IP), needs nothing else.
-- **A tile with outputs, or with dependencies only the app has** (Favorite Servers): `Dashboard.Dependencies` gets a factory for the tile's dependencies, which takes the tile's `emit`; `DashboardView` passes one that sends `Dashboard.Action.<tile>(Output)`; the reducer turns that into a `Dashboard.Output` for the host. The app's own objects (the shared favorites use case) come in as parameters of `Dashboard.Dependencies.live`.
+- **A tile with outputs, or with dependencies only the app has** (Favorite Servers, Quick Connect): `Dashboard.Dependencies` gets a factory for the tile's dependencies, which takes the tile's `emit`; `DashboardView` passes one that sends `Dashboard.Action.<tile>(Output)`; the reducer turns that into a `Dashboard.Output` for the host. The app's own objects (the shared favorites use case, the dedicated IP addresses) come in as parameters of `Dashboard.Dependencies.live`.
 - **Fixed tile**: only Feedback for now (`Dashboard.FixedTile`). It hides while editing and follows `.PIAUpdateFixedTiles`. The promo banner and messages join later, with the priority promo > messages > feedback.
 - **Not there yet**: the header and connect button, the menu button, the promo banner and messages, and wiring it into the app in place of `DashboardViewController`.
 
@@ -36,6 +36,7 @@ The container owns the row: height (116 pt, 150 pt for the connection tile, self
 - Use `AvailableTiles` and `TileStatus` from `PIALibrary`. Their raw values are persisted, never redefine them.
 - Fixed tiles (`messages`, `feedback`, `promoOffer`) never show these accessories.
 - Keep `A11y.Tiles.*Cell` as the row identifiers (`AvailableTiles.accessibilityIdentifier`); the E2E tests find tiles by them and find the show/hide button by its label. New identifiers go in `A11y.Tiles` (ADR-0015).
+- Quick Connect and Favorite Servers draw their flags with `Tiles/Shared/ServerSlot.swift`.
 - Colours, type and spacing come from `PIADesignSystem` (`Color.pia`, `.typography`, `PIASpacing`, `.piaShadow()`), images from `PIAAssetsMobile`, strings from `PIALocalizations`.
 
 ## Plain view or store

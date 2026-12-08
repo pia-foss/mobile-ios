@@ -71,6 +71,11 @@
                                             store.send(.favoriteServers(output))
                                         }
                                     },
+                                    quickConnect: {
+                                        dependencies.quickConnect { output in
+                                            store.send(.quickConnect(output))
+                                        }
+                                    },
                                     send: store.send
                                 )
                             }
@@ -150,6 +155,7 @@
                 rateNegative: {},
                 dismissFeedback: {},
                 favoriteServers: { _ in .preview([]) },
+                quickConnect: { _ in .preview([]) },
                 emit: { _ in }
             )
         }
