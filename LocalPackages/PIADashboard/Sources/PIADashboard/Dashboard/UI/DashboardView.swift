@@ -29,6 +29,7 @@
     /// The iOS dashboard's tiles. The host puts it in a navigation stack, which shows the Edit and Done buttons.
     public struct DashboardView: View {
         @StateObject private var store: DashboardStore
+        private let dependencies: Dashboard.Dependencies
 
         public init(dependencies: Dashboard.Dependencies) {
             self.init(
@@ -43,6 +44,7 @@
 
         init(initialState: Dashboard.State, dependencies: Dashboard.Dependencies) {
             _store = StateObject(wrappedValue: DashboardStore(initialState: initialState, dependencies: dependencies))
+            self.dependencies = dependencies
         }
 
         public var body: some View {
@@ -62,7 +64,14 @@
                                 showsDisclosure: tile == .region,
                                 onToggleVisibility: { store.send(.visibilityToggled(tile)) }
                             ) {
-                                DashboardTileContent(tile: tile)
+                                DashboardTileContent(
+                                    tile: tile,
+                                    favoriteServers: {
+                                        dependencies.favoriteServers { output in
+                                            store.send(.favoriteServers(output))
+                                        }
+                                    }
+                                )
                             }
                         }
                         .moveDisabled(store.state.status == .normal)
@@ -139,6 +148,7 @@
                 ratePositive: {},
                 rateNegative: {},
                 dismissFeedback: {},
+                favoriteServers: { _ in .preview([]) },
                 emit: { _ in }
             )
         }

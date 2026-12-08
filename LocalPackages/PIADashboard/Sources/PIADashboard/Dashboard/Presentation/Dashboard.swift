@@ -76,10 +76,14 @@
             case tilesMoved(from: IndexSet, to: Int)
             case fixedTileChanged(FixedTile?)
             case feedback(FeedbackAction)
+            case favoriteServers(FavoriteServersTile.Output)
         }
 
-        /// What the dashboard asks its host to do. Nothing yet: the menu and the tiles' outputs come next.
-        public enum Output: Equatable, Sendable {}
+        /// What the dashboard asks its host to do.
+        public enum Output: Equatable, Sendable {
+            /// A tile picked this server; the host decides whether to connect to it, ask first or ignore it.
+            case selectServer(Server)
+        }
 
         public struct Dependencies: Sendable {
             public var orderedTiles: @MainActor () -> [AvailableTiles]
@@ -92,6 +96,8 @@
             public var ratePositive: @MainActor () -> Void
             public var rateNegative: @MainActor () -> Void
             public var dismissFeedback: @MainActor () -> Void
+            /// Builds the Favorite Servers tile's dependencies; the dashboard passes in where the tile's outputs go.
+            public var favoriteServers: @MainActor (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies
             public var emit: @MainActor (Output) -> Void
 
             public init(
@@ -104,6 +110,7 @@
                 ratePositive: @MainActor @escaping () -> Void,
                 rateNegative: @MainActor @escaping () -> Void,
                 dismissFeedback: @MainActor @escaping () -> Void,
+                favoriteServers: @MainActor @escaping (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies,
                 emit: @MainActor @escaping (Output) -> Void
             ) {
                 self.orderedTiles = orderedTiles
@@ -115,6 +122,7 @@
                 self.ratePositive = ratePositive
                 self.rateNegative = rateNegative
                 self.dismissFeedback = dismissFeedback
+                self.favoriteServers = favoriteServers
                 self.emit = emit
             }
         }

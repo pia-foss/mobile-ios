@@ -21,6 +21,7 @@
 
 #if os(iOS)
     import Foundation
+    import PIAFavorites
     import PIALibrary
 
     extension Dashboard {
@@ -51,6 +52,8 @@
         public static func live(
             tileProvider: TileProvider,
             feedback: Dashboard.Feedback,
+            favorites: any FavoriteRegionUseCaseType & Sendable,
+            showGeoServers: @MainActor @escaping () -> Bool,
             emit: @MainActor @escaping (Dashboard.Output) -> Void
         ) -> Self {
             Self(
@@ -72,6 +75,9 @@
                 ratePositive: feedback.ratePositive,
                 rateNegative: feedback.rateNegative,
                 dismissFeedback: feedback.dismiss,
+                favoriteServers: { tileEmit in
+                    FavoriteServersTile.Dependencies.live(favorites: favorites, showGeoServers: showGeoServers, emit: tileEmit)
+                },
                 emit: emit
             )
         }

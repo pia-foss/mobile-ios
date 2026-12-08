@@ -29,11 +29,15 @@
     /// A migrated tile replaces its placeholder here. Fixed tiles are drawn by `DashboardView`.
     struct DashboardTileContent: View {
         let tile: AvailableTiles
+        /// Builds the Favorite Servers tile's dependencies; only called for that tile.
+        let favoriteServers: @MainActor () -> FavoriteServersTile.Dependencies
 
         var body: some View {
             switch tile {
             case .connectionTile:
                 ConnectionTileView(dependencies: .live)
+            case .favoriteServers:
+                FavoriteServersTileView(dependencies: favoriteServers())
             case .ip:
                 IPTileView(dependencies: .live)
             case .subscription:

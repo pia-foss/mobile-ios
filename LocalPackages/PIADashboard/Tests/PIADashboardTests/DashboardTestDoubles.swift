@@ -55,8 +55,32 @@
                 ratePositive: { [self] in feedbackCalls.append(.positive) },
                 rateNegative: { [self] in feedbackCalls.append(.negative) },
                 dismissFeedback: { [self] in feedbackCalls.append(.dismiss) },
+                favoriteServers: { emit in
+                    .init(currentFavorites: { [] }, favoritesUpdates: { AsyncStream { _ in } }, emit: emit)
+                },
                 emit: { [self] in emittedOutputs.append($0) }
             )
         }
+    }
+
+    /// A server whose identifier is its lowercased name.
+    func makeServer(
+        _ name: String,
+        country: String = "US",
+        geo: Bool = false,
+        offline: Bool = false,
+        dipToken: String? = nil
+    ) -> Server {
+        Server(
+            serial: "",
+            name: name,
+            country: country,
+            hostname: "\(name.lowercased()).example.com",
+            pingAddress: nil,
+            geo: geo,
+            offline: offline,
+            dipToken: dipToken,
+            regionIdentifier: name.lowercased()
+        )
     }
 #endif
