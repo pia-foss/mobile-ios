@@ -63,14 +63,7 @@
                 saveVisibleTiles: { tileProvider.visibleTiles = $0 },
                 currentFixedTile: { feedback.isDue() ? .feedback : nil },
                 fixedTileUpdates: {
-                    AsyncStream { continuation in
-                        let task = Task {
-                            for await _ in NotificationCenter.default.notifications(named: .PIAUpdateFixedTiles) {
-                                continuation.yield()
-                            }
-                        }
-                        continuation.onTermination = { _ in task.cancel() }
-                    }
+                    NotificationCenter.default.updates(named: .PIAUpdateFixedTiles)
                 },
                 ratePositive: feedback.ratePositive,
                 rateNegative: feedback.rateNegative,

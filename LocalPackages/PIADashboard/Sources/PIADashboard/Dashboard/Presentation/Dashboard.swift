@@ -78,6 +78,7 @@
             case feedback(FeedbackAction)
             case favoriteServers(FavoriteServersTile.Output)
             case quickSettings(QuickSettingsTile.Output)
+            case regionTapped
         }
 
         /// What the dashboard asks its host to do.
@@ -86,6 +87,7 @@
             case selectServer(Server)
             /// A quick setting was switched; the host shows a banner naming it.
             case quickSettings(QuickSettingsTile.Output)
+            case showRegionList
         }
 
         public struct Dependencies: Sendable {
