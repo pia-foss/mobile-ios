@@ -37,15 +37,7 @@
                     }
                 },
                 trafficUpdates: {
-                    // A burst of notifications while a request is in flight needs only one more request.
-                    AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
-                        let task = Task {
-                            for await _ in NotificationCenter.default.notifications(named: .PIAVPNUsageUpdate) {
-                                continuation.yield()
-                            }
-                        }
-                        continuation.onTermination = { _ in task.cancel() }
-                    }
+                    NotificationCenter.default.updates(named: .PIAVPNUsageUpdate)
                 }
             )
         }

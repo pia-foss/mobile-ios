@@ -89,6 +89,10 @@
 
                 case .quickSettings(let output):
                     return .fireAndForget { [dependencies] in dependencies.emit(.quickSettings(output)) }
+
+                case .regionTapped:
+                    guard state.status == .normal else { return nil }
+                    return .fireAndForget { [dependencies] in dependencies.emit(.showRegionList) }
                 }
             }
 

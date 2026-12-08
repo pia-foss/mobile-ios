@@ -194,5 +194,19 @@
 
             #expect(spy.emittedOutputs == [.quickSettings(.killSwitchChanged(isEnabled: true))])
         }
+
+        // MARK: Region
+
+        @Test("Tapping the region tile asks the host for the region list, except while editing")
+        func regionTapped() async {
+            let sut = makeStore()
+
+            sut.send(.regionTapped)
+            sut.send(.editTapped)
+            sut.send(.regionTapped)
+            await sut.finish()
+
+            #expect(spy.emittedOutputs == [.showRegionList])
+        }
     }
 #endif

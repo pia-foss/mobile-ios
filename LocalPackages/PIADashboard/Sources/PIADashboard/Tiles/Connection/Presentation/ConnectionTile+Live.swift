@@ -52,23 +52,12 @@
                     // The tunnel writes the connection it resolved after connecting, apart from the VPN
                     // status changes, and signals it across processes.
                     PIATunnelSignal.startObserving()
-                    let names: [Notification.Name] = [
-                        .PIASettingsHaveChanged,
+                    return NotificationCenter.default.updates(
+                        named: .PIASettingsHaveChanged,
                         .PIAQuickSettingsHaveChanged,
                         .PIADaemonsDidUpdateVPNStatus,
                         PIATunnelSignal.sharedStateDidChange.notificationName
-                    ]
-                    // A burst of notifications needs only one more read.
-                    return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
-                        let tasks = names.map { name in
-                            Task {
-                                for await _ in NotificationCenter.default.notifications(named: name) {
-                                    continuation.yield()
-                                }
-                            }
-                        }
-                        continuation.onTermination = { _ in tasks.forEach { $0.cancel() } }
-                    }
+                    )
                 }
             )
         }

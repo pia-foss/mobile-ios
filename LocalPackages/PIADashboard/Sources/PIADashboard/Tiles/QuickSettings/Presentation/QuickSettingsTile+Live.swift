@@ -36,18 +36,7 @@
                     )
                 },
                 settingsUpdates: {
-                    let names: [Notification.Name] = [.PIAAccountDidLogin, .PIASettingsHaveChanged, .PIAQuickSettingsHaveChanged]
-                    // A burst of notifications needs only one more read.
-                    return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
-                        let tasks = names.map { name in
-                            Task {
-                                for await _ in NotificationCenter.default.notifications(named: name) {
-                                    continuation.yield()
-                                }
-                            }
-                        }
-                        continuation.onTermination = { _ in tasks.forEach { $0.cancel() } }
-                    }
+                    NotificationCenter.default.updates(named: .PIAAccountDidLogin, .PIASettingsHaveChanged, .PIAQuickSettingsHaveChanged)
                 },
                 saveSettings: { settings in
                     let preferences = Client.preferences.editable()
