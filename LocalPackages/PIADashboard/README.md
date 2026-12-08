@@ -13,7 +13,8 @@ The Dashboard feature. Targets iOS 15 and tvOS 17.
 - **Adding a migrated tile**: replace its placeholder in `Dashboard/UI/DashboardTileContent.swift`. A tile with no outputs, which builds its dependencies from `Client` (Connection, IP), needs nothing else.
 - **A tile with outputs, or with dependencies only the app has** (Favorite Servers, Quick Connect): `Dashboard.Dependencies` gets a factory for the tile's dependencies, which takes the tile's `emit`; `DashboardView` passes one that sends `Dashboard.Action.<tile>(Output)`; the reducer turns that into a `Dashboard.Output` for the host. The app's own objects (the shared favorites use case, the dedicated IP addresses) come in as parameters of `Dashboard.Dependencies.live`.
 - **Fixed tile**: only Feedback for now (`Dashboard.FixedTile`). It hides while editing and follows `.PIAUpdateFixedTiles`. The promo banner and messages join later, with the priority promo > messages > feedback.
-- **Not there yet**: the header and connect button, the menu button, the promo banner and messages, and wiring it into the app in place of `DashboardViewController`.
+- **Connect button**: `ConnectionButton` (`Dashboard/UI/`), a 1:1 port of the UIKit `PIAConnectionButton`: same 150 pt size, colours, pressed look and ring animation (`ConnectionButtonRing` holds the UIKit timings). A plain view: the host maps the VPN status to `ConnectionButton.Status` and decides what a tap does. Not placed in `DashboardView` yet.
+- **Not there yet**: the header, placing the connect button, the menu button, the promo banner and messages, and wiring it into the app in place of `DashboardViewController`.
 
 ## Tile contract
 
