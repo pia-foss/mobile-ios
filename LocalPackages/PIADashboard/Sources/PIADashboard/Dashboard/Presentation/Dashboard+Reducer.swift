@@ -86,6 +86,9 @@
                     return .fireAndForget { [dependencies] in
                         dependencies.emit(.selectServer(server))
                     }
+
+                case .quickSettings(let output):
+                    return .fireAndForget { [dependencies] in dependencies.emit(.quickSettings(output)) }
                 }
             }
 

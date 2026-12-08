@@ -70,7 +70,8 @@
                                         dependencies.favoriteServers { output in
                                             store.send(.favoriteServers(output))
                                         }
-                                    }
+                                    },
+                                    onQuickSettingsOutput: { store.send(.quickSettings($0)) }
                                 )
                             }
                         }
