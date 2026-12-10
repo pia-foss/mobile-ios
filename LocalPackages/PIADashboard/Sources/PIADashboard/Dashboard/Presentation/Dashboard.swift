@@ -34,17 +34,27 @@
             public var visibleTiles: [AvailableTiles]
             /// The fixed tile that is due, if any. Hidden while editing.
             public var fixedTile: FixedTile?
+            public var connection: Connection
+            /// The alert to show, if any.
+            public var alert: Alert?
+            /// The status last reported to the widget, the Live Activity and the tiles; `nil` until the first
+            /// update, and again after logging out.
+            var reportedStatus: VPNStatus?
 
             public init(
                 status: TileStatus = .normal,
                 orderedTiles: [AvailableTiles],
                 visibleTiles: [AvailableTiles],
-                fixedTile: FixedTile? = nil
+                fixedTile: FixedTile? = nil,
+                connection: Connection = Connection(),
+                alert: Alert? = nil
             ) {
                 self.status = status
                 self.orderedTiles = orderedTiles
                 self.visibleTiles = visibleTiles
                 self.fixedTile = fixedTile
+                self.connection = connection
+                self.alert = alert
             }
 
             /// The tiles in the list: all of them while editing, so hidden ones can be shown again.
@@ -55,6 +65,12 @@
             public var shownFixedTile: FixedTile? {
                 status == .edit ? nil : fixedTile
             }
+
+            public var header: Header { connection.header }
+
+            public var connectionButtonStatus: ConnectionButton.Status { connection.buttonStatus }
+
+            public var isAlertPresented: Bool { alert != nil }
         }
 
         /// The tile above the others. Only one shows at a time.
@@ -63,7 +79,7 @@
             case message(Message)
             case feedback
 
-            /// The first that is due, in the UIKit dashboard's order: promo offer, message, feedback.
+            /// The first that is due, in this order: promo offer, message, feedback.
             public init?(promoOffer: PromoOfferBannerData?, message: Message?, isFeedbackDue: Bool) {
                 if let promoOffer {
                     self = .promoOffer(promoOffer)
@@ -114,6 +130,7 @@
 
         public enum Action: Equatable {
             case onAppear
+            case menuTapped
             case editTapped
             case doneTapped
             case visibilityToggled(AvailableTiles)
@@ -126,17 +143,38 @@
             case quickConnect(QuickConnectTile.Output)
             case quickSettings(QuickSettingsTile.Output)
             case regionTapped
+
+            // MARK: Connection
+
+            case connectionChanged(Connection)
+            case timerTicked(now: Date, connectedSince: Date?)
+            case connectButtonTapped
+            /// `isBlockedByTrustedNetwork` when the VPN stayed off because Automation trusts this network.
+            case connectFinished(succeeded: Bool, isBlockedByTrustedNetwork: Bool)
+            case disconnectFinished
+            /// A server picked on a tile or in the region list.
+            case serverSelected(Server)
+            case alertPresented(Alert)
+            /// Carries the alert because SwiftUI may report the dismissal before the button's action.
+            case alertConfirmed(Alert)
+            case alertDismissed
+            case settingsChanged
+            case account(AccountEvent)
         }
 
         /// What the dashboard asks its host to do.
         public enum Output: Equatable, Sendable {
-            /// A tile picked this server; the host decides whether to connect to it, ask first or ignore it.
-            case selectServer(Server)
+            /// The navigation bar's menu button: the host shows or hides the side menu.
+            case toggleMenu
             /// A quick setting was switched; the host shows a banner naming it.
             case quickSettings(QuickSettingsTile.Output)
             case showRegionList
             /// The sheet states the offer's terms, and is the only place the purchase can start.
             case showPromoOfferDetails
+            /// The account has no email; the host asks for one.
+            case showAddEmail
+            /// The account logged out: the host goes back to the login screen.
+            case showLogin
         }
 
         public struct Dependencies: Sendable {
@@ -157,6 +195,7 @@
             public var favoriteServers: @MainActor (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies
             /// Builds the Quick Connect tile's dependencies; the dashboard passes in where the tile's outputs go.
             public var quickConnect: @MainActor (@escaping @MainActor (QuickConnectTile.Output) -> Void) -> QuickConnectTile.Dependencies
+            public var connection: ConnectionDependencies
             public var emit: @MainActor (Output) -> Void
 
             public init(
@@ -174,6 +213,7 @@
                 dismissMessage: @MainActor @escaping () -> Void,
                 favoriteServers: @MainActor @escaping (@escaping @MainActor (FavoriteServersTile.Output) -> Void) -> FavoriteServersTile.Dependencies,
                 quickConnect: @MainActor @escaping (@escaping @MainActor (QuickConnectTile.Output) -> Void) -> QuickConnectTile.Dependencies,
+                connection: ConnectionDependencies,
                 emit: @MainActor @escaping (Output) -> Void
             ) {
                 self.orderedTiles = orderedTiles
@@ -190,6 +230,7 @@
                 self.dismissMessage = dismissMessage
                 self.favoriteServers = favoriteServers
                 self.quickConnect = quickConnect
+                self.connection = connection
                 self.emit = emit
             }
         }

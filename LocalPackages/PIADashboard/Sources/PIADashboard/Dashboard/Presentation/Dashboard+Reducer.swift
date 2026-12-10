@@ -28,6 +28,12 @@
 
         enum EffectID: Hashable {
             case fixedTileUpdates
+            case connectionUpdates
+            case connectionTimer
+            case settingsChanges
+            case tunnelStateChanges
+            case accountEvents
+            case serverSelections
         }
 
         struct Reducer: Sendable {
@@ -36,9 +42,14 @@
             func reduce(_ state: inout State, _ action: Action) -> Effect<Action>? {
                 switch action {
                 case .onAppear:
-                    // The fixed tile may have changed while another screen was on top. Re-appearing restarts
-                    // the stream under the same id rather than adding a second one.
-                    return observeFixedTile
+                    // The fixed tile and the connection may have changed while another screen was on top.
+                    // Re-appearing restarts the streams under the same ids rather than adding second ones.
+                    return .merge(observeFixedTile, observeConnection)
+
+                case .menuTapped:
+                    // The button is hidden while editing.
+                    guard state.status == .normal else { return nil }
+                    return .fireAndForget { [dependencies] in dependencies.emit(.toggleMenu) }
 
                 case .editTapped:
                     state.status = .edit
@@ -99,9 +110,7 @@
 
                 case .favoriteServers(.selectServer(let server)),
                     .quickConnect(.selectServer(let server)):
-                    return .fireAndForget { [dependencies] in
-                        dependencies.emit(.selectServer(server))
-                    }
+                    return serverSelected(server)
 
                 case .quickSettings(let output):
                     return .fireAndForget { [dependencies] in dependencies.emit(.quickSettings(output)) }
@@ -109,6 +118,11 @@
                 case .regionTapped:
                     guard state.status == .normal else { return nil }
                     return .fireAndForget { [dependencies] in dependencies.emit(.showRegionList) }
+
+                case .connectionChanged, .timerTicked, .connectButtonTapped, .connectFinished, .disconnectFinished,
+                    .serverSelected, .alertPresented, .alertConfirmed, .alertDismissed, .settingsChanged,
+                    .account:
+                    return reduceConnection(&state, action)
                 }
             }
 

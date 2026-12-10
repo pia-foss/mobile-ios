@@ -122,7 +122,8 @@ struct ColorPreview: View {
             .init(name: "OnErrorContainer", color: .pia.onErrorContainer, lightHex: "#B0024C", darkHex: "#B0024C"),
             .init(name: "OnWarningContainer", color: .pia.onWarningContainer, lightHex: "#943511", darkHex: "#943511"),
             .init(name: "OnInfoContainer", color: .pia.onInfoContainer, lightHex: "#0171C4", darkHex: "#0171C4"),
-            .init(name: "OnSuccessContainer", color: .pia.onSuccessContainer, lightHex: "#037900", darkHex: "#037900")
+            .init(name: "OnSuccessContainer", color: .pia.onSuccessContainer, lightHex: "#037900", darkHex: "#037900"),
+            .init(name: "BrandGreen", color: .pia.brandGreen, lightHex: "#56B14D", darkHex: "#56B14D")
         ]
     }
 

@@ -20,7 +20,8 @@ extension XCUIApplication {
     var helpTitleString: String { getString(key: "settings.section.help", comment: "Help") }
     var helpSettingsButton: XCUIElement { staticText(with: helpTitleString) }
     var developmentSettingsButton: XCUIElement { staticText(with: "Development") }
-    var closeButton: XCUIElement { button(with: "Close") }
+    // While a screen is pushed or popped, the outgoing navigation bar is still around, with its own Close button.
+    var closeButton: XCUIElement { button(with: "Close").firstMatch }
     var settingsBackButton: XCUIElement { navigationBars.buttons["BackButton"].firstMatch }
     var settingsHeader: XCUIElement { staticText(with: settingsButtonString) }
 

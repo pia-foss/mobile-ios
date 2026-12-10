@@ -30,10 +30,6 @@
     public struct SubscriptionTileView: View {
         @StateObject private var store: SubscriptionTileStore
 
-        private enum Metrics {
-            static let padding: CGFloat = 25
-        }
-
         public init(dependencies: SubscriptionTile.Dependencies) {
             self.init(
                 initialState: SubscriptionTile.State(summary: SubscriptionTile.currentSummary(dependencies)),
@@ -46,17 +42,10 @@
         }
 
         public var body: some View {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(L10n.Tiles.Subscription.title.uppercased())
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-
-                Spacer(minLength: PIASpacing.s4)
-
+            TileLayout(title: L10n.Tiles.Subscription.title) {
                 summaryText
                     .typography(.body2, color: .pia.onSurfaceContainerSecondary)
             }
-            .padding(Metrics.padding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(A11y.Tiles.subscription)
             .onAppear { store.send(.onAppear) }

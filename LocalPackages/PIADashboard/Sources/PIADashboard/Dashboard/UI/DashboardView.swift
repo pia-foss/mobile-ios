@@ -20,38 +20,113 @@
 //
 
 #if os(iOS)
+    import PIAAccessibility
     import PIAAssetsMobile
     import PIADesignSystem
     import PIALibrary
     import PIALocalizations
+    import PIASwiftUI
     import SwiftUI
 
     /// The iOS dashboard's tiles. The host puts it in a navigation stack, which shows the Edit and Done buttons.
     public struct DashboardView: View {
         @StateObject private var store: DashboardStore
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
+        /// Keeps the tiles to a readable width on wide screens.
+        @State private var readableInset: CGFloat = 0
         private let dependencies: Dashboard.Dependencies
+        private let onHeaderChange: @MainActor (Dashboard.HeaderStyle) -> Void
 
-        public init(dependencies: Dashboard.Dependencies) {
-            self.init(
-                initialState: Dashboard.State(
-                    orderedTiles: dependencies.orderedTiles(),
-                    visibleTiles: dependencies.visibleTiles(),
-                    fixedTile: dependencies.currentFixedTile()
-                ),
-                dependencies: dependencies
+        /// - Parameter onHeaderChange: Called with the status header whenever it changes, every second while
+        ///   connected. The host shows it in its navigation bar.
+        public init(
+            dependencies: Dashboard.Dependencies,
+            onHeaderChange: @escaping @MainActor (Dashboard.HeaderStyle) -> Void = { _ in }
+        ) {
+            // Not delegating to `init(initialState:)`: Xcode previews can't build a delegating initializer here.
+            let initialState = Dashboard.State(
+                orderedTiles: dependencies.orderedTiles(),
+                visibleTiles: dependencies.visibleTiles(),
+                fixedTile: dependencies.currentFixedTile(),
+                connection: dependencies.connection.currentConnection()
             )
-        }
-
-        init(initialState: Dashboard.State, dependencies: Dashboard.Dependencies) {
             _store = StateObject(wrappedValue: DashboardStore(initialState: initialState, dependencies: dependencies))
             self.dependencies = dependencies
+            self.onHeaderChange = onHeaderChange
+        }
+
+        init(
+            initialState: Dashboard.State,
+            dependencies: Dashboard.Dependencies,
+            onHeaderChange: @escaping @MainActor (Dashboard.HeaderStyle) -> Void = { _ in }
+        ) {
+            _store = StateObject(wrappedValue: DashboardStore(initialState: initialState, dependencies: dependencies))
+            self.dependencies = dependencies
+            self.onHeaderChange = onHeaderChange
+        }
+
+        private var headerStyle: Dashboard.HeaderStyle {
+            Dashboard.HeaderStyle(header: store.state.header, isDark: colorScheme == .dark)
         }
 
         public var body: some View {
+            GeometryReader { proxy in
+                let layout = layout(in: proxy)
+                HStack(spacing: Dashboard.Layout.headerSpacing) {
+                    tileList(headerHeight: layout.stackedHeaderHeight)
+                    if case .sideBySide(let headerWidth, _) = layout, store.state.status == .normal {
+                        connectionButton
+                            .frame(width: headerWidth)
+                            .frame(maxHeight: .infinity)
+                            .transition(.opacity)
+                    }
+                }
+                // Header and tiles narrow together on wide screens; the
+                // reorder controls stay beside the tiles. Folded, the fold decides the pages instead.
+                .padding(.horizontal, layout.isFolded ? 0 : readableInset)
+            }
+            // Measured on the full width, outside the padding.
+            .readableContentInset($readableInset)
+            .background(Color.pia.background.ignoresSafeArea())
+            .animation(.default, value: store.state.status)
+            .toolbar {
+                ToolbarItemGroup(placement: .navigationBarLeading) {
+                    // Editing has only Done.
+                    if store.state.status == .normal {
+                        menuButton
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    editButton
+                }
+            }
+            .onAppear {
+                store.send(.onAppear)
+                onHeaderChange(headerStyle)
+            }
+            .onChange(of: headerStyle) { onHeaderChange($0) }
+            .alert(
+                alertTitle,
+                isPresented: store.binding(\.isAlertPresented) { _ in .alertDismissed },
+                presenting: store.state.alert,
+                actions: alertActions,
+                message: alertMessage
+            )
+        }
+
+        /// The tiles, with the connect button above them unless it sits beside them.
+        private func tileList(headerHeight: CGFloat?) -> some View {
             List {
+                if let headerHeight, store.state.status == .normal {
+                    Section {
+                        connectionHeader(height: headerHeight)
+                    }
+                }
                 if let fixedTile = store.state.shownFixedTile {
                     Section {
                         row { fixedTileView(fixedTile) }
+                            .dashboardRowIdentifier(fixedTileIdentifier(fixedTile))
                     }
                 }
                 Section {
@@ -80,6 +155,7 @@
                                 )
                             }
                         }
+                        .dashboardRowIdentifier(tile.accessibilityIdentifier)
                         .moveDisabled(store.state.status == .normal)
                     }
                     .onMove { store.send(.tilesMoved(from: $0, to: $1)) }
@@ -89,14 +165,78 @@
             // The list only reorders in its own edit mode, which also draws the reorder controls.
             .environment(\.editMode, .constant(store.state.status == .edit ? .active : .inactive))
             .hidingListBackground()
-            .background(Color.pia.background.ignoresSafeArea())
-            .animation(.default, value: store.state.status)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    editButton
-                }
+        }
+
+        /// Automation and reconnecting have no title, so their text is the title here.
+        private var alertTitle: String {
+            switch store.state.alert {
+            case .automationBlocksConnection, nil: L10n.Network.Management.Tool.alert
+            case .changeLocation: L10n.Dashboard.Vpn.ChangeLocation.Alert.title
+            case .reconnectToApply: L10n.Settings.Commit.Messages.shouldReconnect
             }
-            .onAppear { store.send(.onAppear) }
+        }
+
+        @ViewBuilder
+        private func alertActions(_ alert: Dashboard.Alert) -> some View {
+            switch alert {
+            case .automationBlocksConnection:
+                Button(L10n.Network.Management.Tool.disable) { store.send(.alertConfirmed(alert)) }
+                Button(L10n.Global.close, role: .cancel) {}
+            case .changeLocation:
+                Button(L10n.Dashboard.Vpn.ChangeLocation.Alert.Button.connect) { store.send(.alertConfirmed(alert)) }
+                    .keyboardShortcut(.defaultAction)
+                Button(L10n.Global.cancel, role: .cancel) {}
+            case .reconnectToApply:
+                Button(L10n.Settings.Commit.Buttons.reconnect) { store.send(.alertConfirmed(alert)) }
+                    .keyboardShortcut(.defaultAction)
+                Button(L10n.Settings.Commit.Buttons.later, role: .cancel) {}
+            }
+        }
+
+        @ViewBuilder
+        private func alertMessage(_ alert: Dashboard.Alert) -> some View {
+            if case .changeLocation = alert {
+                Text(L10n.Dashboard.Vpn.ChangeLocation.Alert.message)
+            }
+        }
+
+        /// The connect button, centred in its space. Hidden while editing.
+        private var connectionButton: some View {
+            ConnectionButton(status: store.state.connectionButtonStatus) {
+                store.send(.connectButtonTapped)
+            }
+            .frame(maxWidth: .infinity)
+        }
+
+        /// The connect button as the list's first row.
+        private func connectionHeader(height: CGFloat) -> some View {
+            connectionButton
+                .frame(height: height)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.pia.background)
+        }
+
+        private func layout(in proxy: GeometryProxy) -> Dashboard.Layout {
+            Dashboard.Layout(
+                size: proxy.size,
+                isCompactHeight: verticalSizeClass == .compact,
+                fold: Self.bookFold(in: proxy)
+            )
+        }
+
+        /// The fold of a foldable iPhone, which SwiftUI reports from iOS 27.1.
+        private static func bookFold(in proxy: GeometryProxy) -> CGRect? {
+            // Isolated: Catalyst has no folds.
+            #if targetEnvironment(macCatalyst)
+                return nil
+            #else
+                guard #available(iOS 27.1, *) else { return nil }
+                let divisions = proxy.reservedRegions(kind: .division, options: .includeInactive).map {
+                    Dashboard.Layout.Division(frame: $0.frame, isActive: $0.isActive)
+                }
+                return Dashboard.Layout.bookFold(in: divisions, width: proxy.size.width)
+            #endif
         }
 
         /// A tile with no list insets or separator, and the 1 pt gap that separates tiles.
@@ -140,6 +280,25 @@
             }
         }
 
+        /// The tile UI tests find the fixed row by, as the cells were identified.
+        private func fixedTileIdentifier(_ fixedTile: Dashboard.FixedTile) -> String? {
+            switch fixedTile {
+            case .promoOffer: AvailableTiles.promoOffer.accessibilityIdentifier
+            case .message: AvailableTiles.messages.accessibilityIdentifier
+            case .feedback: AvailableTiles.feedback.accessibilityIdentifier
+            }
+        }
+
+        private var menuButton: some View {
+            Button {
+                store.send(.menuTapped)
+            } label: {
+                Image(asset: Asset.itemMenu)
+            }
+            .accessibilityLabel(L10n.Menu.Accessibility.item)
+            .accessibilityIdentifier(A11y.Dashboard.menu)
+        }
+
         @ViewBuilder
         private var editButton: some View {
             switch store.state.status {
@@ -154,6 +313,19 @@
                 Button(L10n.Global.done) {
                     store.send(.doneTapped)
                 }
+            }
+        }
+    }
+
+    extension View {
+        /// The tile rows carry the identifiers the UI tests find them by; messages has none, and an empty one
+        /// would still show up in UI tests.
+        @ViewBuilder
+        fileprivate func dashboardRowIdentifier(_ identifier: String?) -> some View {
+            if let identifier {
+                accessibilityIdentifier(identifier)
+            } else {
+                self
             }
         }
     }
@@ -176,7 +348,46 @@
                     dismissMessage: {},
                     favoriteServers: { _ in .preview([]) },
                     quickConnect: { _ in .preview([]) },
+                    connection: .preview,
                     emit: { _ in }
+                )
+            }
+        }
+
+        extension Dashboard.ConnectionDependencies {
+            static var preview: Self {
+                Self(
+                    isLoggedIn: { true },
+                    vpnStatus: { .disconnected },
+                    isTrustedNetwork: { false },
+                    connectedSince: { nil },
+                    now: { Date() },
+                    connectionUpdates: { AsyncStream { _ in } },
+                    ticks: { AsyncStream { _ in } },
+                    connect: { true },
+                    disconnect: {},
+                    displayedServer: {
+                        Server(serial: "", name: "Automatic", country: "", hostname: "automatic", pingAddress: nil, regionIdentifier: "automatic", isAutomatic: true)
+                    },
+                    showsChangeLocationAlert: { false },
+                    connectTo: { _ in },
+                    disableAutomation: {},
+                    reconnect: {},
+                    reinstall: {},
+                    settingsChanges: { AsyncStream { _ in } },
+                    statusDidChange: { _ in },
+                    refreshUsage: {},
+                    wait: { _ in },
+                    handleConnectionError: {},
+                    updateWidget: { _ in },
+                    tunnelStateChanges: { AsyncStream { _ in } },
+                    saveWidgetConnectionDetails: {},
+                    updateLiveActivity: {},
+                    endLiveActivity: {},
+                    widgetLoggedOut: {},
+                    accountEvents: { AsyncStream { _ in } },
+                    refreshAccount: {},
+                    serverSelections: { AsyncStream { _ in } }
                 )
             }
         }

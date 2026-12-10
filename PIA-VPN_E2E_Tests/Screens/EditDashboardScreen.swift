@@ -24,9 +24,15 @@ extension XCUIApplication {
         XCTAssertTrue(connectionButton.waitForElementToBeHidden())
     }
 
+    /// The show/hide button of a tile. On the SwiftUI dashboard the tile's identifier is inherited by the button itself,
+    /// so it is not a descendant of the tile element: it is found by the tile's identifier and its own label.
+    private func tileButton(in tile: XCUIElement, label: String) -> XCUIElement {
+        buttons.matching(NSPredicate(format: "identifier == %@ AND label == %@", tile.identifier, label)).firstMatch
+    }
+
     func addTile(tileName: XCUIElement) {
-        let addTileButton = tileName.buttons["Tap to add this tile to the dashboard"]
-        let removeTileButton = tileName.buttons["Tap to remove this tile from the dashboard"]
+        let addTileButton = tileButton(in: tileName, label: "Tap to add this tile to the dashboard")
+        let removeTileButton = tileButton(in: tileName, label: "Tap to remove this tile from the dashboard")
 
         if (removeTileButton.waitForElementToAppear()) {
             return
@@ -38,8 +44,8 @@ extension XCUIApplication {
     }
 
     func removeTile(tileName: XCUIElement) {
-        let addTileButton = tileName.buttons["Tap to add this tile to the dashboard"]
-        let removeTileButton = tileName.buttons["Tap to remove this tile from the dashboard"]
+        let addTileButton = tileButton(in: tileName, label: "Tap to add this tile to the dashboard")
+        let removeTileButton = tileButton(in: tileName, label: "Tap to remove this tile from the dashboard")
 
         if (addTileButton.waitForElementToAppear()) {
             return

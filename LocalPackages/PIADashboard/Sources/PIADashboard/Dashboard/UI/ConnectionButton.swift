@@ -27,8 +27,8 @@
     import SwiftUI
     import UIKit
 
-    /// The dashboard's round connect button, a 1:1 port of the UIKit `PIAConnectionButton`: same size,
-    /// colours, pressed look and ring animation.
+    /// The dashboard's round connect button: a fixed size, a colour per status, a pressed look and a ring
+    /// animation.
     ///
     /// It has no state of its own beyond its animation, so it is a plain view: the host maps the VPN
     /// status to a `Status` and decides what a tap does (connect, disconnect, ask first).
@@ -107,7 +107,7 @@
         private var ring: some View {
             TimelineView(.animation(minimumInterval: nil, paused: chaseStartedAt == nil && settle == nil)) { context in
                 let phase = ringPhase(at: context.date)
-                // The colour fades on its own, like the UIKit shape layer's implicit animation, so the
+                // The colour fades on its own, as a layer's implicit animation would, so the
                 // ring's position never picks up the colour's animation.
                 Color(uiColor: status.tint)
                     .animation(.linear(duration: 0.25), value: status)
@@ -135,7 +135,7 @@
         private func statusChanged(to newStatus: Status) {
             let now = Date()
             if newStatus.isAnimating {
-                // The UIKit button starts the chase over on every connecting or disconnecting update.
+                // The chase starts over on every connecting or disconnecting update.
                 chaseStartedAt = now
                 settle = nil
             } else if let startedAt = chaseStartedAt {
@@ -187,7 +187,7 @@
 
     extension UIColor {
         /// How a custom `UIButton` draws its image while pressed: each channel at 136/255, measured on the
-        /// UIKit button.
+        /// original button.
         fileprivate var highlighted: UIColor {
             var red: CGFloat = 0
             var green: CGFloat = 0

@@ -39,13 +39,12 @@
         }
 
         enum Metrics {
-            static let titleSpacing: CGFloat = 8
             static let slotSpacing: CGFloat = 8
             static let labelSpacing: CGFloat = 4
-            static let flagSize: CGFloat = 40
+            static let flagSize: CGFloat = TileMetrics.iconRowHeight
             static let badgeSize: CGFloat = 12
             static let favoriteSize = CGSize(width: 8, height: 7)
-            /// Where the UIKit tiles put the heart: on the flag's right edge, a little below its middle.
+            /// Where the heart goes: on the flag's right edge, a little below its middle.
             static let favoriteOffset = CGSize(width: 20, height: 2)
             static let onlineOpacity: CGFloat = 0.7
             static let offlineOpacity: CGFloat = 0.3
@@ -62,6 +61,24 @@
             self.onTap = onTap
         }
 
+        /// A row of slots from the tile's leading edge to its trailing edge, the same edges its title and
+        /// the other tiles' content use.
+        struct Row<Slot: View>: View {
+            let count: Int
+            @ViewBuilder let slot: (Int) -> Slot
+
+            var body: some View {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(0..<count, id: \.self) { index in
+                        if index > 0 {
+                            Spacer(minLength: Metrics.slotSpacing)
+                        }
+                        slot(index)
+                    }
+                }
+            }
+        }
+
         var body: some View {
             if let model {
                 Button(action: onTap) {
@@ -71,6 +88,7 @@
                             .typography(.caption1, color: .pia.onSurface)
                             .lineLimit(1)
                     }
+                    .frame(width: Metrics.flagSize)
                 }
                 .buttonStyle(FlagButtonStyle(isOffline: model.isOffline))
                 .disabled(model.isOffline)
@@ -82,6 +100,7 @@
                     Text(" ")
                         .typography(.caption1, color: .pia.onSurface)
                 }
+                .frame(width: Metrics.flagSize)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L10n.Global.empty)
             }
@@ -114,7 +133,7 @@
                 .clipShape(Circle())
         }
 
-        /// Dimmed flags, brought to full colour while pressed, as the UIKit tiles did.
+        /// Dimmed flags, brought to full colour while pressed.
         private struct FlagButtonStyle: ButtonStyle {
             let isOffline: Bool
 

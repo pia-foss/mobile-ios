@@ -31,11 +31,6 @@
     public struct QuickConnectTileView: View {
         @StateObject private var store: QuickConnectTileStore
 
-        private enum Metrics {
-            static let horizontalPadding: CGFloat = 25
-            static let verticalPadding: CGFloat = 15
-        }
-
         public init(dependencies: QuickConnectTile.Dependencies) {
             // Inside the autoclosure, so the Keychain is only read when the store is first made, not on
             // every redraw of the dashboard.
@@ -53,20 +48,11 @@
 
         public var body: some View {
             let entries = store.state.entries
-            VStack(alignment: .leading, spacing: ServerSlot.Metrics.titleSpacing) {
-                Text(L10n.Tiles.Quick.Connect.title.uppercased())
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-
-                HStack(alignment: .top, spacing: ServerSlot.Metrics.slotSpacing) {
-                    ForEach(0..<QuickConnectTile.maxServers, id: \.self) { index in
-                        slot(index < entries.count ? entries[index] : nil)
-                            .frame(maxWidth: .infinity)
-                    }
+            TileLayout(title: L10n.Tiles.Quick.Connect.title, position: .centered) {
+                ServerSlot.Row(count: QuickConnectTile.maxServers) { index in
+                    slot(index < entries.count ? entries[index] : nil)
                 }
             }
-            .padding(.horizontal, Metrics.horizontalPadding)
-            .padding(.vertical, Metrics.verticalPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(A11y.Tiles.quickConnect)
             .onAppear { store.send(.onAppear) }

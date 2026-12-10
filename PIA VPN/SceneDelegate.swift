@@ -44,7 +44,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private let defaultMilliseconds = 200
 
-    /// Set by UIKit from `UISceneStoryboardFile` before `scene(_:willConnectTo:options:)` runs.
+    /// Created in `scene(_:willConnectTo:options:)`.
     var window: UIWindow?
     private var cancellables = Set<AnyCancellable>()
     private let protectedDataGate = ProtectedDataGate()
@@ -57,8 +57,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
 
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: windowScene)
+        self.window = window
+
         // Keep the launch screen presented while the migration check runs
-        window?.rootViewController = UIStoryboard(name: "Launch Screen", bundle: nil).instantiateInitialViewController() ?? UIViewController()
+        window.rootViewController = UIStoryboard(name: "Launch Screen", bundle: nil).instantiateInitialViewController() ?? UIViewController()
+        window.makeKeyAndVisible()
 
         protectedDataGate.whenAvailable { [weak self] in
             self?.checkMigrationAndStartApp(with: connectionOptions)
@@ -182,9 +187,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let token = url.absoluteString[AppConstants.QRSignin.url.count...]
             Client.configuration.tvOSBindToken = token
 
-            if let dashboardViewController = RootCoordinator.shared.dashboard, Client.providers.accountProvider.apiToken != nil {
+            if let dashboard = RootCoordinator.shared.dashboard, Client.providers.accountProvider.apiToken != nil {
                 let coordinator = ValidateQRLoginCoordinator(
-                    presenter: dashboardViewController,
+                    presenter: dashboard.presenter,
                     qrToken: token
                 )
 
@@ -297,7 +302,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         case .connect:
             if !Client.providers.vpnProvider.isVPNConnected {
                 // Dismiss any modally presented view controller on dashboard
-                NotificationCenter.default.post(name: .PIADashboardShouldDismissModal, object: nil)
+                RootCoordinator.shared.dashboard?.dismissPresented()
 
                 // this time delay seems to fix a strange issue of the VPN connecting from a fresh launch
                 connectAfter(milliseconds: defaultMilliseconds)
@@ -306,7 +311,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         case .disconnect:
             if Client.providers.vpnProvider.isVPNConnected {
                 // Dismiss any modally presented view controller on dashboard
-                NotificationCenter.default.post(name: .PIADashboardShouldDismissModal, object: nil)
+                RootCoordinator.shared.dashboard?.dismissPresented()
 
                 // this time delay seems to fix a strange issue of the VPN disconnecting and
                 // then automatically reconnecting when it's done from a fresh launch

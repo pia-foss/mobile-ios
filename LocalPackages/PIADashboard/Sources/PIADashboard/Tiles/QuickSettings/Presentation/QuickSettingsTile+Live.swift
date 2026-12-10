@@ -27,7 +27,7 @@
     extension QuickSettingsTile.Dependencies {
 
         @MainActor
-        public static func live(emit: @MainActor @escaping (QuickSettingsTile.Output) -> Void) -> Self {
+        static func live(emit: @MainActor @escaping (QuickSettingsTile.Output) -> Void) -> Self {
             Self(
                 currentSettings: {
                     QuickSettingsTile.Settings(

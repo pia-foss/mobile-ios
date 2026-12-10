@@ -31,7 +31,7 @@
         ///   - showGeoServers: The app's "Show Geo-located Regions" setting.
         ///   - emit: Where the tile's outputs go.
         @MainActor
-        public static func live(
+        static func live(
             favorites: any FavoriteRegionUseCaseType & Sendable,
             showGeoServers: @MainActor @escaping () -> Bool,
             emit: @MainActor @escaping (FavoriteServersTile.Output) -> Void

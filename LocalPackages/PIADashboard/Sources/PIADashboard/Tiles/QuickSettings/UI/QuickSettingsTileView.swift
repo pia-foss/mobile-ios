@@ -31,10 +31,8 @@
         @StateObject private var store: QuickSettingsTileStore
 
         private enum Metrics {
-            static let titleLeadingPadding: CGFloat = 25
-            static let titleTopPadding: CGFloat = 15
-            static let buttonsHorizontalPadding: CGFloat = 20
-            static let buttonSpacing: CGFloat = 20
+            /// Every icon is drawn this tall, whatever its asset's size.
+            static let iconHeight: CGFloat = 28
         }
 
         public init(dependencies: QuickSettingsTile.Dependencies) {
@@ -50,36 +48,33 @@
 
         public var body: some View {
             let settings = store.state.settings
-            VStack(alignment: .leading, spacing: 0) {
-                Text(L10n.Tiles.Quicksettings.title.uppercased())
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-                    .padding(.leading, Metrics.titleLeadingPadding)
-                    .padding(.top, Metrics.titleTopPadding)
-
-                HStack(spacing: Metrics.buttonSpacing) {
+            TileLayout(title: L10n.Tiles.Quicksettings.title, position: .centered) {
+                // The first icon on the tile's leading edge and the last on its trailing edge, like the
+                // flags in Quick Connect and Favorite Servers.
+                HStack(spacing: 0) {
                     shortcut(
+                        alignment: .leading,
                         icon: settings.isKillSwitchEnabled ? Asset.Piax.Global.killswitchActive : Asset.Piax.Global.killswitchInactive,
                         label: toggleLabel(L10n.Settings.ApplicationSettings.KillSwitch.title, isEnabled: settings.isKillSwitchEnabled),
                         identifier: A11y.Tiles.quickSettingsKillSwitch,
                         action: .killSwitchTapped
                     )
                     shortcut(
+                        alignment: .center,
                         icon: settings.isAutomationEnabled ? Asset.Piax.Global.nmtActive : Asset.Piax.Global.nmtInactive,
                         label: toggleLabel(L10n.Tiles.Quicksetting.Automation.title, isEnabled: settings.isAutomationEnabled),
                         identifier: A11y.Tiles.quickSettingsAutomation,
                         action: .automationTapped
                     )
                     shortcut(
+                        alignment: .trailing,
                         icon: Asset.Piax.Global.browserInactive,
                         label: L10n.Tiles.Quicksetting.Private.Browser.title,
                         identifier: A11y.Tiles.quickSettingsBrowser,
                         action: .browserTapped
                     )
                 }
-                .padding(.horizontal, Metrics.buttonsHorizontalPadding)
-                .frame(maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(A11y.Tiles.quickSettings)
             .onAppear { store.send(.onAppear) }
@@ -92,12 +87,22 @@
             )
         }
 
-        private func shortcut(icon: ImageAsset, label: String, identifier: String, action: QuickSettingsTile.Action) -> some View {
+        private func shortcut(
+            alignment: HorizontalAlignment,
+            icon: ImageAsset,
+            label: String,
+            identifier: String,
+            action: QuickSettingsTile.Action
+        ) -> some View {
             Button {
                 store.send(action)
             } label: {
                 Image(decorative: icon)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: Metrics.iconHeight)
+                    // The whole space below the title is the button, with its icon in the middle.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

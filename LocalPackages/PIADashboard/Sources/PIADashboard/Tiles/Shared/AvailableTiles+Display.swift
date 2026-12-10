@@ -41,7 +41,7 @@
             }
         }
 
-        /// The identifier UI tests find the tile's row by, kept from the UIKit cells so the E2E tests
+        /// The identifier UI tests find the tile's row by, kept from the former cells so the E2E tests
         /// keep working.
         var accessibilityIdentifier: String? {
             switch self {

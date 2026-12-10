@@ -33,7 +33,7 @@
         // MARK: Status
 
         @Test(
-            "Each status takes the UIKit button's colour",
+            "Each status has its own colour",
             arguments: [
                 (ConnectionButton.Status.connected, UIColor.piaGreen),
                 (.disconnected, .piaRedDark),
@@ -69,7 +69,7 @@
 
         // MARK: Timing curve
 
-        @Test("The timing curve runs from 0 to 1 and rises fast, like the UIKit control points")
+        @Test("The timing curve runs from 0 to 1 and rises fast, as designed")
         func curve() {
             let curve = UnitBezier(0.2, 0.88, 0.09, 0.99)
 
