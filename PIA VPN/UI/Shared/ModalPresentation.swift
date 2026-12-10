@@ -1,5 +1,5 @@
 //
-//  ModalNavigationSegue.swift
+//  ModalPresentation.swift
 //  PIA VPN
 //
 //  Created by Davide De Rosa on 12/25/17.
@@ -24,17 +24,9 @@ import PIALibrary
 import PIALocalizations
 import UIKit
 
-private let log = PIALogger.logger(for: ModalNavigationSegue.self)
-
-final class ModalNavigationSegue: UIStoryboardSegue {
-
-    override func perform() {
-        guard let modal = destination as? AutolayoutViewController else {
-            log.error("Segue destination is not a AutolayoutViewController")
-            return
-        }
-        return ModalNavigationSegue.configureAndPresent(modal: modal, from: source)
-    }
+/// Presents a modal screen in a navigation controller with a close button: a form sheet on regular width,
+/// full screen otherwise.
+enum ModalPresentation {
 
     static func configureAndPresent<Modal>(
         modal: Modal,

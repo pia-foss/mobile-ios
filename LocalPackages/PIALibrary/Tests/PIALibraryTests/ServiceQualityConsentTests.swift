@@ -69,9 +69,9 @@ class ServiceQualityConsentTests: XCTestCase {
         preferences.versionWhenServiceQualityOpted = "1.2.3"
         preferences.commit()
 
-        // Mirrors `AppPreferences.reset()`, which `DashboardViewController.closeSession()` runs
-        // before `accountProvider.logout(nil)` on every real logout — i.e. before cleanDatabase()
-        // ever reaches the entries-preserved-across-reset list below.
+        // Mirrors `AppPreferences.reset()` running before `cleanDatabase()`: a preferences reset ahead of
+        // a logout must not reach the entries-preserved-across-reset list below. (The app's logouts reset
+        // afterwards today, e.g. `SideMenuCoordinator`, but nothing in the library guarantees that order.)
         Client.preferences.editable().reset().commit()
 
         mock.accountProvider.cleanDatabase()
