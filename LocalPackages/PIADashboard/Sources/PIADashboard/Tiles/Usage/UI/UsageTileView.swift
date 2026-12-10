@@ -29,11 +29,6 @@
     public struct UsageTileView: View {
         @StateObject private var store: UsageTileStore
 
-        private enum Metrics {
-            static let horizontalPadding: CGFloat = 25
-            static let verticalPadding: CGFloat = 15
-        }
-
         public init(dependencies: UsageTile.Dependencies) {
             self.init(initialState: UsageTile.State(), dependencies: dependencies)
         }
@@ -43,18 +38,13 @@
         }
 
         public var body: some View {
-            VStack(alignment: .leading, spacing: PIASpacing.s8) {
-                Text(L10n.Tiles.Usage.title.uppercased())
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-
-                HStack(alignment: .top, spacing: 0) {
+            TileLayout(title: L10n.Tiles.Usage.title, position: .centered) {
+                TileColumns {
                     amount(title: L10n.Tiles.Usage.download, bytes: store.state.traffic.downloaded)
+                } trailing: {
                     amount(title: L10n.Tiles.Usage.upload, bytes: store.state.traffic.uploaded)
                 }
             }
-            .padding(.horizontal, Metrics.horizontalPadding)
-            .padding(.vertical, Metrics.verticalPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(A11y.Tiles.usage)
             .onAppear { store.send(.onAppear) }
@@ -62,12 +52,10 @@
 
         private func amount(title: String, bytes: UInt64) -> some View {
             VStack(alignment: .leading, spacing: PIASpacing.s4) {
-                Text(title)
-                    .typography(.caption2, color: .pia.onSurface)
+                TileLabel(title)
                 Text(ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file))
                     .typography(.body2, color: .pia.onSurface)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
         }
     }

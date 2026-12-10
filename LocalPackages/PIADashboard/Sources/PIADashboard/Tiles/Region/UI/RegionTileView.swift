@@ -32,9 +32,6 @@
         @Environment(\.colorScheme) private var colorScheme
 
         private enum Metrics {
-            static let horizontalPadding: CGFloat = 25
-            static let verticalPadding: CGFloat = 15
-            static let titleSpacing: CGFloat = 4
             static let geoIconSize: CGFloat = 19
             static let geoIconSpacing: CGFloat = 5
             static let mapAspectRatio: CGFloat = 403 / 202
@@ -67,13 +64,13 @@
             } label: {
                 ZStack(alignment: .topLeading) {
                     map(showing: connection.server?.location)
-                        .padding(.vertical, Metrics.verticalPadding)
-                        .padding(.trailing, Metrics.horizontalPadding)
+                        .padding(.vertical, TileMetrics.verticalPadding)
+                        .padding(.trailing, TileMetrics.horizontalPadding)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
 
-                    details(connection)
-                        .padding(.horizontal, Metrics.horizontalPadding)
-                        .padding(.top, Metrics.verticalPadding)
+                    TileLayout(title: L10n.Tiles.Region.title) {
+                        details(connection)
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
@@ -84,10 +81,7 @@
         }
 
         private func details(_ connection: RegionTile.Connection) -> some View {
-            VStack(alignment: .leading, spacing: Metrics.titleSpacing) {
-                Text(L10n.Tiles.Region.title.uppercased())
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-
+            VStack(alignment: .leading, spacing: TileMetrics.titleSpacing) {
                 HStack(spacing: Metrics.geoIconSpacing) {
                     if connection.server?.isGeo == true {
                         Image(decorative: Asset.iconGeo)
