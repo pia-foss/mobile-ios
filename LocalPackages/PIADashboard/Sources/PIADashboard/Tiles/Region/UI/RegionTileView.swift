@@ -78,7 +78,7 @@
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TileButtonStyle())
             .accessibilityIdentifier(A11y.Tiles.region)
             .onAppear { store.send(.onAppear) }
         }
