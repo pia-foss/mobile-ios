@@ -186,7 +186,6 @@ final class VPNDaemon: Daemon, DatabaseAccess, ProvidersAccess {
             // .connecting status arrives and the cycle can continue without hitting max.
             if numberOfAttempts > 0 {
                 numberOfAttempts = 0
-                updateUIWithAttemptNumber(0)
             }
 
         // Reconnection is the PlatformSDK tunnel's job (KapePathReconnector /
@@ -246,9 +245,8 @@ final class VPNDaemon: Daemon, DatabaseAccess, ProvidersAccess {
             log.debug("[VPNDaemon] fetchLastDisconnectError — domain=\(lastDisconnectError.domain) code=\(lastDisconnectError.code) description='\(lastDisconnectError.localizedDescription)'")
 
             // The PlatformSDK tunnel handles reconnection internally via KapePathReconnector, so
-            // there is no PIA-level disconnect-error handling left to do: the mark-unavailable
-            // reconnect and `.PIAVPNDidFail` (which the Dashboard turns into a disconnect) would
-            // both fight the SDK's own recovery. The error is logged above and otherwise ignored.
+            // there is no PIA-level disconnect-error handling left to do: a PIA-level reconnect
+            // would fight the SDK's own recovery. The error is logged above and otherwise ignored.
         } else {
             log.debug("[VPNDaemon] fetchLastDisconnectError — no error reported (clean disconnect)")
         }
@@ -296,13 +294,6 @@ final class VPNDaemon: Daemon, DatabaseAccess, ProvidersAccess {
     private func reset() {
         self.isReconnecting = false
         self.numberOfAttempts = 0
-        self.updateUIWithAttemptNumber(0)
-    }
-
-    // MARK: Update UI
-
-    private func updateUIWithAttemptNumber(_ number: Int) {
-        NotificationCenter.default.post(name: .PIADaemonsConnectingVPNStatus, object: number)
     }
 
     // MARK: Notifications

@@ -8,7 +8,6 @@
 "global.automatic" = "自动";
 "global.required" = "必填";
 "global.optional" = "可选";
-"global.clear" = "清除";
 "global.update" = "更新";
 "global.edit" = "编辑";
 "global.unreachable" = "未找到网络连接。请确认您已接入网络。";
@@ -19,10 +18,7 @@
 "global.add" = "添加";
 "global.remove" = "删除";
 "global.empty" = "清空";
-"global.yes" = "是";
-"global.no" = "否";
 "global.or" = "或";
-"global.row.selection" = "行选择";
 "global.general.settings" = "通用设置";
 "global.version" = "版本";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "无法访问互联网";
 
 "dashboard.vpn.disconnected" = "已断开连接";
 "dashboard.vpn.connecting" = "正在连接...";
 "dashboard.vpn.protected" = "已受保护";
 "dashboard.vpn.not_protected" = "未受保护";
 "dashboard.vpn.disconnecting" = "正在断开连接";
-"dashboard.vpn.changing_region" = "正在更改地区...";
-"dashboard.accessibility.vpn.button" = "VPN 连接按钮";
 "dashboard.accessibility.vpn.button.isOn" = "VPN 连接按钮。VPN 当前已断开连接";
 "dashboard.accessibility.vpn.button.isOff" = "VPN 连接按钮。VPN 当前已断开连接";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "确定要删除所选区域吗？";
 "dedicated.ip.limit.title" = "使用来自您所选国家/地区的专用 IP 保护您与任何资产的远程连接。在您订阅期间，此 IP 仅属于您本人，并通过最强大的加密技术保护您的数据传输。";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "请稍候...";
-"server.reconnection.still.connection" = "仍在尝试连接...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "显示服务通信消息";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "搜索";
 "regions.filter.favorites.title" = "收藏";
 "regions.list.all_locations.title" = "全部位置";
-"regions.list.optimal_location.title" = "优选位置";
 "regions.list.optimal_location_with_dip_location.title" = "优选位置/专用 IP";
 "regions.search.recommended_locations.title" = "推荐位置";
 "regions.search.results.title" = "搜索结果";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "使用 PIA 应用程序登录";
 "tvos.login.qr.description" = "扫描二维码，并在 PIA iOS 应用程序中验证登录。";
 "tvos.login.qr.timer" = "代码过期时间：";
-"tvos.login.qr.options" = "其他选项：";
 "tvos.login.qr.button.login" = "使用用户名登录";
 "tvos.login.qr.button.restore" = "恢复购买";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "已连接";
 "dashboard.connection_state.disconnected.title" = "未连接";
 "dashboard.connection_state.connecting.title" = "正在连接...";
-"dashboard.connection_state.reconnecting.title" = "正在重新连接...";
 "dashboard.connection_state.disconnecting.title" = "正在断开连接";
 "dashboard.connection_state.error.title" = "连接错误";
-"dashboard.connection_state.network_error_alert.message" = "请检查您的网络连接并重试";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "重试";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "退出";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "您的免费试用已过期";
-"tvos.signin.expired.trial.subtitle" = "如果您喜欢我们提供的 VPN 保护，请记得订阅 PIA！";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "开始 7 天免费试用，之后每年 %@。";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "你有未入账的的交易。要恢复您的账户详情吗？";
 "signup.purchase.uncredited.alert.button.cancel"= "取消";
 
-"signup.purchase.trials.intro"= "开始 7 天免费试用";
-"signup.purchase.trials.price.after"= "然后 %@";
 "signup.purchase.trials.region"= "90多个国家的安全服务器";
 
 
@@ -595,7 +577,6 @@
 "welcome.login.password.placeholder"= "密码";
 "welcome.login.submit"= "登录";
 "welcome.login.restore.button"= "没有收到账户详情？";
-"welcome.login.error.title"= "登录";
 "welcome.login.error.validation"= "您必须输入用户名和密码。";
 "welcome.login.error.unauthorized"= "您的用户名或密码不正确。";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@
 "welcome.login.magic.link.send"= "发送链接";
 
 "welcome.purchase.email.placeholder"= "电子邮件地址";
-"welcome.purchase.continue"= "继续";
 "welcome.purchase.error.connectivity.title"= "连接失败";
 "welcome.purchase.confirm.form.email"= "请输入您的电子邮件地址";
 "welcome.purchase.email.why"= "我们需要您的电子邮件以发送您的用户名和密码。";
@@ -625,7 +605,6 @@
 "welcome.restore.email.placeholder"= "电子邮件地址";
 "welcome.restore.submit"= "确认";
 
-"welcome.iap.error.title"= "错误";
 
 "welcome.agreement.message"= "免费试用 7 天后，除非在试用期结束前至少提前 24 小时取消，否则此订阅将自动续订 ％@。您的 Apple ID 账户将在试用期结束前 24 小时内收取续订费用。您可以在购买后前往 App Store 上的账户设置来管理和取消订阅。每个用户仅可享受一次 7 天试用优惠。免费试用期的任何未使用部分（如果提供）将在用户购买订阅时失效。所有价格均包含适用的当地营业税。\n\n注册即表示接受$1和$2。";
 
@@ -660,4 +639,3 @@
 "promo_offer.sheet.summary"= "在 %1$@，您的订阅将**免费**增加 **%2$d 天**。";
 "promo_offer.sheet.disclaimer_with_price"= "在 **%2$@** 以 %1$@ 恢复计费之前不会收取任何费用。您可以随时在设置中取消。";
 "promo_offer.sheet.disclaimer"= "在 **%@** 恢复计费之前不会收取任何费用。您可以随时在设置中取消。";
-"promo_offer.sheet.close"= "关闭";

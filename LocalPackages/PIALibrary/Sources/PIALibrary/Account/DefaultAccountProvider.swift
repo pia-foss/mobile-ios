@@ -388,7 +388,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
             }
 
             Client.configuration.featureFlags.configure(with: features)
-            Macros.postNotification(Notification.Name.__AppDidFetchFeatureFlags)
             DispatchQueue.main.async { callback?(nil) }
         }
     }
@@ -686,8 +685,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
                 if let transaction = request.transaction {
                     accessedStore.finishTransaction(transaction, success: true)
                 }
-                Macros.postNotification(.PIAAccountDidRenew)
-
                 let accountInfo = try await webServices.info()
                 accessedDatabase.plain.accountInfo = accountInfo
 

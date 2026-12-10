@@ -239,7 +239,6 @@ public protocol AccountProvider: AnyObject {
 
          - Precondition: `currentUser` has a renewable plan.
          - Postcondition:
-             - Posts `Notification.Name.PIAAccountDidRenew` on success.
              - Posts `Notification.Name.PIAAccountDidRefresh` on success if also able to refresh the account info.
          - Parameter request: The renew request.
          - Parameter callback: Returns the updated `UserAccount`.

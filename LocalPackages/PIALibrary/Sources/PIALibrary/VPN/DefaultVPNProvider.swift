@@ -181,11 +181,9 @@ public final class DefaultVPNProvider: VPNProvider, ConfigurationAccess, Databas
 
                 if let previousProfile {
                     previousProfile.remove({ _ in
-                        Macros.postNotification(.PIAVPNDidInstall)
                         callback?(nil)
                     })
                 } else {
-                    Macros.postNotification(.PIAVPNDidInstall)
                     callback?(nil)
                 }
             }

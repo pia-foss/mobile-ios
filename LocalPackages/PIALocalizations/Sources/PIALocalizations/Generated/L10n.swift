@@ -94,20 +94,12 @@ public enum L10n {
   public enum Dashboard {
     public enum Accessibility {
       public enum Vpn {
-        /// VPN Connection button
-        public static let button = L10n.tr("Localizable", "dashboard.accessibility.vpn.button", fallback: "VPN Connection button")
         public enum Button {
           /// VPN Connection button. The VPN is currently disconnected
           public static let isOff = L10n.tr("Localizable", "dashboard.accessibility.vpn.button.isOff", fallback: "VPN Connection button. The VPN is currently disconnected")
           /// VPN Connection button. The VPN is currently connected
           public static let isOn = L10n.tr("Localizable", "dashboard.accessibility.vpn.button.isOn", fallback: "VPN Connection button. The VPN is currently connected")
         }
-      }
-    }
-    public enum Connection {
-      public enum Ip {
-        /// Internet unreachable
-        public static let unreachable = L10n.tr("Localizable", "dashboard.connection.ip.unreachable", fallback: "Internet unreachable")
       }
     }
     public enum ConnectionState {
@@ -132,21 +124,13 @@ public enum L10n {
         public static let title = L10n.tr("Localizable", "dashboard.connection_state.error.title", fallback: "Connection Error")
       }
       public enum NetworkErrorAlert {
-        /// Please check your internet connection and try again
-        public static let message = L10n.tr("Localizable", "dashboard.connection_state.network_error_alert.message", fallback: "Please check your internet connection and try again")
         public enum PrimaryAction {
           /// Retry
           public static let title = L10n.tr("Localizable", "dashboard.connection_state.network_error_alert.primary_action.title", fallback: "Retry")
         }
       }
-      public enum Reconnecting {
-        /// Reconnecting...
-        public static let title = L10n.tr("Localizable", "dashboard.connection_state.reconnecting.title", fallback: "Reconnecting...")
-      }
     }
     public enum Vpn {
-      /// Changing region...
-      public static let changingRegion = L10n.tr("Localizable", "dashboard.vpn.changing_region", fallback: "Changing region...")
       /// Connecting...
       public static let connecting = L10n.tr("Localizable", "dashboard.vpn.connecting", fallback: "Connecting...")
       /// Disconnected
@@ -346,8 +330,6 @@ public enum L10n {
     public static let automatic = L10n.tr("Localizable", "global.automatic", fallback: "Automatic")
     /// Cancel
     public static let cancel = L10n.tr("Localizable", "global.cancel", fallback: "Cancel")
-    /// Clear
-    public static let clear = L10n.tr("Localizable", "global.clear", fallback: "Clear")
     /// Close
     public static let close = L10n.tr("Localizable", "global.close", fallback: "Close")
     /// Disable
@@ -366,8 +348,6 @@ public enum L10n {
     public static let enabled = L10n.tr("Localizable", "global.enabled", fallback: "Enabled")
     /// Error
     public static let error = L10n.tr("Localizable", "global.error", fallback: "Error")
-    /// No
-    public static let no = L10n.tr("Localizable", "global.no", fallback: "No")
     /// OK
     public static let ok = L10n.tr("Localizable", "global.ok", fallback: "OK")
     /// Optional
@@ -384,15 +364,9 @@ public enum L10n {
     public static let update = L10n.tr("Localizable", "global.update", fallback: "Update")
     /// Version
     public static let version = L10n.tr("Localizable", "global.version", fallback: "Version")
-    /// Yes
-    public static let yes = L10n.tr("Localizable", "global.yes", fallback: "Yes")
     public enum General {
       /// General Settings
       public static let settings = L10n.tr("Localizable", "global.general.settings", fallback: "General Settings")
-    }
-    public enum Row {
-      /// Row selection
-      public static let selection = L10n.tr("Localizable", "global.row.selection", fallback: "Row selection")
     }
     public enum Version {
       /// Version %@ (%@)
@@ -679,8 +653,6 @@ public enum L10n {
       public static let subtitle = L10n.tr("Localizable", "promo_offer.header.subtitle", fallback: "Automatically added to your plan")
     }
     public enum Sheet {
-      /// Close
-      public static let close = L10n.tr("Localizable", "promo_offer.sheet.close", fallback: "Close")
       /// No payment until billing resumes on **%@**. Cancel anytime in Settings.
       public static func disclaimer(_ p1: Any) -> String {
         return L10n.tr("Localizable", "promo_offer.sheet.disclaimer", String(describing: p1), fallback: "No payment until billing resumes on **%@**. Cancel anytime in Settings.")
@@ -771,10 +743,6 @@ public enum L10n {
         /// All Locations
         public static let title = L10n.tr("Localizable", "regions.list.all_locations.title", fallback: "All Locations")
       }
-      public enum OptimalLocation {
-        /// Optimal Location
-        public static let title = L10n.tr("Localizable", "regions.list.optimal_location.title", fallback: "Optimal Location")
-      }
       public enum OptimalLocationWithDipLocation {
         /// Optimal Location/Dedicated IP
         public static let title = L10n.tr("Localizable", "regions.list.optimal_location_with_dip_location.title", fallback: "Optimal Location/Dedicated IP")
@@ -819,18 +787,6 @@ public enum L10n {
       public static let message = L10n.tr("Localizable", "renewal.success.message", fallback: "Your account was successfully renewed.")
       /// Thank you
       public static let title = L10n.tr("Localizable", "renewal.success.title", fallback: "Thank you")
-    }
-  }
-  public enum Server {
-    public enum Reconnection {
-      public enum Please {
-        /// Please wait...
-        public static let wait = L10n.tr("Localizable", "server.reconnection.please.wait", fallback: "Please wait...")
-      }
-      public enum Still {
-        /// Still trying to connect...
-        public static let connection = L10n.tr("Localizable", "server.reconnection.still.connection", fallback: "Still trying to connect...")
-      }
     }
   }
   public enum Set {
@@ -1204,8 +1160,6 @@ public enum L10n {
         public static let close = L10n.tr("Localizable", "signup.paywall.accessibility.close", fallback: "Close")
         /// Signs in to an existing account
         public static let loginHint = L10n.tr("Localizable", "signup.paywall.accessibility.login_hint", fallback: "Signs in to an existing account")
-        /// Selected
-        public static let planSelected = L10n.tr("Localizable", "signup.paywall.accessibility.plan_selected", fallback: "Selected")
         /// Rated %1$@ out of 5 stars from %2$@ ratings
         public static func rating(_ p1: Any, _ p2: Any) -> String {
           return L10n.tr("Localizable", "signup.paywall.accessibility.rating", String(describing: p1), String(describing: p2), fallback: "Rated %1$@ out of 5 stars from %2$@ ratings")
@@ -1348,16 +1302,8 @@ public enum L10n {
         }
       }
       public enum Trials {
-        /// Start your 7-day free trial
-        public static let intro = L10n.tr("Localizable", "signup.purchase.trials.intro", fallback: "Start your 7-day free trial")
         /// Secure servers in 90+ countries
         public static let region = L10n.tr("Localizable", "signup.purchase.trials.region", fallback: "Secure servers in 90+ countries")
-        public enum Price {
-          /// Then %@
-          public static func after(_ p1: Any) -> String {
-            return L10n.tr("Localizable", "signup.purchase.trials.price.after", String(describing: p1), fallback: "Then %@")
-          }
-        }
       }
       public enum Uncredited {
         public enum Alert {
@@ -1616,8 +1562,6 @@ public enum L10n {
       public enum Qr {
         /// Scan the QR Code, and validate the login from the PIA iOS app.
         public static let description = L10n.tr("Localizable", "tvos.login.qr.description", fallback: "Scan the QR Code, and validate the login from the PIA iOS app.")
-        /// Other options:
-        public static let options = L10n.tr("Localizable", "tvos.login.qr.options", fallback: "Other options:")
         /// The code will expire in:
         public static let timer = L10n.tr("Localizable", "tvos.login.qr.timer", fallback: "The code will expire in:")
         /// Sign in using the PIA app
@@ -1657,12 +1601,6 @@ public enum L10n {
           public static let title1 = L10n.tr("Localizable", "tvos.signin.expired.qr.title1", fallback: "Scan the QR code and choose your plan. Subscribing only takes a couple of minutes.")
           /// Once done, return to your Apple TV and enjoy enhanced digital privacy with PIA!
           public static let title2 = L10n.tr("Localizable", "tvos.signin.expired.qr.title2", fallback: "Once done, return to your Apple TV and enjoy enhanced digital privacy with PIA!")
-        }
-        public enum Trial {
-          /// If you enjoyed premium VPN protection, subscribe to PIA!
-          public static let subtitle = L10n.tr("Localizable", "tvos.signin.expired.trial.subtitle", fallback: "If you enjoyed premium VPN protection, subscribe to PIA!")
-          /// Your free trial has expired
-          public static let title = L10n.tr("Localizable", "tvos.signin.expired.trial.title", fallback: "Your free trial has expired")
         }
       }
     }
@@ -1821,12 +1759,6 @@ public enum L10n {
         }
       }
     }
-    public enum Iap {
-      public enum Error {
-        /// Error
-        public static let title = L10n.tr("Localizable", "welcome.iap.error.title", fallback: "Error")
-      }
-    }
     public enum Login {
       /// LOGIN
       public static let submit = L10n.tr("Localizable", "welcome.login.submit", fallback: "LOGIN")
@@ -1841,8 +1773,6 @@ public enum L10n {
         public static func throttled(_ p1: Any) -> String {
           return L10n.tr("Localizable", "welcome.login.error.throttled", String(describing: p1), fallback: "Too many failed login attempts with this username. Please try again after %@ second(s).")
         }
-        /// Log in
-        public static let title = L10n.tr("Localizable", "welcome.login.error.title", fallback: "Log in")
         /// Your username or password is incorrect.
         public static let unauthorized = L10n.tr("Localizable", "welcome.login.error.unauthorized", fallback: "Your username or password is incorrect.")
         /// You must enter a username and password.
@@ -1894,8 +1824,6 @@ public enum L10n {
       }
     }
     public enum Purchase {
-      /// Continue
-      public static let `continue` = L10n.tr("Localizable", "welcome.purchase.continue", fallback: "Continue")
       /// Submit
       public static let submit = L10n.tr("Localizable", "welcome.purchase.submit", fallback: "Submit")
       public enum Confirm {

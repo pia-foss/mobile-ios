@@ -193,7 +193,6 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             currentServers = allServers
             PIATunnelSharedState.updateServers(currentServers)
             DispatchQueue.main.async { [self] in
-                Macros.postNotification(.PIAThemeDidChange)
                 callback?(currentServers, nil)
             }
 
@@ -260,7 +259,6 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
                     }
 
                     self.currentServers = allServers
-                    Macros.postNotification(.PIAThemeDidChange)
                     callback?(self.currentServers, error)
                 }*/
             } else {

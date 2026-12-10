@@ -8,7 +8,6 @@
 "global.automatic" = "Automatyczny";
 "global.required" = "Wymagane";
 "global.optional" = "Opcjonalnie";
-"global.clear" = "Wyczyść";
 "global.update" = "Aktualizuj";
 "global.edit" = "Edytuj";
 "global.unreachable" = "Nie stwierdzono połączenia z internetem.";
@@ -19,10 +18,7 @@
 "global.add" = "Dodaj";
 "global.remove" = "Usuń";
 "global.empty" = "Pusty";
-"global.yes" = "Tak";
-"global.no" = "Nie";
 "global.or" = "lub";
-"global.row.selection" = "Wybór wiersza";
 "global.general.settings" = "Ustawienia ogólne";
 "global.version" = "Wersja";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "Brak zasięgu";
 
 "dashboard.vpn.disconnected" = "Rozłączono";
 "dashboard.vpn.connecting" = "Łączenie";
 "dashboard.vpn.protected" = "Ochrona aktywna";
 "dashboard.vpn.not_protected" = "Ochrona nieaktywna";
 "dashboard.vpn.disconnecting" = "Rozłączanie";
-"dashboard.vpn.changing_region" = "Zmieniamy region";
-"dashboard.accessibility.vpn.button" = "Przycisk połączenia z VPN";
 "dashboard.accessibility.vpn.button.isOn" = "Przycisk połączenia z VPN. VPN jest teraz podłączona.";
 "dashboard.accessibility.vpn.button.isOff" = "Przycisk połączenia z VPN. VPN jest teraz odłączona.";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "Na pewno chcesz usunąć zaznaczony region?";
 "dedicated.ip.limit.title" = "Zabezpiecz swoje zdalne połączenia z dowolnym zasobem, korzystając z dedykowanego adresu IP z wybranego kraju. Przy ważnej subskrypcji ten adres IP będzie wyłącznie Twój i będzie chronić transfer danych za pomocą najsilniejszego szyfrowania dostępnego n rynku.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "Proszę czekać...";
-"server.reconnection.still.connection" = "Trwa próba połączenia";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Pokaż komunikaty dotyczące komunikacji usługi";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "Szukaj";
 "regions.filter.favorites.title" = "Ulubione";
 "regions.list.all_locations.title" = "Wszystkie lokalizacje";
-"regions.list.optimal_location.title" = "Najlepsza lokalizacja";
 "regions.list.optimal_location_with_dip_location.title" = "Najlepsza lokalizacja/Dedykowany adres IP";
 "regions.search.recommended_locations.title" = "Polecane lokalizacje";
 "regions.search.results.title" = "Wyniki wyszukiwania";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "Zaloguj się za pomocą aplikacji PIA";
 "tvos.login.qr.description" = "Zeskanuj kod QR i potwierdź login z poziomu aplikacji PIA na iOS.";
 "tvos.login.qr.timer" = "Kod wygaśnie za:";
-"tvos.login.qr.options" = "Inne opcje:";
 "tvos.login.qr.button.login" = "Zaloguj się przez nazwę użytkownika";
 "tvos.login.qr.button.restore" = "Przywróć zakup";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "Połączono";
 "dashboard.connection_state.disconnected.title" = "Nie połączono";
 "dashboard.connection_state.connecting.title" = "Łączenie";
-"dashboard.connection_state.reconnecting.title" = "Ponowne łączenie...";
 "dashboard.connection_state.disconnecting.title" = "Rozłączanie";
 "dashboard.connection_state.error.title" = "Błąd połączenia";
-"dashboard.connection_state.network_error_alert.message" = "Sprawdź swoje połączenie internetowe i spróbuj ponownie";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "Spróbuj ponownie";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "Wyloguj się";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "Twój darmowy okres próbny wygasł";
-"tvos.signin.expired.trial.subtitle" = "Jeśli spodobała Ci się ochrona VPN premium, subskrybuj PIA!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "Rozpocznij 7-dniowy darmowy okres próbny, a następnie %@ rocznie.";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "Masz nieuznane transakcje. Chcesz odzyskać dane swojego konta?";
 "signup.purchase.uncredited.alert.button.cancel"= "Anuluj";
 
-"signup.purchase.trials.intro"= "Zacznij 7-dniowy bezpłatny okres próbny";
-"signup.purchase.trials.price.after"= "Potem %@";
 "signup.purchase.trials.region"= "Bezpieczne serwery w ponad 90 krajach";
 
 
@@ -595,7 +577,6 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.login.password.placeholder"= "Hasło";
 "welcome.login.submit"= "ZALOGUJ";
 "welcome.login.restore.button"= "Nie dostałeś(-aś) Danych swojego konta?";
-"welcome.login.error.title"= "Zaloguj";
 "welcome.login.error.validation"= "Musisz podać nazwę użytkownika i hasło.";
 "welcome.login.error.unauthorized"= "Twoja nazwa użytkownika i hasło są nieprawidłowe.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.login.magic.link.send"= "Wyślij link";
 
 "welcome.purchase.email.placeholder"= "Adres e-mail";
-"welcome.purchase.continue"= "Kontynuuj";
 "welcome.purchase.error.connectivity.title"= "Błąd połączenia";
 "welcome.purchase.confirm.form.email"= "Podaj swój adres e-mail";
 "welcome.purchase.email.why"= "Twój e-mail jest nam potrzebny do przesłania Ci nazwy użytkownika i hasła,";
@@ -625,7 +605,6 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "welcome.restore.email.placeholder"= "Adres e-mail";
 "welcome.restore.submit"= "POTWIERDŹ";
 
-"welcome.iap.error.title"= "Błąd";
 
 "welcome.agreement.message"= "Po 7 dniach bezpłatnego okresu próbnego ta subskrypcja odnowi się automatycznie na %@, jeżeli nie zostanie anulowana co najmniej 24 godziny przed końcem okresu próbnego. Twoje konto Apple ID zostanie obciążone opłatą za odnowienie w ciągu 24 godzin przed końcem okresu próbnego. Możesz zarządzać swoimi subskrypcjami i je  anulować, wchodząc po zakupie w ustawienia swojego konta w  App Store  Oferta 7-dniowego okresu próbnego jest ograniczona –  każdemu użytkownikowi przysługuje jeden 7-dniowy okres próbny. Każda niewykorzystana część bezpłatnego okresu próbnego, jeśli zostanie zaoferowany, przepada wraz zakupem subskrypcji przez użytkownika. Wszystkie ceny zawierają obowiązujące lokalne podatki obrotowe.\n\nRejestracja oznacza akceptację artykułów. $1 i $2.";
 
@@ -660,4 +639,3 @@ Zawsze masz kontrolę. W ustawieniach możesz sprawdzić, jakie dane zebraliśmy
 "promo_offer.sheet.summary"= "%1$@ do Twojej subskrypcji zostanie dodanych **%2$d dni** za **darmo**.";
 "promo_offer.sheet.disclaimer_with_price"= "Płatność nie zostanie pobrana, dopóki rozliczenia nie zostaną wznowione w kwocie %1$@ dnia **%2$@**. Możesz anulować w dowolnym momencie w Ustawieniach.";
 "promo_offer.sheet.disclaimer"= "Płatność nie zostanie pobrana, dopóki rozliczenia nie zostaną wznowione dnia **%@**. Możesz anulować w dowolnym momencie w Ustawieniach.";
-"promo_offer.sheet.close"= "Zamknij";

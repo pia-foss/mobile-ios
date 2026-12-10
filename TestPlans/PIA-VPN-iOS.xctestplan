@@ -81,13 +81,6 @@
     },
     {
       "target" : {
-        "containerPath" : "container:LocalPackages\/PIAUI",
-        "identifier" : "PIAUIKitTests",
-        "name" : "PIAUIKitTests"
-      }
-    },
-    {
-      "target" : {
         "containerPath" : "container:LocalPackages\/PIAPaywall",
         "identifier" : "PIAPaywallTests",
         "name" : "PIAPaywallTests"

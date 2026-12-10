@@ -93,7 +93,7 @@ echo "Updating version in the project and Info.plist files..."
 ruby ./scripts/set_project_version.rb --marketing "$version_number"
 
 # As some dependencies are not reachable from the project definition, we manually update Info.plist files
-find "PIA VPN" "PIA VPN-tvOS" "PIA VPN AdBlocker" "PlatformSDK-Tunnel" "PIAWidget" "PIA VPNTests" "PIA VPN-tvOSTests" "PIA VPNUITests" -name '*Info.plist' | \
+find "PIA VPN" "PIA VPN-tvOS" "PIA VPN AdBlocker" "PlatformSDK-Tunnel" "PIAWidget" "PIA VPNTests" "PIA VPN-tvOSTests" -name '*Info.plist' | \
 while read -r plist_file
 do
     setVariableValue "CFBundleShortVersionString" "$version_number" "$plist_file"

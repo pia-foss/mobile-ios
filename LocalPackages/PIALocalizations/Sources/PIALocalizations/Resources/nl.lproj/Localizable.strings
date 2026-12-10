@@ -8,7 +8,6 @@
 "global.automatic" = "Automatisch";
 "global.required" = "Vereist";
 "global.optional" = "Optioneel";
-"global.clear" = "Wissen";
 "global.update" = "Updaten";
 "global.edit" = "Bewerken";
 "global.unreachable" = "Geen internetverbinding gevonden. Controleer uw internetverbinding.";
@@ -19,10 +18,7 @@
 "global.add" = "Toevoegen";
 "global.remove" = "Verwijderen";
 "global.empty" = "Leeg";
-"global.yes" = "Ja";
-"global.no" = "Nee";
 "global.or" = "of";
-"global.row.selection" = "Rijselectie";
 "global.general.settings" = "Algemene instellingen";
 "global.version" = "Versie";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "Internet onbereikbaar";
 
 "dashboard.vpn.disconnected" = "Verbinding verbroken";
 "dashboard.vpn.connecting" = "Verbinden...";
 "dashboard.vpn.protected" = "Beschermd";
 "dashboard.vpn.not_protected" = "Niet beschermd";
 "dashboard.vpn.disconnecting" = "Verbinding verbreken...";
-"dashboard.vpn.changing_region" = "Regio wijzigen...";
-"dashboard.accessibility.vpn.button" = "VPN-verbindingsknop";
 "dashboard.accessibility.vpn.button.isOn" = "VPN-verbindingsknop. De VPN is verbonden";
 "dashboard.accessibility.vpn.button.isOff" = "VPN-verbindingsknop. De VPN is niet verbonden";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "Weet u zeker dat u de geselecteerde regio wilt verwijderen?";
 "dedicated.ip.limit.title" = "Beveilig uw verbindingen op afstand met een speciaal IP-adres uit een land naar keuze. Tijdens uw abonnement is dit IP-adres alleen van u en wordt de overdracht van uw gegevens beschermd met de sterkste encryptie die er is.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "Even geduld...";
-"server.reconnection.still.connection" = "Nog steeds bezig met verbinding maken...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Service-communicatieberichten weergeven";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "Zoeken";
 "regions.filter.favorites.title" = "Favoriet(en)";
 "regions.list.all_locations.title" = "Alle Locaties";
-"regions.list.optimal_location.title" = "Optimale Locatie";
 "regions.list.optimal_location_with_dip_location.title" = "Optimale Locatie/Dedicated IP";
 "regions.search.recommended_locations.title" = "Aanbevolen Locaties";
 "regions.search.results.title" = "Zoekresultaten";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "Log in met de PIA-app";
 "tvos.login.qr.description" = "Scan de QR-code en bevestig de login in de PIA iOS-app.";
 "tvos.login.qr.timer" = "De code verloopt over:";
-"tvos.login.qr.options" = "Andere opties:";
 "tvos.login.qr.button.login" = "Inloggen via gebruikersnaam";
 "tvos.login.qr.button.restore" = "Aankoop herstellen";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "Verbonden";
 "dashboard.connection_state.disconnected.title" = "Niet verbonden";
 "dashboard.connection_state.connecting.title" = "Verbinden...";
-"dashboard.connection_state.reconnecting.title" = "Opnieuw verbinden...";
 "dashboard.connection_state.disconnecting.title" = "Verbinding verbreken...";
 "dashboard.connection_state.error.title" = "Fout bij verbinding";
-"dashboard.connection_state.network_error_alert.message" = "Controleer je internetverbinding en probeer het opnieuw";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "Opnieuw proberen";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "Uitloggen";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "Je gratis proefperiode is verlopen";
-"tvos.signin.expired.trial.subtitle" = "Als je geniet van eersteklas VPN-bescherming, neem dan een abonnement op PIA!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "Start jouw 7 dagen gratis proefperiode en daarna %@ per jaar.";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "U heeft niet-gecrediteerde transacties. Wilt u uw accountgegevens herstellen?";
 "signup.purchase.uncredited.alert.button.cancel"= "Annuleren";
 
-"signup.purchase.trials.intro"= "Start je gratis proefabonnement van 7 dagen";
-"signup.purchase.trials.price.after"= "Daarna %@";
 "signup.purchase.trials.region"= "Beveiligde servers in meer dan 90 landen";
 
 
@@ -595,7 +577,6 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "welcome.login.password.placeholder"= "Wachtwoord";
 "welcome.login.submit"= "INLOGGEN";
 "welcome.login.restore.button"= "Geen accountgegevens ontvangen?";
-"welcome.login.error.title"= "Inloggen";
 "welcome.login.error.validation"= "U moet een gebruikersnaam en wachtwoord invoeren.";
 "welcome.login.error.unauthorized"= "Uw gebruikersnaam of wachtwoord is onjuist.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "welcome.login.magic.link.send"= "Link verzenden";
 
 "welcome.purchase.email.placeholder"= "E-mailadres";
-"welcome.purchase.continue"= "Doorgaan";
 "welcome.purchase.error.connectivity.title"= "Verbindingsfout";
 "welcome.purchase.confirm.form.email"= "Voer uw e-mailadres in";
 "welcome.purchase.email.why"= "We hebben uw e-mailadres nodig om uw gebruikersnaam en wachtwoord te versturen.";
@@ -625,7 +605,6 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "welcome.restore.email.placeholder"= "E-mailadres";
 "welcome.restore.submit"= "BEVESTIGEN";
 
-"welcome.iap.error.title"= "Fout";
 
 "welcome.agreement.message"= "Na de gratis proefperiode van 7 dagen wordt het abonnement automatisch verlengd voor %@, tenzij u het ten minste 24 uur voor het einde van de proefperiode annuleert. De kosten voor de verlenging worden binnen 24 uur voor het einde van de proefperiode via uw Apple ID-account in rekening gebracht. U kunt uw abonnementen beheren en annuleren door na de aankoop naar uw accountinstellingen in de App Store te gaan. De proefperiode van 7 dagen is beperkt tot één proefperiode van 7 dagen per gebruiker. Een eventueel ongebruikt deel van uw gratis proefperiode vervalt bij aankoop van een abonnement. Alle prijzen zijn inclusief lokale omzetbelasting, indien van toepassing.\n\nAls u zich aanmeldt, gaat u akkoord met de $1 en het $2.";
 
@@ -660,4 +639,3 @@ U houdt altijd de controle. U kunt in de Instellingen zien welke gegevens we heb
 "promo_offer.sheet.summary"= "Op %1$@ worden er **%2$d dagen** **gratis** aan je abonnement toegevoegd.";
 "promo_offer.sheet.disclaimer_with_price"= "Geen betaling totdat de facturering wordt hervat voor %1$@ op **%2$@**. Op elk moment op te zeggen in Instellingen.";
 "promo_offer.sheet.disclaimer"= "Geen betaling totdat de facturering wordt hervat op **%@**. Op elk moment op te zeggen in Instellingen.";
-"promo_offer.sheet.close"= "Sluiten";

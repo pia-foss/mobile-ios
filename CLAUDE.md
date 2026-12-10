@@ -116,7 +116,7 @@ xcodebuild build -scheme "PIA VPN Staging" -configuration Staging -destination "
 
 **Testing**: New features → PIA VPNTests for iOS, Mock providers available in PIALibrary
 
-**Resources**: Use SwiftGen accessors for strings, assets, storyboards (type-safe)
+**Resources**: Use SwiftGen accessors for strings and assets (type-safe)
 
 **Accessibility identifiers**: always `A11y` from PIAAccessibility, in views and UI tests alike; never inline strings (ADR-0015)
 

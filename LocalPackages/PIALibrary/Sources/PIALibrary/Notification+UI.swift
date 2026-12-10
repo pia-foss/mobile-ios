@@ -29,17 +29,8 @@ public extension Notification.Name {
 
     // MARK: UI
 
-    /// Posted following a theme switch.
-    static let PIAThemeDidChange = Notification.Name("PIAThemeDidChange")
-
     /// Reload the tiles with animation.
     static let PIAUpdateFixedTiles = Notification.Name("PIAUpdateFixedTiles")
-
-    /// Present Recover Signup page
-    static let PIARecoverAccount = Notification.Name("PIARecoverAccount")
-
-    /// User toggled the dark mode
-    static let PIAThemeShouldChange = Notification.Name("PIAThemeShouldChange")
 
     /// User is unathorized
     static let PIAUnauthorized = Notification.Name("Unauthorized")

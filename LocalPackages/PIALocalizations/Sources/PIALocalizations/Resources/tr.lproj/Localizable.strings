@@ -8,7 +8,6 @@
 "global.automatic" = "Otomatik";
 "global.required" = "Gerekli";
 "global.optional" = "İsteğe bağlı";
-"global.clear" = "Temizle";
 "global.update" = "Güncelle";
 "global.edit" = "Düzenle";
 "global.unreachable" = "İnternet bağlantısı bulunamadı. Lütfen bir internet bağlantısına sahip olduğunuzdan emin olun.";
@@ -19,10 +18,7 @@
 "global.add" = "Ekle";
 "global.remove" = "Kaldır";
 "global.empty" = "Boş";
-"global.yes" = "Evet";
-"global.no" = "Hayır";
 "global.or" = "veya";
-"global.row.selection" = "Satır seçimi";
 "global.general.settings" = "Genel Ayarlar";
 "global.version" = "Sürüm";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "İnternete erişilemiyor";
 
 "dashboard.vpn.disconnected" = "Bağlantı Kesildi";
 "dashboard.vpn.connecting" = "Bağlanıyor...";
 "dashboard.vpn.protected" = "Korunuyor";
 "dashboard.vpn.not_protected" = "Korunmuyor";
 "dashboard.vpn.disconnecting" = "Bağlantı kesiliyor...";
-"dashboard.vpn.changing_region" = "Bölge değiştiriliyor...";
-"dashboard.accessibility.vpn.button" = "VPN Bağlantı butonu";
 "dashboard.accessibility.vpn.button.isOn" = "VPN Bağlantı butonu. VPN şu anda bağlı";
 "dashboard.accessibility.vpn.button.isOff" = "VPN Bağlantı butonu. VPN şu anda bağlı değil";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "Seçilen bölgeyi silmek istediğinizden emin misiniz?";
 "dedicated.ip.limit.title" = "Herhangi bir  varlıkla olan uzaktan bağlantılarınızı, seçtiğiniz bir ülkeden özel bir IP ile  sabitleyin. Aboneliğiniz sırasında bu IP sadece size ait olacak ve veri transferleriniz en güçlü şifrelemeyle koruyacaktır.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "Lütfen bekleyin...";
-"server.reconnection.still.connection" = "Hâlâ bağlanmaya çalışıyor...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Servis İletişim Mesajlarını Göster";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "Ara";
 "regions.filter.favorites.title" = "Favoriler";
 "regions.list.all_locations.title" = "Tüm Konumlar";
-"regions.list.optimal_location.title" = "Optimal Konum";
 "regions.list.optimal_location_with_dip_location.title" = "Optimal Konum/Dedicated IP";
 "regions.search.recommended_locations.title" = "Önerilen Konum";
 "regions.search.results.title" = "Arama Sonuçları";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "PIA uygulamasını kullanarak giriş yapın";
 "tvos.login.qr.description" = "QR Kodunu tarayın ve girişi PIA iOS uygulamasından doğrulayın.";
 "tvos.login.qr.timer" = "Kodun geçerlilik süresi:";
-"tvos.login.qr.options" = "Diğer seçenekler:";
 "tvos.login.qr.button.login" = "Kullanıcı Adıyla Giriş Yapın";
 "tvos.login.qr.button.restore" = "Satın Alma İşlemini Geri Yükle";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "Bağlı";
 "dashboard.connection_state.disconnected.title" = "Bağlı Değil";
 "dashboard.connection_state.connecting.title" = "Bağlanıyor...";
-"dashboard.connection_state.reconnecting.title" = "Yeniden bağlanıyor...";
 "dashboard.connection_state.disconnecting.title" = "Bağlantı kesiliyor...";
 "dashboard.connection_state.error.title" = "Bağlantı Hatası";
-"dashboard.connection_state.network_error_alert.message" = "Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "Tekrar Dene";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "Çıkış Yap";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "Ücretsiz deneme süreniz sona erdi";
-"tvos.signin.expired.trial.subtitle" = "Premium VPN korumasını sevdiyseniz PIA'ya abone olun!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "7 günlük ücretsiz denemenizi başlatın, ardından yılda %@.";
@@ -551,9 +535,7 @@
 "signup.purchase.restore.empty.message"= "App Store hesabınızda etkin bir Private Internet Access aboneliği bulunmuyor. Hesap oluşturmak için abone olun.";
 
 
-"signup.purchase.trials.intro"= "7 günlük ücretsiz deneme sürenizi başlatın";
 
-"signup.purchase.trials.price.after"= "Ardından %@";
 
 "signup.purchase.trials.region"= "90'dan fazla ülkede güvenli sunucular";
 
@@ -614,13 +596,11 @@
 
 "welcome.gdpr.usage.data.description"= "E-posta adresi sadece abonelik bilgilerinin, ödeme onaylarının, müşteri iletişim unsurlarının ve Private Internet Access'in promosyonel tekliflerinin gönderilmesi için kullanılır.";
 
-"welcome.iap.error.title"= "Hata";
 
 "welcome.login.error.throttled"= "Bu kullanıcı adı ile çok fazla kez yanlış giriş yapıldı. Lütfen daha sonra tekrar deneyin.";
 "welcome.login.error.backendUnavailable"= "Sunucumuz şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.";
 "welcome.login.error.expired"= "Hesabınızın süresi doldu. Lütfen yeniden abone olun.";
 
-"welcome.login.error.title"= "Giriş yap";
 
 "welcome.login.error.unauthorized"= "Kullanıcı adınız ya da şifreniz hatalı.";
 
@@ -656,7 +636,6 @@
 
 "welcome.purchase.confirm.form.email"= "E-posta adresinizi girin";
 
-"welcome.purchase.continue"= "Devam et";
 
 "welcome.purchase.email.placeholder"= "E-posta adresi";
 
@@ -705,4 +684,3 @@
 "promo_offer.sheet.summary"= "%1$@ tarihinde, aboneliğinize **ücretsiz** olarak **%2$d gün** eklenecek.";
 "promo_offer.sheet.disclaimer_with_price"= "Faturalandırma %1$@ tutarıyla **%2$@** tarihinde yeniden başlayana kadar herhangi bir ödeme yapılmaz. Ayarlar'dan istediğiniz zaman iptal edebilirsiniz.";
 "promo_offer.sheet.disclaimer"= "Faturalandırma **%@** tarihinde yeniden başlayana kadar herhangi bir ödeme yapılmaz. Ayarlar'dan istediğiniz zaman iptal edebilirsiniz.";
-"promo_offer.sheet.close"= "Kapat";
