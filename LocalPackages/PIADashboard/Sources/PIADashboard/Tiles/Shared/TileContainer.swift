@@ -27,11 +27,11 @@
 
     /// The row every dashboard tile is drawn in.
     ///
-    /// It gives the tile its height, background and accessibility identifier, and in edit mode adds the
-    /// show/hide button before it. The tile only draws its own content; the dashboard's list draws the
-    /// reorder control. Which tiles are visible, and in what order, belongs to the dashboard: the container
-    /// just reports taps on the show/hide button through `onToggleVisibility`. A tile whose button uses
-    /// `TileButtonStyle` lights up while pressed.
+    /// It gives the tile its height and background, and in edit mode adds the show/hide button before it; the
+    /// dashboard sets the row's accessibility identifier. The tile only draws its own content; the dashboard's
+    /// list draws the reorder control. Which tiles are visible, and in what order, belongs to the dashboard: the
+    /// container just reports taps on the show/hide button through `onToggleVisibility`. A tile whose button
+    /// uses `TileButtonStyle` lights up while pressed.
     public struct TileContainer<Content: View>: View {
         @State private var isPressed = false
         private let tile: AvailableTiles
@@ -81,8 +81,6 @@
                 .onPreferenceChange(TileHighlightKey.self) { isPressed = $0 }
                 .animation(.easeInOut(duration: 0.3), value: status)
                 .animation(.easeOut(duration: 0.1), value: isHighlighted)
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier(ifPresent: tile.accessibilityIdentifier)
         }
 
         /// Only in normal mode, where the tile's button works.
@@ -128,18 +126,6 @@
                 .frame(width: TileAccessories.Metrics.accessorySize, height: TileAccessories.Metrics.accessorySize)
                 .padding(.trailing, TileAccessories.Metrics.accessoryTrailingPadding)
                 .transition(.opacity)
-        }
-    }
-
-    extension View {
-        /// Messages has no identifier of its own; an empty one would still show up in UI tests.
-        @ViewBuilder
-        fileprivate func accessibilityIdentifier(ifPresent identifier: String?) -> some View {
-            if let identifier {
-                accessibilityIdentifier(identifier)
-            } else {
-                self
-            }
         }
     }
 

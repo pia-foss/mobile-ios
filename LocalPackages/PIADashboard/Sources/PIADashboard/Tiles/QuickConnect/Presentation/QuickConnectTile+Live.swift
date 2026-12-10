@@ -33,7 +33,7 @@
         ///     (`AppPreferences.dedicatedTokenIPReleation`).
         ///   - emit: Where the tile's outputs go.
         @MainActor
-        public static func live(
+        static func live(
             favorites: any FavoriteRegionUseCaseType & Sendable,
             showGeoServers: @MainActor @escaping () -> Bool,
             dedicatedIPs: @MainActor @escaping () -> [String: String],

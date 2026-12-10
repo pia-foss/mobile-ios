@@ -42,8 +42,111 @@
         let fixedTileUpdates: AsyncStream<Void>.Continuation
         private let fixedTileUpdateStream: AsyncStream<Void>
 
+        // MARK: Connection
+
+        enum ConnectionCall: Equatable {
+            case connect
+            case disconnect
+            case connectTo(Server)
+            case disableAutomation
+            case reconnect
+            case reinstall
+            case statusDidChange(VPNStatus)
+            case refreshUsage
+            case wait(TimeInterval)
+            case handleConnectionError
+            case updateWidget(VPNStatus?)
+            case saveWidgetConnectionDetails
+            case updateLiveActivity
+            case endLiveActivity
+            case widgetLoggedOut
+            case refreshAccount
+        }
+
+        var isLoggedIn = true
+        var vpnStatus: VPNStatus = .disconnected
+        var isTrustedNetwork = false
+        var connectedSince: Date?
+        var now = Date(timeIntervalSince1970: 1_000)
+        var connectSucceeds = true
+        /// The status the VPN reports once `connect` returns; unchanged when `nil`.
+        var statusAfterConnect: VPNStatus?
+        /// The status the VPN reports once `disconnect` returns.
+        var statusAfterDisconnect: VPNStatus = .disconnected
+        var displayedServer = makeServer("Automatic")
+        var showsChangeLocationAlert = false
+        /// Every connection dependency called, in order.
+        private(set) var connectionCalls: [ConnectionCall] = []
+
+        // Buffered, so a test can yield before the stream effect starts listening.
+        let connectionUpdates: AsyncStream<Void>.Continuation
+        let ticks: AsyncStream<Void>.Continuation
+        let settingsChanges: AsyncStream<Void>.Continuation
+        let tunnelStateChanges: AsyncStream<Void>.Continuation
+        let accountEvents: AsyncStream<Dashboard.AccountEvent>.Continuation
+        let serverSelections: AsyncStream<Server>.Continuation
+        private let connectionUpdateStream: AsyncStream<Void>
+        private let tickStream: AsyncStream<Void>
+        private let settingsChangeStream: AsyncStream<Void>
+        private let tunnelStateChangeStream: AsyncStream<Void>
+        private let accountEventStream: AsyncStream<Dashboard.AccountEvent>
+        private let serverSelectionStream: AsyncStream<Server>
+
         init() {
             (fixedTileUpdateStream, fixedTileUpdates) = AsyncStream.makeStream()
+            (connectionUpdateStream, connectionUpdates) = AsyncStream.makeStream()
+            (tickStream, ticks) = AsyncStream.makeStream()
+            (settingsChangeStream, settingsChanges) = AsyncStream.makeStream()
+            (tunnelStateChangeStream, tunnelStateChanges) = AsyncStream.makeStream()
+            (accountEventStream, accountEvents) = AsyncStream.makeStream()
+            (serverSelectionStream, serverSelections) = AsyncStream.makeStream()
+        }
+
+        func count(of call: ConnectionCall) -> Int {
+            connectionCalls.filter { $0 == call }.count
+        }
+
+        func makeConnectionDependencies() -> Dashboard.ConnectionDependencies {
+            .init(
+                isLoggedIn: { [self] in isLoggedIn },
+                vpnStatus: { [self] in vpnStatus },
+                isTrustedNetwork: { [self] in isTrustedNetwork },
+                connectedSince: { [self] in connectedSince },
+                now: { [self] in now },
+                connectionUpdates: { [connectionUpdateStream] in connectionUpdateStream },
+                ticks: { [tickStream] in tickStream },
+                connect: { [self] in
+                    connectionCalls.append(.connect)
+                    if let statusAfterConnect {
+                        vpnStatus = statusAfterConnect
+                    }
+                    return connectSucceeds
+                },
+                disconnect: { [self] in
+                    connectionCalls.append(.disconnect)
+                    vpnStatus = statusAfterDisconnect
+                },
+                displayedServer: { [self] in displayedServer },
+                showsChangeLocationAlert: { [self] in showsChangeLocationAlert },
+                connectTo: { [self] in connectionCalls.append(.connectTo($0)) },
+                disableAutomation: { [self] in connectionCalls.append(.disableAutomation) },
+                reconnect: { [self] in connectionCalls.append(.reconnect) },
+                reinstall: { [self] in connectionCalls.append(.reinstall) },
+                settingsChanges: { [settingsChangeStream] in settingsChangeStream },
+                statusDidChange: { [self] in connectionCalls.append(.statusDidChange($0)) },
+                refreshUsage: { [self] in connectionCalls.append(.refreshUsage) },
+                wait: { [self] in connectionCalls.append(.wait($0)) },
+                handleConnectionError: { [self] in connectionCalls.append(.handleConnectionError) },
+                updateWidget: { [self] in connectionCalls.append(.updateWidget($0)) },
+                tunnelStateChanges: { [tunnelStateChangeStream] in tunnelStateChangeStream },
+                saveWidgetConnectionDetails: { [self] in connectionCalls.append(.saveWidgetConnectionDetails) },
+                updateLiveActivity: { [self] in connectionCalls.append(.updateLiveActivity) },
+                endLiveActivity: { [self] in connectionCalls.append(.endLiveActivity) },
+                widgetLoggedOut: { [self] in connectionCalls.append(.widgetLoggedOut) },
+                accountEvents: { [accountEventStream] in accountEventStream },
+                refreshAccount: { [self] in connectionCalls.append(.refreshAccount) },
+                serverSelections: { [serverSelectionStream] in serverSelectionStream }
+            )
         }
 
         func makeDependencies() -> Dashboard.Dependencies {
@@ -66,6 +169,7 @@
                 quickConnect: { emit in
                     .init(currentEntries: { [] }, entriesUpdates: { AsyncStream { _ in } }, emit: emit)
                 },
+                connection: makeConnectionDependencies(),
                 emit: { [self] in emittedOutputs.append($0) }
             )
         }
