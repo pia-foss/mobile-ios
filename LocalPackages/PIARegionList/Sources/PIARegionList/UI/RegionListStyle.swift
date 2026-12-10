@@ -24,7 +24,7 @@
     import SwiftUI
     import UIKit
 
-    /// The legacy region palette, matching `Theme.current` in the app.
+    /// The legacy region palette.
     struct RegionListStyle {
         let colorScheme: ColorScheme
 

@@ -37,14 +37,11 @@ public enum Asset {
     }
     public enum Global {
       public static let browserInactive = ImageAsset(name: "PIAX/Global/browser-inactive")
-      public static let centeredMap = ImageAsset(name: "PIAX/Global/centered-map")
-      public static let dragDropIndicator = ImageAsset(name: "PIAX/Global/drag-drop-indicator")
       public static let eyeActive = ImageAsset(name: "PIAX/Global/eye-active")
       public static let eyeInactive = ImageAsset(name: "PIAX/Global/eye-inactive")
       public static let favoriteGreen = ImageAsset(name: "PIAX/Global/favorite-green")
       public static let favoriteSelected = ImageAsset(name: "PIAX/Global/favorite-selected")
       public static let favoriteUnselected = ImageAsset(name: "PIAX/Global/favorite-unselected")
-      public static let iconBack = ImageAsset(name: "PIAX/Global/icon-back")
       public static let iconCheck = ImageAsset(name: "PIAX/Global/icon-check")
       public static let iconCloseSmall = ImageAsset(name: "PIAX/Global/icon-close-small")
       public static let iconEditTile = ImageAsset(name: "PIAX/Global/icon-edit-tile")
@@ -55,7 +52,6 @@ public enum Asset {
       public static let nmtActive = ImageAsset(name: "PIAX/Global/nmt-active")
       public static let nmtInactive = ImageAsset(name: "PIAX/Global/nmt-inactive")
       public static let regionSelected = ImageAsset(name: "PIAX/Global/region-selected")
-      public static let scrollableMap = ImageAsset(name: "PIAX/Global/scrollableMap")
     }
     public enum Nmt {
       public static let iconAddRule = ImageAsset(name: "PIAX/NMT/icon-add-rule")
@@ -103,9 +99,6 @@ public enum Asset {
     }
   }
   public static let accessoryExpire = ImageAsset(name: "accessory-expire")
-  public static let accessorySelected = ImageAsset(name: "accessory-selected")
-  public static let buttonDown = ImageAsset(name: "button-down")
-  public static let buttonUp = ImageAsset(name: "button-up")
   public static let dipBadge = ImageAsset(name: "dip-badge")
   public static let forceUpdateShield = ImageAsset(name: "force_update_shield")
   public static let icon3dtConnect = ImageAsset(name: "icon-3dt-connect")

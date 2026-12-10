@@ -71,10 +71,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func checkMigrationAndStartApp(with connectionOptions: UIScene.ConnectionOptions) {
-        if let window {
-            AppPreferences.shared.reloadTheme(in: window, withAnimationDuration: 0)
-        }
-
         Bootstrapper.shared.shouldConfirmPlatformSDKMigration { [weak self] shouldConfirm in
             guard shouldConfirm else {
                 self?.startApp(with: connectionOptions)

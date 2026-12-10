@@ -75,38 +75,4 @@ public extension String {
         }
     }
 
-    var handshake: String {
-        switch self {
-        case KapePlatformSDKVPNType.wireGuard.rawValue:
-            return "Noise_IK"
-        case KapePlatformSDKVPNType.openVPN.rawValue:
-            // The PlatformSDK tunnel pins the bundled PIA root CA for both protocols.
-            return "RSA-4096"
-        default:
-            return "---"
-        }
-    }
-
-    var encryption: String {
-        switch self {
-        case KapePlatformSDKVPNType.wireGuard.rawValue:
-            return "ChaCha20"
-        case KapePlatformSDKVPNType.openVPN.rawValue:
-            return Client.preferences.openVPNCipher ?? AppConstants.OpenVPNCrypto.default.rawValue
-        default:
-            return "---"
-        }
-    }
-
-    var authentication: String {
-        switch self {
-        case KapePlatformSDKVPNType.wireGuard.rawValue:
-            return "Poly1305"
-        case KapePlatformSDKVPNType.openVPN.rawValue:
-            return Client.preferences.openVPNAuth ?? AppConstants.OpenVPNCrypto.defaultAuth
-        default:
-            return "---"
-        }
-    }
-
 }

@@ -20,7 +20,7 @@ The Dashboard feature. Targets iOS 15 and tvOS 17.
 - **Status header**: the header is the host's navigation bar. `Dashboard.HeaderStyle` holds the title (with the time connected), its font and colour, the bar's gradient and the status bar style; `DashboardView` passes it to `onHeaderChange` whenever it changes, every second while connected, and the host paints its bar with it.
 - **In the app**: `DashboardCoordinator` (ADR-0007) creates `DashboardView` with its live dependencies and hosts it in `DashboardHostingController`, which only does what needs UIKit (the navigation bar header, the status bar, the loading spinner). The menu button is in `DashboardView`'s toolbar and reaches the coordinator as `.toggleMenu`. The coordinator also asks for notification permission each time the dashboard appears (`NotificationPermission`). The coordinator decides what every output opens, implements `DashboardRouting` for the side menu, shortcuts and messages, and reports logging out to `RootCoordinator`.
 - **Tech debt**: the package depends on `PIAFavorites` (the favorites use case, its Keychain store and `Server.favoriteKey`), which ADR-0003 rules out between feature packages; it should move to `PIALibrary`, or come in as injected closures. `PIARegionList` has the same dependency.
-- **Theme and unauthorized**: the hosting controller reloads `Theme` on `.PIAThemeShouldChange` for the older UIKit screens, and the coordinator shows the "unauthorized" note on the login screen after a forced logout.
+- **Unauthorized**: the coordinator shows the "unauthorized" note on the login screen after a forced logout.
 
 ## Connection
 
