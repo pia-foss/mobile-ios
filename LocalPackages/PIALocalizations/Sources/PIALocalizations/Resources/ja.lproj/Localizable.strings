@@ -8,7 +8,6 @@
 "global.automatic" = "自動";
 "global.required" = "必須";
 "global.optional" = "任意";
-"global.clear" = "消去";
 "global.update" = "アップデート";
 "global.edit" = "編集";
 "global.unreachable" = "インターネット接続が見つかりません。インターネット接続があることを確認してください。";
@@ -19,10 +18,7 @@
 "global.add" = "追加";
 "global.remove" = "削除";
 "global.empty" = "空";
-"global.yes" = "はい";
-"global.no" = "いいえ";
 "global.or" = "または";
-"global.row.selection" = "行の選択";
 "global.general.settings" = "一般設定";
 "global.version" = "バージョン";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "インターネットに接続できません";
 
 "dashboard.vpn.disconnected" = "切断済み";
 "dashboard.vpn.connecting" = "接続中...";
 "dashboard.vpn.protected" = "保護中";
 "dashboard.vpn.not_protected" = "保護が無効";
 "dashboard.vpn.disconnecting" = "切断中...";
-"dashboard.vpn.changing_region" = "地域を変更中...";
-"dashboard.accessibility.vpn.button" = "VPN接続ボタン";
 "dashboard.accessibility.vpn.button.isOn" = "VPN接続ボタン。VPNに現在接続されています";
 "dashboard.accessibility.vpn.button.isOff" = "VPN接続ボタン。VPNは現在切断されています";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "選択された地域を削除してよろしいですか？";
 "dedicated.ip.limit.title" = "選択した国の専用IPを使用して、あらゆるアセットへのリモート接続を保護しましょう。サブスクリプション中、このIPはあなただけのIPとなり、最も強力な暗号化でデータ転送を保護します。";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "お待ちください…";
-"server.reconnection.still.connection" = "まだ接続試行中です...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "サービス通信メッセージを表示";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "検索";
 "regions.filter.favorites.title" = "お気に入り";
 "regions.list.all_locations.title" = "すべてのロケーション";
-"regions.list.optimal_location.title" = "最適なロケーション";
 "regions.list.optimal_location_with_dip_location.title" = "最適なロケーション/専用IP";
 "regions.search.recommended_locations.title" = "おすすめの場所";
 "regions.search.results.title" = "検索結果";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "PIA アプリを使用してサインイン";
 "tvos.login.qr.description" = "QRコードをスキャンし、PIA iOSアプリからログインを有効にしてください。";
 "tvos.login.qr.timer" = "コードの有効期限：";
-"tvos.login.qr.options" = "その他のオプション：";
 "tvos.login.qr.button.login" = "ユーザー名でログイン";
 "tvos.login.qr.button.restore" = "購入を復元";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "接続済み";
 "dashboard.connection_state.disconnected.title" = "未接続";
 "dashboard.connection_state.connecting.title" = "接続中...";
-"dashboard.connection_state.reconnecting.title" = "再接続中...";
 "dashboard.connection_state.disconnecting.title" = "切断中...";
 "dashboard.connection_state.error.title" = "接続エラー";
-"dashboard.connection_state.network_error_alert.message" = "インターネット接続を確認し、もう一度やり直してください";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "再試行";
 
 // Settings (tvOS)
@@ -489,8 +475,6 @@
 "tvos.signin.expired.button.signout" = "サインアウト";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "無料トライアルの有効期限が切れました";
-"tvos.signin.expired.trial.subtitle" = "プレミアムVPN保護をお楽しみいただけた場合は、PIAのサブスクリプションを購入しましょう！";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "7日間無料トライアルを利用後、年間%@をお支払いください。";
@@ -547,8 +531,6 @@
 "signup.purchase.uncredited.alert.message"= "反映されていない取引があります。アカウントの詳細を回復しますか？";
 "signup.purchase.uncredited.alert.button.cancel"= "キャンセル";
 
-"signup.purchase.trials.intro"= "7日間無料トライアルを開始";
-"signup.purchase.trials.price.after"= "以後%@";
 "signup.purchase.trials.region"= "90ヶ国以上に安全なサーバー";
 
 
@@ -596,7 +578,6 @@
 "welcome.login.password.placeholder"= "パスワード";
 "welcome.login.submit"= "ログイン";
 "welcome.login.restore.button"= "アカウント詳細を受信しませんでしたか？";
-"welcome.login.error.title"= "ログイン";
 "welcome.login.error.validation"= "ユーザー名とパスワードを入力してください。";
 "welcome.login.error.unauthorized"= "ユーザー名またはパスワードが間違っています。";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -608,7 +589,6 @@
 "welcome.login.magic.link.send"= "リンクを送信";
 
 "welcome.purchase.email.placeholder"= "メールアドレス";
-"welcome.purchase.continue"= "続行";
 "welcome.purchase.error.connectivity.title"= "接続エラー";
 "welcome.purchase.confirm.form.email"= "メールアドレスを入力してください";
 "welcome.purchase.email.why"= "ユーザー名とパスワードを送信するためのメールアドレスを入力してください。";
@@ -626,7 +606,6 @@
 "welcome.restore.email.placeholder"= "メールアドレス";
 "welcome.restore.submit"= "確定";
 
-"welcome.iap.error.title"= "エラー";
 
 "welcome.agreement.message"= "トライアル期間終了の少なくとも24時間前にキャンセルされない限り、7日間の無料トライアル後、この定期購読は自動的に%@で更新されます。更新料は、トライアル期間終了前の24時間以内にご利用のApple IDアカウントに請求されます。定期購読は、定期購読購入後にApp Storeアカウント設定から管理およびキャンセルすることができます。7日間のトライアルオファーは、ユーザー1人あたり1回の7日間トライアルに限られています。無料トライアルを利用した場合、無料トライアル期間の未使用分は、ユーザーが定期購読を購入した時点で無効となります。すべての料金には、適用可能な場合現地の消費税が含まれます。\n\nサインアップすることにより、$1および$2に同意したことになります。";
 
@@ -661,4 +640,3 @@
 "promo_offer.sheet.summary"= "%1$@に、**%2$d日間**がサブスクリプションに**無料**で追加されます。";
 "promo_offer.sheet.disclaimer_with_price"= "%1$@の請求が**%2$@**に再開されるまでお支払いは発生しません。設定からいつでもキャンセルできます。";
 "promo_offer.sheet.disclaimer"= "請求が**%@**に再開されるまでお支払いは発生しません。設定からいつでもキャンセルできます。";
-"promo_offer.sheet.close"= "閉じる";

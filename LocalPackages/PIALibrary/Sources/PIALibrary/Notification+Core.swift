@@ -41,11 +41,6 @@ extension Notification.Name {
     /// - Seealso: `AccountProvider.signup(...)`
     public static let PIAAccountDidSignup = Notification.Name("PIAAccountDidSignup")
 
-    /// - Seealso: `AccountProvider.renew(...)`
-    public static let PIAAccountDidRenew = Notification.Name("PIAAccountDidRenew")
-
-    public static let PIAAccountLapsed = Notification.Name("PIAAccountLapsed")
-
     // MARK: Server
 
     /// - Seealso: `ServerProvider.currentServers`
@@ -53,22 +48,13 @@ extension Notification.Name {
 
     // MARK: VPN
 
-    /// - Seealso: `VPNProvider.install(...)`
-    public static let PIAVPNDidInstall = Notification.Name("PIAVPNDidInstall")
-
     public static let PIAVPNUsageUpdate = Notification.Name("PIAVPNUsageUpdate")
-
-    public static let PIAVPNDidFail = Notification.Name("PIAVPNDidFail")
 
     #if os(iOS) || os(tvOS)
 
         // MARK: InApp
 
         public static let __InAppDidFetchProducts = Notification.Name("__InAppDidFetchProducts")
-
-        // MARK: Feature Flags
-
-        public static let __AppDidFetchFeatureFlags = Notification.Name("__AppDidFetchFeatureFlags")
 
     #endif
 }

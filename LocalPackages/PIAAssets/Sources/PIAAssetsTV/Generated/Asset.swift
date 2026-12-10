@@ -41,7 +41,6 @@ public enum Asset {
   public static let welcomeBack = ImageAsset(name: "welcome-back")
   public static let favoriteFilledIcon = ImageAsset(name: "favorite-filled-icon")
   public static let favoriteStrokeIcon = ImageAsset(name: "favorite-stroke-icon")
-  public static let termsAndConditions = ImageAsset(name: "terms-and-conditions")
 }
 // swiftlint:enable identifier_name line_length nesting type_body_length type_name
 

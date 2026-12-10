@@ -28,7 +28,6 @@ public enum Asset {
   public static let iconSocket = ImageAsset(name: "icon-socket")
   public static let piaLogo = ImageAsset(name: "PIA-logo")
   public static let connectedButton = ImageAsset(name: "connected-button")
-  public static let connectingButton = ImageAsset(name: "connecting-button")
   public static let disconnectedButton = ImageAsset(name: "disconnected-button")
   public static let disconnectedCross = ImageAsset(name: "disconnected-cross")
   public static let greenCheckmark = ImageAsset(name: "green-checkmark")

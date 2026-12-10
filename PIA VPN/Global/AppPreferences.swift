@@ -38,8 +38,6 @@ final class AppPreferences {
 
         static let didAskToEnableNotifications = "DidAskToEnableNotifications"
 
-        static let themeCode = "Theme"  // reuse 2.2 key
-
         static let lastVPNConnectionStatus = "LastVPNConnectionStatus"
 
         static let useSmallPackets = "UseSmallPackets"
@@ -102,8 +100,6 @@ final class AppPreferences {
 
     private let defaults: UserDefaults
 
-    private var isTransitioningTheme = false
-
     var wasLaunched: Bool {
         get {
             return defaults.bool(forKey: Entries.launched)
@@ -121,17 +117,6 @@ final class AppPreferences {
             defaults.set(newValue, forKey: Entries.didAskToEnableNotifications)
         }
     }
-    #if os(iOS)
-        var currentThemeCode: ThemeCode {
-            get {
-                let rawCode = defaults.integer(forKey: Entries.themeCode)
-                return ThemeCode(rawValue: rawCode) ?? .light
-            }
-            set {
-                defaults.set(newValue.rawValue, forKey: Entries.themeCode)
-            }
-        }
-    #endif
     var lastVPNConnectionStatus: VPNStatus {
         get {
             guard let rawValue = defaults.string(forKey: Entries.lastVPNConnectionStatus) else {
@@ -485,7 +470,6 @@ final class AppPreferences {
                 Entries.launched: false,
                 Entries.regionFilter: RegionFilter.latency.rawValue,
                 Entries.didAskToEnableNotifications: false,
-                Entries.themeCode: ThemeCode.light.rawValue,
                 Entries.useConnectSiriShortcuts: false,
                 Entries.useDisconnectSiriShortcuts: false,
                 Entries.todayWidgetButtonTitle: L10n.Today.Widget.login,
@@ -701,54 +685,6 @@ final class AppPreferences {
         #endif
         Client.preferences.lastKnownException = nil
     }
-
-    //    + (void)eraseForTesting;
-    #if os(iOS)
-        func transitionTheme(to code: ThemeCode, in window: UIWindow?, withDuration duration: Double = AppConfiguration.Animations.duration) {
-            guard !isTransitioningTheme else {
-                return
-            }
-            guard (code != AppPreferences.shared.currentThemeCode) else {
-                return
-            }
-
-            AppPreferences.shared.currentThemeCode = code
-            guard let window else {
-                // Nothing on screen to fade, but the theme must still match the saved code or a
-                // later reload would see no change and skip it.
-                code.apply(theme: Theme.current, reload: true)
-                return
-            }
-            isTransitioningTheme = true
-            UIView.animate(
-                withDuration: duration,
-                animations: {
-                    window.alpha = 0.0
-                },
-                completion: { (success) in
-                    code.apply(theme: Theme.current, reload: true)
-
-                    UIView.animate(withDuration: duration) {
-                        window.alpha = 1.0
-                        self.isTransitioningTheme = false
-                    }
-                })
-        }
-
-        //MARK: Dark Mode
-        public func reloadTheme(in view: UIView, withAnimationDuration duration: Double = AppConfiguration.Animations.duration) {
-            DispatchQueue.main.async { [weak view] in
-                guard let view else { return }
-                let window = view as? UIWindow ?? view.window
-                switch view.traitCollection.userInterfaceStyle {
-                case .dark:
-                    AppPreferences.shared.transitionTheme(to: .dark, in: window, withDuration: duration)
-                default:
-                    AppPreferences.shared.transitionTheme(to: .light, in: window, withDuration: duration)
-                }
-            }
-        }
-    #endif
 
     // MARK: Connections
     func incrementSuccessConnections() {

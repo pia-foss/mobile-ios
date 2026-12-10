@@ -59,10 +59,6 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "PIAUIKitTests",
-            dependencies: ["PIAUIKit"]
-        ),
-        .testTarget(
             name: "PIASwiftUITests",
             dependencies: ["PIASwiftUI"]
         )

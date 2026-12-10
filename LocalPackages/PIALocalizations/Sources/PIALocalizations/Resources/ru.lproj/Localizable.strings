@@ -8,7 +8,6 @@
 "global.automatic" = "Автоматически";
 "global.required" = "Обязательно";
 "global.optional" = "Необязательно";
-"global.clear" = "Очистить";
 "global.update" = "Обновить";
 "global.edit" = "Редактировать";
 "global.unreachable" = "Подключение к Интернету не обнаружено. Убедитесь, что вы подключены к Интернету.";
@@ -19,10 +18,7 @@
 "global.add" = "Добавить";
 "global.remove" = "Удалить";
 "global.empty" = "Пусто";
-"global.yes" = "Да";
-"global.no" = "Нет";
 "global.or" = "или";
-"global.row.selection" = "Выбор строки";
 "global.general.settings" = "Общие настройки";
 "global.version" = "Версия";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "Интернет недоступен";
 
 "dashboard.vpn.disconnected" = "Отключено";
 "dashboard.vpn.connecting" = "Подключение...";
 "dashboard.vpn.protected" = "Защищено";
 "dashboard.vpn.not_protected" = "Не защищено";
 "dashboard.vpn.disconnecting" = "Отключение...";
-"dashboard.vpn.changing_region" = "Изменение региона...";
-"dashboard.accessibility.vpn.button" = "Кнопка VPN-подключения";
 "dashboard.accessibility.vpn.button.isOn" = "Кнопка VPN-подключения. VPN сейчас подключен";
 "dashboard.accessibility.vpn.button.isOff" = "Кнопка VPN-подключения. VPN сейчас отключен";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "Действительно удалить выбранный регион?";
 "dedicated.ip.limit.title" = "Защитите свои удаленные подключения к любым ресурсам с помощью выделенного IP-адреса из выбранной вами страны. Пока действует подписка, этот IP-адрес будет исключительно вашим, а передаваемые вами данные будут защищены с использованием самого надежного из существующих алгоритмов шифрования.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "Ожидайте...";
-"server.reconnection.still.connection" = "Идут попытки подключения...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Показать служебные сообщения обмена данными";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "Поиск";
 "regions.filter.favorites.title" = "Избранное";
 "regions.list.all_locations.title" = "Все локации";
-"regions.list.optimal_location.title" = "Лучшая локация";
 "regions.list.optimal_location_with_dip_location.title" = "Лучшая локация / Выделенный IP";
 "regions.search.recommended_locations.title" = "Рекомендуемые локации";
 "regions.search.results.title" = "Результаты поиска";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "Вход с помощью приложения PIA";
 "tvos.login.qr.description" = "Отсканируйте QR-код и подтвердите вход из приложения PIA для iOS.";
 "tvos.login.qr.timer" = "Код станет недействительным через:";
-"tvos.login.qr.options" = "Другие варианты:";
 "tvos.login.qr.button.login" = "Войти с помощью имени пользователя";
 "tvos.login.qr.button.restore" = "Продолжить покупку";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "Подключено";
 "dashboard.connection_state.disconnected.title" = "Не подключено";
 "dashboard.connection_state.connecting.title" = "Подключение...";
-"dashboard.connection_state.reconnecting.title" = "Повторное подключение...";
 "dashboard.connection_state.disconnecting.title" = "Отключение...";
 "dashboard.connection_state.error.title" = "Ошибка подключения";
-"dashboard.connection_state.network_error_alert.message" = "Проверьте подключение к Интернету и повторите попытку";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "Повторить";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "Выйти";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "Бесплатный пробный период истек";
-"tvos.signin.expired.trial.subtitle" = "Если вам понравилась наша первоклассная VPN-защита, купите подписку на PIA!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "Начните 7-дн. пробный период, далее %@ в год.";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "У вас есть непроведенные транзакции. Хотите восстановить данные своей учетной записи?";
 "signup.purchase.uncredited.alert.button.cancel"= "Отмена";
 
-"signup.purchase.trials.intro"= "Начните 7-дневную бесплатную пробу";
-"signup.purchase.trials.price.after"= "После этого %@";
 "signup.purchase.trials.region"= "Защищенные серверы в более чем 90 странах";
 
 
@@ -595,7 +577,6 @@
 "welcome.login.password.placeholder"= "Пароль";
 "welcome.login.submit"= "ВХОД";
 "welcome.login.restore.button"= "Не получили данные учетной записи?";
-"welcome.login.error.title"= "Войти";
 "welcome.login.error.validation"= "Нужно ввести имя пользователя и пароль.";
 "welcome.login.error.unauthorized"= "Неправильное имя пользователя или пароль.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@
 "welcome.login.magic.link.send"= "Отправить ссылку";
 
 "welcome.purchase.email.placeholder"= "Адрес эл. почты";
-"welcome.purchase.continue"= "Продолжить";
 "welcome.purchase.error.connectivity.title"= "Ошибка подключения";
 "welcome.purchase.confirm.form.email"= "Введите свой адрес эл. почты";
 "welcome.purchase.email.why"= "Нам нужен ваш электронный адрес, чтобы мы могли прислать вам имя пользователя и пароль.";
@@ -625,7 +605,6 @@
 "welcome.restore.email.placeholder"= "Адрес электронной почты";
 "welcome.restore.submit"= "ПОДТВЕРДИТЬ";
 
-"welcome.iap.error.title"= "Ошибка";
 
 "welcome.agreement.message"= "После завершения 7-дневного бесплатного пробного периода подписка автоматически продлевается на %@, если не отменить ее по меньшей мере за 24 часа до окончания текущего периода. Плата за продление подписки будет списана со счета вашей учетной записи в течение 24 часов до окончания текущего периода. Для управления подписками, в том числе их отмены, после покупки перейдите в настройки учетной записи в App Store. 7-дневное пробное пользование предлагается каждому пользователю только 1 раз. Неиспользованная часть бесплатного пробного периода сгорает после приобретения подписки. Цена указывается с учетом местных налогов на продажу.\n\nРегистрируясь, вы тем самым принимаете списание с вашего счета сумм в $1 и $2 доллара США.";
 
@@ -660,4 +639,3 @@
 "promo_offer.sheet.summary"= "%1$@ к вашей подписке будут добавлены **%2$d дней** **бесплатно**.";
 "promo_offer.sheet.disclaimer_with_price"= "Оплата не будет списана, пока выставление счетов не возобновится на сумму %1$@ **%2$@**. Отменить можно в любое время в настройках.";
 "promo_offer.sheet.disclaimer"= "Оплата не будет списана, пока выставление счетов не возобновится **%@**. Отменить можно в любое время в настройках.";
-"promo_offer.sheet.close"= "Закрыть";

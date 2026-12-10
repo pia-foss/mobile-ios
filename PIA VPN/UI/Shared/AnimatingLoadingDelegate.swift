@@ -1,9 +1,9 @@
 //
-//  GradientView.swift
+//  AnimatingLoadingDelegate.swift
 //  PIA VPN
 //
-//  Created by Davide De Rosa on 12/8/17.
-//  Copyright © 2020 Private Internet Access, Inc.
+//  Created on 10/12/26.
+//  Copyright © 2026 Private Internet Access, Inc.
 //
 //  This file is part of the Private Internet Access iOS Client.
 //
@@ -20,14 +20,8 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import UIKit
-
-public class GradientView: UIView {
-    open override class var layerClass: AnyClass {
-        return CAGradientLayer.self
-    }
-
-    public var gradientLayer: CAGradientLayer {
-        return layer as! CAGradientLayer
-    }
+/// A screen that can cover the app with a loading spinner while work runs.
+protocol AnimatingLoadingDelegate: AnyObject {
+    func showLoadingAnimation()
+    func hideLoadingAnimation()
 }

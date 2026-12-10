@@ -20,28 +20,17 @@
 //
 
 import PIALibrary
-import PIAUIKit
 import SwiftUI
 import UIKit
 
 /// Hosts a SwiftUI sign-in screen under the branded logo bar the signup flow uses.
-final class BrandedHostingController<Content: View>: UIHostingController<Content>, Restylable {
+final class BrandedHostingController<Content: View>: UIHostingController<Content> {
     /// Runs once, when the screen leaves the navigation stack.
     var onFinish: (() -> Void)?
 
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(viewShouldRestyle),
-            name: .PIAThemeDidChange,
-            object: nil
-        )
-    }
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        viewShouldRestyle()
+        NavigationBarStyle.styleBranded(self)
     }
 
     override func didMove(toParent parent: UIViewController?) {
@@ -54,15 +43,5 @@ final class BrandedHostingController<Content: View>: UIHostingController<Content
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
         .default
-    }
-
-    // MARK: Restylable
-
-    @objc func viewShouldRestyle() {
-        navigationItem.titleView = NavigationLogoView(logo: Theme.current.palette.logo)
-        if let navigationBar = navigationController?.navigationBar {
-            Theme.current.applyLightBrandLogoNavigationBar(navigationBar)
-        }
-        setNeedsStatusBarAppearanceUpdate()
     }
 }

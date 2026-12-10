@@ -20,12 +20,10 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import Combine
 import PIAAssetsMobile
 import PIADashboard
 import PIALibrary
 import PIASwiftUI
-import PIAUIKit
 import SwiftUI
 import UIKit
 
@@ -41,7 +39,6 @@ final class DashboardHostingController: UIHostingController<DashboardView>, @Mai
     private let titleLabel = UILabel()
     private var headerStyle: Dashboard.HeaderStyle?
     private var loadingViewController: LoadingViewController?
-    private var themeSubscription: AnyCancellable?
 
     override init(rootView: DashboardView) {
         super.init(rootView: rootView)
@@ -54,28 +51,6 @@ final class DashboardHostingController: UIHostingController<DashboardView>, @Mai
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
         headerStyle?.statusBarStyle ?? super.preferredStatusBarStyle
-    }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        reloadTheme()
-        // Posted by the older UIKit screens whenever their trait collection changes.
-        themeSubscription = NotificationCenter.default
-            .publisher(for: .PIAThemeShouldChange)
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.reloadTheme() } }
-    }
-
-    /// Only the dashboard reloads `Theme` when the system appearance changes, which restyles the older UIKit
-    /// screens too.
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if traitCollection.userInterfaceStyle != previousTraitCollection?.userInterfaceStyle {
-            reloadTheme()
-        }
-    }
-
-    private func reloadTheme() {
-        AppPreferences.shared.reloadTheme(in: view)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -117,11 +92,7 @@ final class DashboardHostingController: UIHostingController<DashboardView>, @Mai
 
     private func paintNavigationBar(_ style: Dashboard.HeaderStyle) {
         guard let navigationBar = navigationController?.navigationBar else { return }
-        Theme.current.applyCustomNavigationBar(
-            navigationBar,
-            withTintColor: style.tintColor,
-            andBarTintColors: style.barColors.isEmpty ? nil : style.barColors
-        )
+        NavigationBarStyle.paint(navigationBar, tintColor: style.tintColor, barColors: style.barColors)
     }
 
     private func showTitleLabel() {
@@ -145,10 +116,7 @@ final class DashboardHostingController: UIHostingController<DashboardView>, @Mai
 
     // MARK: Loading
 
-    /// There is no loading button here: the spinner always goes over the window.
-    var mainLoadingButton: PIAButton? { nil }
-
-    /// As `AutolayoutViewController` does it: a spinner over the window, which ignores touches meanwhile.
+    /// A spinner over the window, which ignores touches meanwhile.
     func showLoadingAnimation() {
         guard loadingViewController == nil, let window = view.window else { return }
         window.isUserInteractionEnabled = false

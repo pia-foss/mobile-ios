@@ -24,8 +24,19 @@ import PIALibrary
 import PIALocalizations
 import UIKit
 
+/// A screen that `ModalPresentation` can present and that closes itself.
+public protocol ModalController: AnyObject {
+
+    /// Closes the screen.
+    func dismissModal()
+
+    /// Closes the screen, then runs `completion`.
+    func dismissModal(completion: (() -> Void)?)
+}
+
 /// Presents a modal screen in a navigation controller with a close button: a form sheet on regular width,
 /// full screen otherwise.
+@MainActor
 enum ModalPresentation {
 
     static func configureAndPresent<Modal>(
@@ -42,10 +53,7 @@ enum ModalPresentation {
         modal.navigationItem.leftBarButtonItem?.accessibilityLabel = L10n.Global.close
 
         let nav = UINavigationController(rootViewController: modal)
-        Theme.current.applyCustomNavigationBar(
-            nav.navigationBar,
-            withTintColor: nil,
-            andBarTintColors: nil)
+        NavigationBarStyle.paint(nav.navigationBar)
 
         if source.traitCollection.horizontalSizeClass == .regular {
             nav.modalPresentationStyle = .formSheet

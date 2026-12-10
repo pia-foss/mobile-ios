@@ -21,39 +21,10 @@
 //
 
 import Foundation
-import PIAAssetsFlags
 import PIALibrary
-import PIALocalizations
-import UIKit
 
 extension Server: @retroactive CustomStringConvertible {
     public var description: String {
         return "\(name) [\(country)], \(hostname)"
-    }
-}
-
-extension UIImage {
-    func image(alpha: CGFloat) -> UIImage? {
-        UIGraphicsBeginImageContextWithOptions(size, false, scale)
-        draw(at: .zero, blendMode: .normal, alpha: alpha)
-        let newImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return newImage
-    }
-
-    func aspectScaled(toFit size: CGSize) -> UIImage? {
-        let aspectWidth = size.width / self.size.width
-        let aspectHeight = size.height / self.size.height
-        let aspectRatio = min(aspectWidth, aspectHeight)
-
-        let scaledSize = CGSize(
-            width: self.size.width * aspectRatio,
-            height: self.size.height * aspectRatio
-        )
-
-        let renderer = UIGraphicsImageRenderer(size: scaledSize)
-        return renderer.image { _ in
-            self.draw(in: CGRect(origin: .zero, size: scaledSize))
-        }
     }
 }

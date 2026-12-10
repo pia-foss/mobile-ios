@@ -8,7 +8,6 @@
 "global.automatic" = "Automatisk";
 "global.required" = "Påkrævet";
 "global.optional" = "Valgfri";
-"global.clear" = "Ryd";
 "global.update" = "Opdater";
 "global.edit" = "Rediger";
 "global.unreachable" = "Ingen internetforbindelse fundet. Bekræft venligst, at du har en internetforbindelse.";
@@ -19,10 +18,7 @@
 "global.add" = "Tilføj";
 "global.remove" = "Fjern";
 "global.empty" = "Tom";
-"global.yes" = "Ja";
-"global.no" = "Nej";
 "global.or" = "eller";
-"global.row.selection" = "Valg af række";
 "global.general.settings" = "Generelle indstillinger";
 "global.version" = "Version";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "Internet kan ikke nås";
 
 "dashboard.vpn.disconnected" = "Forbindelse afbrudt";
 "dashboard.vpn.connecting" = "Forbinder...";
 "dashboard.vpn.protected" = "Beskyttet";
 "dashboard.vpn.not_protected" = "Ikke-beskyttet";
 "dashboard.vpn.disconnecting" = "Afbryder forbindelse...";
-"dashboard.vpn.changing_region" = "Ændrer region...";
-"dashboard.accessibility.vpn.button" = "VPN-forbindelse-knap";
 "dashboard.accessibility.vpn.button.isOn" = "VPN-forbindelse-knap. VPN er i øjeblikket forbundet";
 "dashboard.accessibility.vpn.button.isOff" = "VPN-forbindelse-knap. VPN er i øjeblikket afbrudt";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "Er du sikker på, at du vil fjerne den valgte region?";
 "dedicated.ip.limit.title" = "Nu kan du sikre dine fjernforbindelser til ethvert aktiv med en dedikeret IP fra et land efter eget valg. Under dit abonnement vil denne IP være din og din alene og beskytte dine dataoverførsler med den stærkeste kryptering på markedet.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "Vent venligst...";
-"server.reconnection.still.connection" = "Prøver stadigt at oprette forbindelse...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Vis servicekommunikationsmeddelelser";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "Søg";
 "regions.filter.favorites.title" = "Favoritter";
 "regions.list.all_locations.title" = "Alle placeringer";
-"regions.list.optimal_location.title" = "Optimal placering";
 "regions.list.optimal_location_with_dip_location.title" = "Optimal placering/dedikeret IP";
 "regions.search.recommended_locations.title" = "Anbefalede placeringer";
 "regions.search.results.title" = "Søgeresultater";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "Log på med PIA-appen";
 "tvos.login.qr.description" = "Scan QR-koden, og bekræft login fra PIA iOS-appen.";
 "tvos.login.qr.timer" = "Koden udløber om:";
-"tvos.login.qr.options" = "Andre muligheder:";
 "tvos.login.qr.button.login" = "Log på med brugernavn";
 "tvos.login.qr.button.restore" = "Gendan køb";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "Forbundet";
 "dashboard.connection_state.disconnected.title" = "Ikke forbundet";
 "dashboard.connection_state.connecting.title" = "Forbinder...";
-"dashboard.connection_state.reconnecting.title" = "Genopretter forbindelsen...";
 "dashboard.connection_state.disconnecting.title" = "Afbryder forbindelse...";
 "dashboard.connection_state.error.title" = "Forbindelsesfejl";
-"dashboard.connection_state.network_error_alert.message" = "Tjek din internetforbindelse, og prøv igen";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "Forsøg igen";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "Log ud";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "Din gratis prøveperiode er udløbet";
-"tvos.signin.expired.trial.subtitle" = "Tilmeld dig PIA, hvis du har nydt vores fantastiske VPN-beskyttelse!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "Start din gratis prøveperiode på syv dage (derefter %@ om året).";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "Du har ukrediterede transaktioner. Vil du gendanne dine kontooplysninger?";
 "signup.purchase.uncredited.alert.button.cancel"= "Annuller";
 
-"signup.purchase.trials.intro"= "Start din 7-dages gratis prøveperiode";
-"signup.purchase.trials.price.after"= "Derefter %@";
 "signup.purchase.trials.region"= "Sikre servere i over 90 lande";
 
 
@@ -595,7 +577,6 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "welcome.login.password.placeholder"= "Kodeord";
 "welcome.login.submit"= "LOG IND";
 "welcome.login.restore.button"= "Modtog du ikke dine kontodetaljer?";
-"welcome.login.error.title"= "Log ind";
 "welcome.login.error.validation"= "Du skal indtaste et brugernavn og et kodeord.";
 "welcome.login.error.unauthorized"= "Dit brugernavn eller kodeord er forkert.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "welcome.login.magic.link.send"= "Send link";
 
 "welcome.purchase.email.placeholder"= "E-mailadresse";
-"welcome.purchase.continue"= "Fortsæt";
 "welcome.purchase.error.connectivity.title"= "Forbindelsesfejl";
 "welcome.purchase.confirm.form.email"= "Indtast din e-mailadresse";
 "welcome.purchase.email.why"= "Vi har brug for din e-mail for at sende dit brugernavn og din adgangskode.";
@@ -625,7 +605,6 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "welcome.restore.email.placeholder"= "E-mailadresse";
 "welcome.restore.submit"= "BEKRÆFT";
 
-"welcome.iap.error.title"= "Fejl";
 
 "welcome.agreement.message"= "Efter den gratis prøveperiode på 7 dage, fornyes dette abonnement automatisk for %@, medmindre det annulleres mindst 24 timer før prøveperioden er afsluttet. Din Apple ID-konto bliver debiteret for fornyelse inden for 24 timer inden udløbet af prøveperioden. Du kan administrere og annullere dine abonnementer ved at gå til din App Store-kontoindstillinger efter købet. Tilbudet med en 7-dages prøveperiode er begrænset til en 7-dages prøveperiode pr. bruger. Enhver ubrugt del af en gratis prøveperiode, hvis den tilbydes, fortabes, når brugeren køber et abonnement. Alle priser inkluderer gældende lokal moms.\n\nSigning up constitutes acceptance of the $1 and the $2.";
 
@@ -660,4 +639,3 @@ Du har altid kontrollen. Du kan se, hvilke data vi har indsamlet, under Indstill
 "promo_offer.sheet.summary"= "Den %1$@ tilføjes **%2$d dage** til dit abonnement **gratis**.";
 "promo_offer.sheet.disclaimer_with_price"= "Ingen betaling, før fakturering genoptages med %1$@ den **%2$@**. Annuller når som helst i Indstillinger.";
 "promo_offer.sheet.disclaimer"= "Ingen betaling, før fakturering genoptages den **%@**. Annuller når som helst i Indstillinger.";
-"promo_offer.sheet.close"= "Luk";

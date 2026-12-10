@@ -8,7 +8,6 @@
 "global.automatic" = "Automatic";
 "global.required" = "Required";
 "global.optional" = "Optional";
-"global.clear" = "Clear";
 "global.update" = "Update";
 "global.edit" = "Edit";
 "global.unreachable" = "No internet connection found. Please confirm that you have an internet connection.";
@@ -19,10 +18,7 @@
 "global.add" = "Add";
 "global.remove" = "Remove";
 "global.empty" = "Empty";
-"global.yes" = "Yes";
-"global.no" = "No";
 "global.or" = "or";
-"global.row.selection" = "Row selection";
 "global.general.settings" = "General Settings";
 "global.version" = "Version";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "Internet unreachable";
 
 "dashboard.vpn.disconnected" = "Disconnected";
 "dashboard.vpn.connecting" = "Connecting...";
 "dashboard.vpn.protected" = "Protected";
 "dashboard.vpn.not_protected" = "Not Protected";
 "dashboard.vpn.disconnecting" = "Disconnecting...";
-"dashboard.vpn.changing_region" = "Changing region...";
-"dashboard.accessibility.vpn.button" = "VPN Connection button";
 "dashboard.accessibility.vpn.button.isOn" = "VPN Connection button. The VPN is currently connected";
 "dashboard.accessibility.vpn.button.isOff" = "VPN Connection button. The VPN is currently disconnected";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "Are you sure you want to remove the selected region?";
 "dedicated.ip.limit.title" = "Secure your remote connections to any asset with a dedicated IP from a country of your choice. During your subscription, this IP will be yours and yours alone, protecting your data transfers with the strongest encryption out there.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "Please wait...";
-"server.reconnection.still.connection" = "Still trying to connect...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Show Service Communication Messages";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "Search";
 "regions.filter.favorites.title" = "Favourite(s)";
 "regions.list.all_locations.title" = "All Locations";
-"regions.list.optimal_location.title" = "Optimal Location";
 "regions.list.optimal_location_with_dip_location.title" = "Optimal Location/Dedicated IP";
 "regions.search.recommended_locations.title" = "Recommended Locations";
 "regions.search.results.title" = "Search Results";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "Sign in using the PIA app";
 "tvos.login.qr.description" = "Scan the QR Code, and validate the login from the PIA iOS app.";
 "tvos.login.qr.timer" = "The code will expire in:";
-"tvos.login.qr.options" = "Other options:";
 "tvos.login.qr.button.login" = "Log In via Username";
 "tvos.login.qr.button.restore" = "Restore Purchase";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "Connected";
 "dashboard.connection_state.disconnected.title" = "Not Connected";
 "dashboard.connection_state.connecting.title" = "Connecting...";
-"dashboard.connection_state.reconnecting.title" = "Reconnecting...";
 "dashboard.connection_state.disconnecting.title" = "Disconnecting...";
 "dashboard.connection_state.error.title" = "Connection Error";
-"dashboard.connection_state.network_error_alert.message" = "Please check your internet connection and try again";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "Retry";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "Sign Out";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "Your free trial has expired";
-"tvos.signin.expired.trial.subtitle" = "If you enjoyed premium VPN protection, subscribe to PIA!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "Start your 7 days free trial then %@ per year.";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "You have uncredited transactions. Do you want to recover your account details?";
 "signup.purchase.uncredited.alert.button.cancel"= "Cancel";
 
-"signup.purchase.trials.intro"= "Start your 7-day free trial";
-"signup.purchase.trials.price.after"= "Then %@";
 "signup.purchase.trials.region"= "Secure servers in 90+ countries";
 
 
@@ -602,7 +584,6 @@
 "signup.paywall.accessibility.close"= "Close";
 "signup.paywall.accessibility.login_hint"= "Signs in to an existing account";
 "signup.paywall.accessibility.rating"= "Rated %1$@ out of 5 stars from %2$@ ratings";
-"signup.paywall.accessibility.plan_selected"= "Selected";
 
 // WELCOME BACK
 // Shown over the paywall when the App Store reports a live subscription on this Apple ID.
@@ -654,7 +635,6 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.login.password.placeholder"= "Password";
 "welcome.login.submit"= "LOGIN";
 "welcome.login.restore.button"= "Didn't receive account details?";
-"welcome.login.error.title"= "Log in";
 "welcome.login.error.validation"= "You must enter a username and password.";
 "welcome.login.error.unauthorized"= "Your username or password is incorrect.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -666,7 +646,6 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.login.magic.link.send"= "Send Link";
 
 "welcome.purchase.email.placeholder"= "Email address";
-"welcome.purchase.continue"= "Continue";
 "welcome.purchase.error.connectivity.title"= "Connection Failure";
 "welcome.purchase.confirm.form.email"= "Enter your email address";
 "welcome.purchase.email.why"= "We need your email to send your username and password.";
@@ -684,7 +663,6 @@ You will always be in control. You can see what data we’ve collected from Sett
 "welcome.restore.email.placeholder"= "Email address";
 "welcome.restore.submit"= "CONFIRM";
 
-"welcome.iap.error.title"= "Error";
 
 "welcome.agreement.message"= "After the 7 days free trial this subscription automatically renews for %@ unless it is canceled at least 24 hours before the end of the trial period. Your Apple ID account will be charged for renewal within 24 hours before the end of the trial period. You can manage and cancel your subscriptions by going to your App Store account settings after purchase. 7-days trial offer is limited to one 7-days trial offer per user. Any unused portion of a free trial period, if offered, will be forfeited when the user purchases a subscription. All prices include applicable local sales taxes.\n\nSigning up constitutes acceptance of the $1 and the $2.";
 
@@ -719,5 +697,4 @@ You will always be in control. You can see what data we’ve collected from Sett
 "promo_offer.sheet.summary"= "On %1$@, **%2$d days** will be added to your subscription for **free**.";
 "promo_offer.sheet.disclaimer_with_price"= "No payment until billing resumes at %1$@ on **%2$@**. Cancel anytime in Settings.";
 "promo_offer.sheet.disclaimer"= "No payment until billing resumes on **%@**. Cancel anytime in Settings.";
-"promo_offer.sheet.close"= "Close";
 "promo_offer.sheet.error"= "Something went wrong. Please try again.";

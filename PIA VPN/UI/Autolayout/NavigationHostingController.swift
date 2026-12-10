@@ -21,11 +21,10 @@
 
 import PIALibrary
 import PIASwiftUI
-import PIAUIKit
 import SwiftUI
 
 /// `onFinish` runs once, on pop or dealloc.
-final class NavigationHostingController<Content: ViewWithTitle>: UIHostingController<Content>, Restylable {
+final class NavigationHostingController<Content: ViewWithTitle>: UIHostingController<Content> {
     private var onFinish: (() -> Void)?
 
     init(rootView: Content, onFinish: @escaping () -> Void) {
@@ -41,19 +40,9 @@ final class NavigationHostingController<Content: ViewWithTitle>: UIHostingContro
         finish()
     }
 
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(viewShouldRestyle),
-            name: .PIAThemeDidChange,
-            object: nil
-        )
-    }
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        viewShouldRestyle()
+        NavigationBarStyle.style(self, title: rootView.navigationTitle)
     }
 
     override func didMove(toParent parent: UIViewController?) {
@@ -67,11 +56,5 @@ final class NavigationHostingController<Content: ViewWithTitle>: UIHostingContro
         let onFinish = onFinish
         self.onFinish = nil
         onFinish?()
-    }
-
-    // MARK: Restylable
-
-    @objc func viewShouldRestyle() {
-        AutolayoutViewController.styleNavigationBarWithTitle(rootView.navigationTitle, vc: self)
     }
 }

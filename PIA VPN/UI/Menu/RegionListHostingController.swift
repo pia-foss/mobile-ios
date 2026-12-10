@@ -68,13 +68,13 @@ final class RegionListHostingController: AutolayoutHostingController<RegionListV
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        viewShouldRestyle()
+        styleNavigationBar()
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-            self?.viewShouldRestyle()
+            self?.styleNavigationBar()
         }
     }
 
