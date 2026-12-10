@@ -1,8 +1,7 @@
 //
-//  scrollDismissesKeyboard.swift
+//  View+PIARowButtonStyle.swift
 //  PIAUI
 //
-//  Created by Mario on 01/05/2026.
 //  Copyright © 2026 Private Internet Access, Inc.
 //
 //  This file is part of the Private Internet Access iOS Client.
@@ -20,33 +19,19 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
+import PIADesignSystem
 import SwiftUI
 
-@available(iOS, deprecated: 16, renamed: "ScrollDismissesKeyboardMode")
-public enum ScrollDismissesKeyboardModeLegacy {
-    case automatic
-    case immediately
-    case interactively
-    case never
-
-    @available(iOS 16.0, *)
-    var mode: ScrollDismissesKeyboardMode {
-        return switch self {
-        case .automatic: .automatic
-        case .immediately: .immediately
-        case .interactively: .interactively
-        case .never: .never
-        }
+public extension View {
+    func piaRowButtonStyle() -> some View {
+        return buttonStyle(PIARowButtonStyle())
     }
 }
 
-public extension View {
-    @available(iOS, deprecated: 16, renamed: "scrollDismissesKeyboard")
-    func scrollDismissesKeyboard(_ mode: ScrollDismissesKeyboardModeLegacy) -> some View {
-        if #available(iOS 16.0, *) {
-            return scrollDismissesKeyboard(mode.mode)
-        } else {
-            return self
-        }
+/// A full-width list row that highlights while pressed.
+private struct PIARowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? Color.pia.surfaceContainerSecondary : Color.clear)
     }
 }

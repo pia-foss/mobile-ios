@@ -1,8 +1,7 @@
 //
-//  piaSwitchStyle.swift
+//  View+HidingListBackground.swift
 //  PIAUI
 //
-//  Created by Mario on 20/10/2026.
 //  Copyright © 2026 Private Internet Access, Inc.
 //
 //  This file is part of the Private Internet Access iOS Client.
@@ -20,16 +19,19 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import SwiftUI
+#if os(iOS)
+    import SwiftUI
 
-public extension View {
-    // Mac Catalyst defaults to a checkbox; tvOS has no switch style.
-    @ViewBuilder
-    func piaToggleStyle() -> some View {
-        #if os(tvOS)
-            self
-        #else
-            toggleStyle(.switch)
-        #endif
+    extension View {
+        /// Hides a list's own background so the view behind it shows through. iOS 15 has no way to, so the
+        /// list keeps its background there.
+        @ViewBuilder
+        public func hidingListBackground() -> some View {
+            if #available(iOS 16, *) {
+                scrollContentBackground(.hidden)
+            } else {
+                self
+            }
+        }
     }
-}
+#endif

@@ -24,6 +24,7 @@
     import PIADesignSystem
     import PIALibrary
     import PIALocalizations
+    import PIASwiftUI
     import SwiftUI
 
     /// The iOS dashboard's tiles. The host puts it in a navigation stack, which shows the Edit and Done buttons.

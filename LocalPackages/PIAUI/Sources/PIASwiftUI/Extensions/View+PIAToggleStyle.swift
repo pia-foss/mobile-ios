@@ -1,7 +1,8 @@
 //
-//  piaRowButtonStyle.swift
+//  View+PIAToggleStyle.swift
 //  PIAUI
 //
+//  Created by Mario on 20/10/2026.
 //  Copyright © 2026 Private Internet Access, Inc.
 //
 //  This file is part of the Private Internet Access iOS Client.
@@ -19,19 +20,16 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import PIADesignSystem
 import SwiftUI
 
 public extension View {
-    func piaRowButtonStyle() -> some View {
-        return buttonStyle(PIARowButtonStyle())
-    }
-}
-
-/// A full-width list row that highlights while pressed.
-private struct PIARowButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(configuration.isPressed ? Color.pia.surfaceContainerSecondary : Color.clear)
+    // Mac Catalyst defaults to a checkbox; tvOS has no switch style.
+    @ViewBuilder
+    func piaToggleStyle() -> some View {
+        #if os(tvOS)
+            self
+        #else
+            toggleStyle(.switch)
+        #endif
     }
 }
