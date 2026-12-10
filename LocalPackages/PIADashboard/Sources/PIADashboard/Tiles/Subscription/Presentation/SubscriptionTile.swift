@@ -85,7 +85,7 @@
             switch subscription.plan {
             case .monthly, .yearly, .trial:
                 let days = calendar.dateComponents([.day, .hour], from: now, to: subscription.expirationDate).day ?? 0
-                // Counts both today and the last day, as the UIKit tile did.
+                // Counts both today and the last day.
                 self = .daysLeft(plan: subscription.plan, days: days + 2)
             case .other:
                 self = .expiresOn(subscription.expirationDate)

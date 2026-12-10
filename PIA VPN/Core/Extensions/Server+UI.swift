@@ -27,67 +27,8 @@ import PIALocalizations
 import UIKit
 
 extension Server: @retroactive CustomStringConvertible {
-    func name(forStatus status: VPNStatus) -> String? {
-
-        let localizedName = name
-
-        switch status {
-        case .connected:
-            guard !isAutomatic else {
-                do {
-                    let effectiveServer = try Client.providers.vpnProvider.profileServer ?? Client.providers.serverProvider.targetServer
-                    let localizedName = effectiveServer.name
-                    return "\(name) (\(localizedName))"
-                } catch {
-                    return nil
-                }
-            }
-            return localizedName
-
-        case .connecting:
-            return L10n.Dashboard.Vpn.connecting
-        case .disconnecting:
-            return L10n.Dashboard.Vpn.disconnecting
-        case .disconnected, .unknown:
-            return localizedName
-        }
-    }
-
     public var description: String {
         return "\(name) [\(country)], \(hostname)"
-    }
-}
-
-extension UIImageView {
-    func setImage(fromServer server: Server) {
-        guard let image = Flag.image(forCountry: server.country) else {
-            return
-        }
-        self.image = image.withRenderingMode(.alwaysOriginal)
-        self.contentMode = .scaleAspectFill
-        self.layer.cornerRadius = self.layer.bounds.height / 2
-        self.clipsToBounds = true
-    }
-}
-
-extension UIButton {
-    func setImage(fromServer server: Server) {
-        guard let image = Flag.image(forCountry: server.country) else {
-            return
-        }
-        let original = image.withRenderingMode(.alwaysOriginal)
-
-        if !server.offline {
-            self.setImage(original.image(alpha: 0.7), for: .normal)
-        } else {
-            self.setImage(original.image(alpha: 0.3), for: .normal)
-        }
-        self.setImage(image.withRenderingMode(.alwaysOriginal), for: .highlighted)
-        if let imageView {
-            imageView.contentMode = .scaleAspectFill
-            imageView.layer.cornerRadius = imageView.layer.bounds.height / 2
-            imageView.clipsToBounds = true
-        }
     }
 }
 

@@ -45,7 +45,7 @@
             static let flagSize: CGFloat = 40
             static let badgeSize: CGFloat = 12
             static let favoriteSize = CGSize(width: 8, height: 7)
-            /// Where the UIKit tiles put the heart: on the flag's right edge, a little below its middle.
+            /// Where the heart goes: on the flag's right edge, a little below its middle.
             static let favoriteOffset = CGSize(width: 20, height: 2)
             static let onlineOpacity: CGFloat = 0.7
             static let offlineOpacity: CGFloat = 0.3
@@ -114,7 +114,7 @@
                 .clipShape(Circle())
         }
 
-        /// Dimmed flags, brought to full colour while pressed, as the UIKit tiles did.
+        /// Dimmed flags, brought to full colour while pressed.
         private struct FlagButtonStyle: ButtonStyle {
             let isOffline: Bool
 

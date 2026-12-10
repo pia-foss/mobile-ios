@@ -41,7 +41,7 @@
             }
         }
 
-        @Test("Tiles keep the identifiers of the UIKit cells the E2E tests look up")
+        @Test("Tiles keep the identifiers the E2E tests look up")
         func accessibilityIdentifiers() {
             #expect(AvailableTiles.region.accessibilityIdentifier == A11y.Tiles.regionCell)
             #expect(AvailableTiles.quickConnect.accessibilityIdentifier == A11y.Tiles.quickConnectCell)
