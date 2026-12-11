@@ -34,10 +34,19 @@ extension ClientPreferencesTests {
             #expect(TrustedNetworkUtils.isTrustedNetwork(ssid: nil, isOnWiFi: false, hasCellular: true))
         }
 
-        @Test func offWiFiWithoutCellularIsNeverTrusted() {
+        @Test func offWiFiWithoutCellularFollowsEthernetRule() {
+            applyRules(protectedWiFi: .alwaysConnect, cellular: .alwaysConnect, ethernet: .alwaysDisconnect)
+            defer { resetRules() }
+
+            #expect(TrustedNetworkUtils.isTrustedNetwork(ssid: nil, isOnWiFi: false, hasCellular: false))
+            #expect(!TrustedNetworkUtils.isTrustedNetwork(ssid: nil, isOnWiFi: true, hasCellular: false))
+        }
+
+        @Test func offWiFiWithoutCellularIgnoresCellularRule() {
             applyRules(protectedWiFi: .alwaysDisconnect, cellular: .alwaysDisconnect)
             defer { resetRules() }
 
+            // No Ethernet rule stored: Ethernet connects, as on installs from before the rule existed
             #expect(!TrustedNetworkUtils.isTrustedNetwork(ssid: nil, isOnWiFi: false, hasCellular: false))
             #expect(TrustedNetworkUtils.isTrustedNetwork(ssid: nil, isOnWiFi: true, hasCellular: false))
         }
@@ -61,6 +70,7 @@ extension ClientPreferencesTests {
         private func applyRules(
             protectedWiFi: NMTRules,
             cellular: NMTRules,
+            ethernet: NMTRules? = nil,
             ssidRules: [String: NMTRules] = [:],
             enabled: Bool = true
         ) {
@@ -71,6 +81,7 @@ extension ClientPreferencesTests {
                 NMTType.openWiFi.rawValue: NMTRules.alwaysConnect.rawValue,
                 NMTType.cellular.rawValue: cellular.rawValue
             ]
+            preferences.nmtGenericRules[NMTType.ethernet.rawValue] = ethernet?.rawValue
             preferences.nmtTrustedNetworkRules = ssidRules.mapValues(\.rawValue)
             preferences.commit()
         }

@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "WiFi pública";
 "network.management.tool.secure.wifi" = "Wifi segura";
+"network.management.tool.wifi" = "Wifi";
 "network.management.tool.mobile.data" = "Datos móviles";
+"network.management.tool.ethernet" = "Ethernet";
 "network.management.tool.always.connect" = "Conectar VPN siempre";
 "network.management.tool.always.disconnect" = "Desconectar VPN siempre";
 "network.management.tool.retain.state" = "Conservar el estado del VPN";

@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "Åben wifi";
 "network.management.tool.secure.wifi" = "Sikker wifi";
+"network.management.tool.wifi" = "Wifi";
 "network.management.tool.mobile.data" = "Mobildata";
+"network.management.tool.ethernet" = "Ethernet";
 "network.management.tool.always.connect" = "Forbind altid VPN";
 "network.management.tool.always.disconnect" = "Afbryd altid VPN";
 "network.management.tool.retain.state" = "Bevar VPN-tilstand";

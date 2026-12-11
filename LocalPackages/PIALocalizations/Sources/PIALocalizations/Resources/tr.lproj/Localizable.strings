@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "Açık WiFi";
 "network.management.tool.secure.wifi" = "WiFi'ı Koru";
+"network.management.tool.wifi" = "WiFi";
 "network.management.tool.mobile.data" = "Mobil veri";
+"network.management.tool.ethernet" = "Ethernet";
 "network.management.tool.always.connect" = "Her zaman VPN bağlantısı yap";
 "network.management.tool.always.disconnect" = "Her zaman VPN bağlantısını kes";
 "network.management.tool.retain.state" = "VPN Durumunu Koru";

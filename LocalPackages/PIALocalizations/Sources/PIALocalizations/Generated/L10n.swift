@@ -564,8 +564,12 @@ public enum L10n {
         public static let alert = L10n.tr("Localizable", "network.management.tool.alert", fallback: "Your automation settings are configured to keep the VPN disconnected under the current network conditions.")
         /// Disable Automation
         public static let disable = L10n.tr("Localizable", "network.management.tool.disable", fallback: "Disable Automation")
+        /// Ethernet
+        public static let ethernet = L10n.tr("Localizable", "network.management.tool.ethernet", fallback: "Ethernet")
         /// Manage Automation
         public static let title = L10n.tr("Localizable", "network.management.tool.title", fallback: "Manage Automation")
+        /// WiFi
+        public static let wifi = L10n.tr("Localizable", "network.management.tool.wifi", fallback: "WiFi")
         public enum Add {
           /// Add new rule
           public static let rule = L10n.tr("Localizable", "network.management.tool.add.rule", fallback: "Add new rule")

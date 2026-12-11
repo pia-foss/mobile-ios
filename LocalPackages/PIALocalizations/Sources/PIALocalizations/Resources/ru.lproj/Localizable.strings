@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "Открытая сеть WiFi";
 "network.management.tool.secure.wifi" = "Защищенная сеть WiFi";
+"network.management.tool.wifi" = "WiFi";
 "network.management.tool.mobile.data" = "Мобильная сеть";
+"network.management.tool.ethernet" = "Ethernet";
 "network.management.tool.always.connect" = "Всегда подключать VPN";
 "network.management.tool.always.disconnect" = "Всегда отключать VPN";
 "network.management.tool.retain.state" = "Сохранять статус VPN";
