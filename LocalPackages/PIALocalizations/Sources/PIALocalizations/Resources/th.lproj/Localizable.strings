@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "WiFi สาธารณะ";
 "network.management.tool.secure.wifi" = "WiFi ที่ปลอดภัย";
+"network.management.tool.wifi" = "WiFi";
 "network.management.tool.mobile.data" = "ข้อมูลมือถือ";
+"network.management.tool.ethernet" = "อีเทอร์เน็ต";
 "network.management.tool.always.connect" = "เชื่อมต่อ VPN ทุกครั้ง";
 "network.management.tool.always.disconnect" = "เลิกเชื่อมต่อ VPN ทุกครั้ง";
 "network.management.tool.retain.state" = "รักษาสถานะ VPN";

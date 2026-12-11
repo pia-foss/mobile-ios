@@ -1,4 +1,5 @@
 import PIALibrary
+import PIASettings
 import Testing
 
 @testable import PIA_VPN
@@ -28,14 +29,53 @@ extension ClientPreferencesTests {
             )
         }
 
-        @Test func macCatalystOnlyListsSecureWiFi() {
-            applyRules(networkRules: ["Office": .alwaysConnect])
+        @Test func macCatalystOnlyListsSecureWiFiAndEthernet() {
+            applyRules(networkRules: ["Office": .alwaysConnect], ethernet: .alwaysDisconnect)
             defer { resetRules() }
 
             let rules = NetworkManagementRules(isMacCatalyst: true)
 
-            #expect(rules.rules() == [.init(type: .protectedWiFi, ssid: nil, rule: .alwaysConnect)])
+            #expect(
+                rules.rules() == [
+                    .init(type: .protectedWiFi, ssid: nil, rule: .alwaysConnect),
+                    .init(type: .ethernet, ssid: nil, rule: .alwaysDisconnect)
+                ]
+            )
             #expect(!rules.canAddNetworks)
+        }
+
+        @Test func macCatalystWithoutAStoredEthernetRuleConnects() {
+            applyRules()
+            defer { resetRules() }
+
+            #expect(
+                NetworkManagementRules(isMacCatalyst: true).rules().last
+                    == .init(type: .ethernet, ssid: nil, rule: .alwaysConnect)
+            )
+        }
+
+        @Test func macCatalystShowsTheSecureWiFiRuleAsAnyWiFi() {
+            applyRules()
+            defer { resetRules() }
+
+            #expect(NetworkManagementRules(isMacCatalyst: true).settingsRules().map(\.network) == [.anyWiFi, .ethernet])
+            #expect(NetworkManagementRules(isMacCatalyst: false).settingsRules().map(\.network).contains(.secureWiFi))
+        }
+
+        @Test func savingAnyWiFiStoresTheSecureWiFiRule() {
+            applyRules()
+            defer { resetRules() }
+
+            NetworkManagementRules(isMacCatalyst: true).save(.alwaysDisconnect, for: .anyWiFi)
+
+            #expect(Client.preferences.nmtGenericRules[NMTType.protectedWiFi.rawValue] == NMTRules.alwaysDisconnect.rawValue)
+        }
+
+        @Test func ethernetIsNeverListedOnIPhone() {
+            applyRules(ethernet: .alwaysDisconnect)
+            defer { resetRules() }
+
+            #expect(!NetworkManagementRules(isMacCatalyst: false).rules().contains { $0.type == .ethernet })
         }
 
         @Test func availableNetworksSkipNetworksWithRulesAndAddTheCurrentOne() {
@@ -89,13 +129,18 @@ extension ClientPreferencesTests {
             #expect(Client.preferences.nmtTrustedNetworkRules.isEmpty)
         }
 
-        private func applyRules(networkRules: [String: NMTRules] = [:], availableNetworks: [String] = []) {
+        private func applyRules(
+            networkRules: [String: NMTRules] = [:],
+            availableNetworks: [String] = [],
+            ethernet: NMTRules? = nil
+        ) {
             let preferences = Client.preferences.editable()
             preferences.nmtGenericRules = [
                 NMTType.cellular.rawValue: NMTRules.retainState.rawValue,
                 NMTType.protectedWiFi.rawValue: NMTRules.alwaysConnect.rawValue,
                 NMTType.openWiFi.rawValue: NMTRules.alwaysDisconnect.rawValue
             ]
+            preferences.nmtGenericRules[NMTType.ethernet.rawValue] = ethernet?.rawValue
             preferences.nmtTrustedNetworkRules = networkRules.mapValues(\.rawValue)
             preferences.availableNetworks = availableNetworks
             preferences.commit()

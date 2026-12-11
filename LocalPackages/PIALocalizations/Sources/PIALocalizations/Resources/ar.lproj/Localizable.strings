@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "WiFi عامة";
 "network.management.tool.secure.wifi" = "تأمين WiFi";
+"network.management.tool.wifi" = "WiFi";
 "network.management.tool.mobile.data" = "بيانات الموبايل";
+"network.management.tool.ethernet" = "إيثرنت";
 "network.management.tool.always.connect" = "اتصال بـ VPN دائمًا";
 "network.management.tool.always.disconnect" = "قطع اتصال VPN دائمًا";
 "network.management.tool.retain.state" = "احتفاظ بحالة VPN";

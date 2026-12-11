@@ -27,6 +27,8 @@ public enum NMTType: String {
     case openWiFi
     case cellular
     case trustedNetwork
+    /// Wired networks, a Mac-only rule: macOS has no cellular
+    case ethernet
 
     public func order() -> Int {
         switch self {

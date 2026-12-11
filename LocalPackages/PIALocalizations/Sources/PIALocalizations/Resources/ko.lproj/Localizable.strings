@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "공개 WiFi";
 "network.management.tool.secure.wifi" = "안전한 WiFi";
+"network.management.tool.wifi" = "WiFi";
 "network.management.tool.mobile.data" = "모바일 데이터";
+"network.management.tool.ethernet" = "이더넷";
 "network.management.tool.always.connect" = "항상 VPN 연결";
 "network.management.tool.always.disconnect" = "항상 VPN 연결 해제";
 "network.management.tool.retain.state" = "VPN 상태 유지";

@@ -96,11 +96,11 @@ final class TrustedNetworksSettingsCoordinator: @MainActor FlowCoordinator {
 // MARK: - Trusted Networks mapping
 
 extension NetworkManagementRules {
-    fileprivate func settingsRules() -> [TrustedNetworksSettings.Rule] {
-        rules().compactMap(TrustedNetworksSettings.Rule.init)
+    func settingsRules() -> [TrustedNetworksSettings.Rule] {
+        rules().compactMap { TrustedNetworksSettings.Rule($0, isMacCatalyst: isMacCatalyst) }
     }
 
-    fileprivate func save(_ behavior: TrustedNetworksSettings.Behavior?, for network: TrustedNetworksSettings.Network) {
+    func save(_ behavior: TrustedNetworksSettings.Behavior?, for network: TrustedNetworksSettings.Network) {
         switch (network, behavior) {
         case (.custom(let ssid), let behavior?):
             setRule(behavior.rule, forNetwork: ssid)
@@ -117,12 +117,14 @@ extension NetworkManagementRules {
 }
 
 extension TrustedNetworksSettings.Rule {
-    fileprivate init?(_ rule: NetworkManagementRules.Rule) {
+    fileprivate init?(_ rule: NetworkManagementRules.Rule, isMacCatalyst: Bool) {
         let network: TrustedNetworksSettings.Network
         switch rule.type {
-        case .protectedWiFi: network = .secureWiFi
+        // macOS can't tell secure from open WiFi, so the rule covers every WiFi network there
+        case .protectedWiFi: network = isMacCatalyst ? .anyWiFi : .secureWiFi
         case .openWiFi: network = .openWiFi
         case .cellular: network = .mobileData
+        case .ethernet: network = .ethernet
         case .trustedNetwork:
             guard let ssid = rule.ssid else { return nil }
             network = .custom(ssid: ssid)
@@ -134,9 +136,10 @@ extension TrustedNetworksSettings.Rule {
 extension TrustedNetworksSettings.Network {
     fileprivate var type: NMTType? {
         switch self {
-        case .secureWiFi: .protectedWiFi
+        case .secureWiFi, .anyWiFi: .protectedWiFi
         case .openWiFi: .openWiFi
         case .mobileData: .cellular
+        case .ethernet: .ethernet
         case .custom: nil
         }
     }

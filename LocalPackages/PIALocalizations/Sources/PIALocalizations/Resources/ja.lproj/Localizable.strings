@@ -242,7 +242,9 @@
 
 "network.management.tool.open.wifi" = "オープン状態のWiFi";
 "network.management.tool.secure.wifi" = "安全なWiFi";
+"network.management.tool.wifi" = "WiFi";
 "network.management.tool.mobile.data" = "モバイルデータ";
+"network.management.tool.ethernet" = "イーサネット";
 "network.management.tool.always.connect" = "常にVPNを接続する";
 "network.management.tool.always.disconnect" = "常にVPNを切断する";
 "network.management.tool.retain.state" = "VPN状態を保持する";
