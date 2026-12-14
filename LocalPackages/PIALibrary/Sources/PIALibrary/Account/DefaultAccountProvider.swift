@@ -728,17 +728,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
         return customWebServices ?? accessedWebServices
     }
 
-    public func isAPIEndpointAvailable(_ callback: LibraryCallback<Bool>?) {
-        Task { @MainActor in
-            switch await webServices.connectivityCheck() {
-            case .failure(let error):
-                DispatchQueue.main.async { callback?(false, error) }
-            case .success:
-                DispatchQueue.main.async { callback?(true, nil) }
-            }
-        }
-    }
-
     // MARK: Private
 
     /// :nodoc:

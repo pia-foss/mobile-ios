@@ -59,7 +59,6 @@ final class StubAccountProvider: AccountProvider {
     func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError> { .success([:]) }
     func purchase(plan: Plan) async -> Result<any InAppTransaction, ClientError> { .failure(.userCancelled) }
     func purchase(product: any InAppProduct) async -> Result<any InAppTransaction, ClientError> { .failure(.userCancelled) }
-    func isAPIEndpointAvailable(_ callback: LibraryCallback<Bool>?) { callback?(false, nil) }
     func restorePurchases() async -> Result<JWS, ClientError> { .failure(.userCancelled) }
     func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {}
     func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?) {}
