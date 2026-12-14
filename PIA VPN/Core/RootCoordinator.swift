@@ -44,7 +44,7 @@ final class RootCoordinator {
     private weak var window: UIWindow?
     private(set) var alertBanners: AlertBanners?
     private(set) var currentRoot: AppRoot?
-    private(set) var dashboardNavigationController: UINavigationController?
+    private var dashboardNavigationController: UINavigationController?
 
     /// The signup flow currently installed as the root, if any. Reached by the magic-link deep link.
     private(set) var signupCoordinator: SignupCoordinator?
@@ -52,21 +52,16 @@ final class RootCoordinator {
     private var forceUpdateSubscription: AnyCancellable?
     private var sideMenuCoordinator: SideMenuCoordinator?
     private var sideMenuSubscription: AnyCancellable?
+    private var dashboardCoordinator: DashboardCoordinator?
+    private var dashboardSubscription: AnyCancellable?
 
-    var dashboard: DashboardViewController? {
-        dashboardNavigationController?.viewControllers.first as? DashboardViewController
+    var dashboard: DashboardRouting? {
+        dashboardCoordinator
     }
 
     func install(in window: UIWindow) {
         self.window = window
         observeForceUpdate()
-        // The storyboard auto-loads a UINavigationController(Dashboard) as the initial root.
-        // Reuse it when we end up in `.main` so we don't double-instantiate.
-        if let initialNav = window.rootViewController as? UINavigationController,
-            initialNav.viewControllers.first is DashboardViewController
-        {
-            self.dashboardNavigationController = initialNav
-        }
         configureMacCatalystWindow(for: window)
         if let windowScene = window.windowScene {
             alertBanners = AlertBanners(windowScene: windowScene)
@@ -114,6 +109,8 @@ final class RootCoordinator {
             newRoot = makeConsentRoot()
         case .login:
             dashboardNavigationController = nil
+            dashboardCoordinator = nil
+            dashboardSubscription = nil
             sideMenuCoordinator = nil
             sideMenuSubscription = nil
             newRoot = makeLoginRoot()
@@ -151,7 +148,7 @@ final class RootCoordinator {
     }
 
     private func makeMainRoot() -> UIViewController {
-        let dashboardNav = dashboardNavigationController ?? Self.instantiateDashboardNavigationController()
+        let dashboardNav = dashboardNavigationController ?? makeDashboardNavigationController()
         self.dashboardNavigationController = dashboardNav
 
         let split = AdaptiveSplitViewController(style: .doubleColumn)
@@ -222,12 +219,17 @@ final class RootCoordinator {
         return coordinator.rootViewController
     }
 
-    private static func instantiateDashboardNavigationController() -> UINavigationController {
-        let storyboard = UIStoryboard(name: "Main", bundle: nil)
-        guard let nav = storyboard.instantiateViewController(withIdentifier: "DashboardNavigationController") as? UINavigationController else {
-            fatalError("Storyboard 'Main' is missing the 'DashboardNavigationController' identifier")
-        }
-        return nav
+    private func makeDashboardNavigationController() -> UINavigationController {
+        let coordinator = DashboardCoordinator()
+        dashboardSubscription = coordinator.output
+            .sink { [weak self] output in
+                switch output {
+                case .loggedOut: self?.setRoot(.login)
+                }
+            }
+        coordinator.start()
+        dashboardCoordinator = coordinator
+        return coordinator.navigationController
     }
 
     /// Returns the topmost view controller suitable for presenting alerts / modals,

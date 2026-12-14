@@ -31,11 +31,6 @@
     public struct FavoriteServersTileView: View {
         @StateObject private var store: FavoriteServersTileStore
 
-        private enum Metrics {
-            static let horizontalPadding: CGFloat = 25
-            static let verticalPadding: CGFloat = 15
-        }
-
         public init(dependencies: FavoriteServersTile.Dependencies) {
             // Inside the autoclosure, so the Keychain is only read when the store is first made, not on
             // every redraw of the dashboard.
@@ -53,20 +48,11 @@
 
         public var body: some View {
             let favorites = store.state.favorites
-            VStack(alignment: .leading, spacing: ServerSlot.Metrics.titleSpacing) {
-                Text(L10n.Tiles.Favorite.Servers.title.uppercased())
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-
-                HStack(alignment: .top, spacing: ServerSlot.Metrics.slotSpacing) {
-                    ForEach(0..<FavoriteServersTile.maxServers, id: \.self) { index in
-                        slot(index < favorites.count ? favorites[index] : nil)
-                            .frame(maxWidth: .infinity)
-                    }
+            TileLayout(title: L10n.Tiles.Favorite.Servers.title, position: .centered) {
+                ServerSlot.Row(count: FavoriteServersTile.maxServers) { index in
+                    slot(index < favorites.count ? favorites[index] : nil)
                 }
             }
-            .padding(.horizontal, Metrics.horizontalPadding)
-            .padding(.vertical, Metrics.verticalPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(A11y.Tiles.favoriteServers)
             .onAppear { store.send(.onAppear) }

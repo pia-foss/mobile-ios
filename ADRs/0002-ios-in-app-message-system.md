@@ -26,8 +26,8 @@ Messages are created locally and posted via `MessagesManager.shared.postSystemMe
 Message created
   -> MessagesManager.shared.postSystemMessage(message:)
     -> Posts .PIAUpdateFixedTiles notification
-      -> DashboardViewController reloads section 0
-        -> MessagesTile renders the message
+      -> the dashboard store's fixed tile stream reloads the fixed tile (Dashboard+Live.swift)
+        -> MessageTileView renders the message
 ```
 
 ### Data Model
@@ -77,9 +77,8 @@ If a message is available, it replaces the feedback/rating tile in the fixed til
 | **MessagesManager** | `PIA VPN/Core/Messages/MessagesManager.swift` |
 | **MessagesCommands** | `PIA VPN/Core/Messages/MessagesCommands.swift` |
 | **InAppMessage model** | `LocalPackages/PIALibrary/Sources/PIALibrary/WebServices/InAppMessage.swift` |
-| **MessagesTile** | `PIA VPN/Core/Tiles/MessagesTile.swift` |
-| **MessagesTile XIB** | `PIA VPN/Core/Tiles/MessagesTile.xib` |
-| **DashboardViewController** | `PIA VPN/UI/Dashboard/DashboardViewController.swift` |
+| **MessageTileView** | `LocalPackages/PIADashboard/Sources/PIADashboard/Tiles/Messages/` |
+| **DashboardCoordinator** | `PIA VPN/UI/Dashboard/DashboardCoordinator.swift` |
 
 ## Consequences
 

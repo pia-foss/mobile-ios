@@ -31,8 +31,6 @@
         @StateObject private var store: IPTileStore
 
         private enum Metrics {
-            static let horizontalPadding: CGFloat = 25
-            static let arrowSpacing: CGFloat = 10
             static let arrowSize = CGSize(width: 10, height: 20)
         }
 
@@ -48,29 +46,28 @@
         }
 
         public var body: some View {
-            HStack(spacing: 0) {
-                address(title: "IP", value: store.state.addresses.publicIP, identifier: A11y.Tiles.publicIP)
-                    .padding(.leading, Metrics.horizontalPadding)
-                    .padding(.trailing, Metrics.arrowSpacing)
-
-                Image(decorative: Asset.Piax.Tiles.ipTriangle)
-                    .resizable()
-                    .frame(width: Metrics.arrowSize.width, height: Metrics.arrowSize.height)
-
-                address(title: "VPN IP", value: store.state.addresses.vpnIP, identifier: A11y.Tiles.vpnIP)
-                    .padding(.leading, Metrics.horizontalPadding)
-                    .padding(.trailing, Metrics.horizontalPadding)
+            // The two addresses' captions stand in for a title, so they line up with the other tiles' titles.
+            TileLayout(title: nil) {
+                TileColumns {
+                    address(title: "IP", value: store.state.addresses.publicIP, identifier: A11y.Tiles.publicIP)
+                } trailing: {
+                    address(title: "VPN IP", value: store.state.addresses.vpnIP, identifier: A11y.Tiles.vpnIP)
+                }
+                .overlay(alignment: .top) {
+                    Image(decorative: Asset.Piax.Tiles.ipTriangle)
+                        .resizable()
+                        .frame(width: Metrics.arrowSize.width, height: Metrics.arrowSize.height)
+                        .padding(.top, TileMetrics.iconRowHeight / 2)
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(A11y.Tiles.ip)
             .onAppear { store.send(.onAppear) }
         }
 
         private func address(title: String, value: String?, identifier: String) -> some View {
-            VStack(alignment: .leading, spacing: PIASpacing.s4) {
-                Text(title)
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
+            VStack(alignment: .leading, spacing: TileMetrics.titleSpacing) {
+                TileTitle(title)
                 Text(value ?? "---")
                     .typography(.body2, color: .pia.onSurface)
                     .lineLimit(3)
@@ -78,7 +75,6 @@
                     .accessibilityLabel(value ?? L10n.Global.empty)
                     .accessibilityIdentifier(identifier)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

@@ -160,7 +160,8 @@ extension Bootstrapper {
                         return
                     }
 
-                    self.reconnectAfterCleanup()
+                    // `group.notify(queue: .main)`.
+                    MainActor.assumeIsolated { self.reconnectAfterCleanup() }
                 }
             }
         }
@@ -169,12 +170,13 @@ extension Bootstrapper {
     /// Reconnects once the tunnel can authenticate. A Dedicated IP server cached by a build before
     /// 3.36 keeps its token but not `dipUsername`, the WireGuard credential, until the first server
     /// download maps it again. Connecting before that fails ahead of the VPN permission prompt.
+    @MainActor
     private func reconnectAfterCleanup() {
         let targetServer = try? Client.providers.serverProvider.targetServer
         if let targetServer, targetServer.dipToken != nil, targetServer.dipUsername?.isEmpty ?? true {
             log.info("cleanupLegacyVPNProfiles: waiting for the server list to restore the Dedicated IP credentials")
 
-            let dashboard = DashboardViewController.instanceInNavigationStack()
+            let dashboard = RootCoordinator.shared.dashboard
             dashboard?.showLoadingAnimation()
 
             // The loading locks the UI: release it if the server list is slow, the reconnect keeps waiting.

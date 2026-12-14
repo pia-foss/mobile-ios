@@ -138,7 +138,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didRegister notificationSettings: UIUserNotificationSettings) {
         log.debug("Registered user notification settings: \(notificationSettings) (\(notificationSettings.types))");
 
-        guard (!AppPreferences.shared.didAskToEnableNotifications && (notificationSettings.types == .none)) else {
+        guard (!AppPreferences.shared.didAskToEnableNotifications && notificationSettings.types.isEmpty) else {
             return
         }
 

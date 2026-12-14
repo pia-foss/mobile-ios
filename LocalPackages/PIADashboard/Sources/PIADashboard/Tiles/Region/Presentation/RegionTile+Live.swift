@@ -26,7 +26,7 @@
     extension RegionTile.Dependencies {
 
         @MainActor
-        public static func live(openRegionList: @MainActor @escaping () -> Void) -> Self {
+        static func live(openRegionList: @MainActor @escaping () -> Void) -> Self {
             Self(
                 currentConnection: {
                     let vpn = Client.providers.vpnProvider

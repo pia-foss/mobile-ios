@@ -137,6 +137,10 @@ public extension Color {
         /// #037900
         public static let onSuccessContainer = Color(.Fixed.onSuccessContainer)
 
+        /// #56B14D, the same in both colour schemes. Brand artwork only, such as the promo offer's shapes; not
+        /// for text or controls.
+        public static let brandGreen = Color(.Fixed.brandGreen)
+
         /// Start: #4CB649 / End: #5DD5FA
         public static let surfaceStatusConnected = PIAGradient(
             start: Color(.Fixed.Gradient.SurfaceStatusConnected.start),

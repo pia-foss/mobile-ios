@@ -42,7 +42,7 @@ embeds the split:
 
 - On iPhone it forces a **regular** horizontal size class on the split.
 - It pushes the window's **real** size class back onto both columns. Without that, screens that
-  read it, such as `ModalNavigationSegue` choosing a form sheet over full screen, would change
+  read it, such as `ModalPresentation` choosing a form sheet over full screen, would change
   their layout and presentation.
 
 It uses `traitOverrides` on iOS 17+ and `setOverrideTraitCollection(_:forChild:)` before that.

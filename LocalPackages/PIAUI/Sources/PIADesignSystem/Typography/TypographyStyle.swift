@@ -33,6 +33,9 @@ import SwiftUI
 /// Text("Section").typography(.title2)
 /// ```
 public enum TypographyStyle {
+    /// SF Pro Bold, 38pt, line height 46pt. A display figure, such as the promo offer's day count.
+    case display1
+
     /// SF Pro Bold, 22pt, line height 28pt
     case title1
 
@@ -79,6 +82,7 @@ extension TypographyStyle {
     /// Font size in points
     var fontSize: CGFloat {
         switch self {
+        case .display1: 38
         case .title1: 22
         case .title2: 20
         case .title3: 20
@@ -98,6 +102,7 @@ extension TypographyStyle {
     /// Line height in points
     var lineHeight: CGFloat {
         switch self {
+        case .display1: 46
         case .title1: 28
         case .title2: 25
         case .title3: 25
@@ -117,7 +122,7 @@ extension TypographyStyle {
     /// Font weight for this typography style (used for Dynamic Type scaling)
     var fontWeight: Font.Weight {
         switch self {
-        case .title1:
+        case .display1, .title1:
             .bold
         case .title2, .subtitle1, .subtitle2, .subtitle3:
             .semibold

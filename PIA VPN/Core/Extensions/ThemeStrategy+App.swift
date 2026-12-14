@@ -51,11 +51,6 @@ private struct LightThemeStrategy: ThemeStrategy {
         guard let navigationBar = viewController.navigationController?.navigationBar else {
             return
         }
-        if let _ = viewController as? DashboardViewController {
-            theme.applyLightNavigationBar(navigationBar)
-            return
-        }
-
         if viewController is BrandableNavigationBar {
             theme.applyLightBrandLogoNavigationBar(navigationBar)
         } else {

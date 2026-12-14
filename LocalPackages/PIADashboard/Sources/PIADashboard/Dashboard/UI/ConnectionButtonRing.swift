@@ -26,8 +26,7 @@
     /// Where the connection button's coloured ring is drawn at a given moment: the part of the circle
     /// between `start` and `end` (0 is 12 o'clock, going clockwise), at `opacity`.
     ///
-    /// The timings are those of the UIKit `PIAConnectionButton`'s Core Animation group, so the two
-    /// buttons move the same way.
+    /// The timings are those of the original button's Core Animation group, so the ring moves as it always has.
     struct ConnectionButtonRing: Equatable {
         var start: CGFloat
         var end: CGFloat

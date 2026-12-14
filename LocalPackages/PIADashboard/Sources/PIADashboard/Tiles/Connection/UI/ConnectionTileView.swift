@@ -32,10 +32,6 @@
         @StateObject private var store: ConnectionTileStore
 
         private enum Metrics {
-            static let horizontalPadding: CGFloat = 25
-            static let verticalPadding: CGFloat = 15
-            static let titleSpacing: CGFloat = 10
-            static let columnSpacing: CGFloat = 10
             static let rowSpacing: CGFloat = 10
             static let iconSpacing: CGFloat = 5
             static let iconSize: CGFloat = 20
@@ -56,29 +52,21 @@
 
         public var body: some View {
             let details = store.state.details
-            VStack(alignment: .leading, spacing: Metrics.titleSpacing) {
-                Text(L10n.Settings.Connection.title.uppercased())
-                    .typography(.caption1, color: .pia.onSurfaceContainerSecondary)
-
-                HStack(alignment: .top, spacing: Metrics.columnSpacing) {
+            TileLayout(title: L10n.Settings.Connection.title, position: .centered) {
+                TileColumns {
                     VStack(alignment: .leading, spacing: Metrics.rowSpacing) {
                         row(icon: Asset.Piax.Tiles.ConnectionTile.iconProtocol, value: details.vpnProtocol)
                         row(icon: Asset.Piax.Tiles.ConnectionTile.iconPort, value: details.port)
                         row(icon: Asset.Piax.Tiles.ConnectionTile.iconAuthentication, value: details.authentication)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
+                } trailing: {
                     VStack(alignment: .leading, spacing: Metrics.rowSpacing) {
                         row(icon: Asset.Piax.Tiles.ConnectionTile.iconSocket, value: details.transport)
                         row(icon: Asset.Piax.Tiles.ConnectionTile.iconEncryption, value: details.encryption)
                         row(icon: Asset.Piax.Tiles.ConnectionTile.iconHandshake, value: details.handshake)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.horizontal, Metrics.horizontalPadding)
-            .padding(.vertical, Metrics.verticalPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(A11y.Tiles.connection)
             .onAppear { store.send(.onAppear) }

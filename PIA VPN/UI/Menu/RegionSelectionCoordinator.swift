@@ -61,7 +61,7 @@ final class RegionSelectionCoordinator: @MainActor FlowCoordinator {
             self?.subject.send(completion: .finished)
         }
         self.host = host
-        ModalNavigationSegue.configureAndPresent(modal: host, from: presenter, animated: animated)
+        ModalPresentation.configureAndPresent(modal: host, from: presenter, animated: animated)
     }
 
     @MainActor

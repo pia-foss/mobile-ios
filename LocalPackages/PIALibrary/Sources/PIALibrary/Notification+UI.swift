@@ -32,9 +32,6 @@ public extension Notification.Name {
     /// Posted following a theme switch.
     static let PIAThemeDidChange = Notification.Name("PIAThemeDidChange")
 
-    /// Reload the tiles.
-    static let PIATilesDidChange = Notification.Name("PIATilesDidChange")
-
     /// Reload the tiles with animation.
     static let PIAUpdateFixedTiles = Notification.Name("PIAUpdateFixedTiles")
 

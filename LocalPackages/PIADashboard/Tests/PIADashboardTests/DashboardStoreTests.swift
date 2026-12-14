@@ -49,7 +49,10 @@
             spy.fixedTile = .feedback
 
             sut.send(.onAppear)
-            #expect(try #require(await sut.receive()) == .fixedTileChanged(.feedback))
+            // The connection is read on appear too, from its own stream.
+            let first = try #require(await sut.receive())
+            let second = try #require(await sut.receive())
+            #expect([first, second].contains(.fixedTileChanged(.feedback)))
             #expect(sut.state.fixedTile == .feedback)
 
             spy.fixedTile = nil
@@ -174,7 +177,7 @@
 
         // MARK: Tile outputs
 
-        @Test("A server picked on the Favorite Servers tile goes to the host")
+        @Test("A server picked on the Favorite Servers tile connects to it")
         func favoriteServerSelected() async {
             let sut = makeStore()
             let server = makeServer("Germany", country: "DE")
@@ -182,10 +185,11 @@
             sut.send(.favoriteServers(.selectServer(server)))
             await sut.finish()
 
-            #expect(spy.emittedOutputs == [.selectServer(server)])
+            #expect(spy.connectionCalls == [.connectTo(server)])
+            #expect(spy.emittedOutputs.isEmpty)
         }
 
-        @Test("A server picked on the Quick Connect tile goes to the host")
+        @Test("A server picked on the Quick Connect tile connects to it")
         func quickConnectServerSelected() async {
             let sut = makeStore()
             let server = makeServer("Japan", country: "JP")
@@ -193,7 +197,8 @@
             sut.send(.quickConnect(.selectServer(server)))
             await sut.finish()
 
-            #expect(spy.emittedOutputs == [.selectServer(server)])
+            #expect(spy.connectionCalls == [.connectTo(server)])
+            #expect(spy.emittedOutputs.isEmpty)
         }
 
         @Test("A switched quick setting goes to the host")
@@ -204,6 +209,20 @@
             await sut.finish()
 
             #expect(spy.emittedOutputs == [.quickSettings(.killSwitchChanged(isEnabled: true))])
+        }
+
+        // MARK: Menu
+
+        @Test("The menu button asks the host to toggle the side menu, except while editing")
+        func menuTapped() async {
+            let sut = makeStore()
+
+            sut.send(.menuTapped)
+            sut.send(.editTapped)
+            sut.send(.menuTapped)
+            await sut.finish()
+
+            #expect(spy.emittedOutputs == [.toggleMenu])
         }
 
         // MARK: Region

@@ -53,16 +53,8 @@ extension Notification.Name {
     public static let PIASettingsHaveChanged = Notification.Name("PIASettingsHaveChanged")
     public static let PIAQuickSettingsHaveChanged = Notification.Name("PIAQuickSettingsHaveChanged")
 
-    /// Automation was switched on while the kill switch is off: ask to enable the kill switch first.
-    public static let PIAAutomationRequiresKillSwitch = Notification.Name("PIAAutomationRequiresKillSwitch")
-    /// The kill switch was switched off while Automation is on: confirm turning both off.
-    public static let PIAKillSwitchDisableNeedsConfirmation = Notification.Name("PIAKillSwitchDisableNeedsConfirmation")
-
     public static let PIADIPRegionExpiring = Notification.Name("PIADIPRegionExpiring")
     public static let PIADIPCheckIP = Notification.Name("PIADIPCheckIP")
-
-    /// Request the dashboard to dismiss any modally presented view controller.
-    public static let PIADashboardShouldDismissModal = Notification.Name("PIADashboardShouldDismissModal")
 }
 
 extension NotificationKey {

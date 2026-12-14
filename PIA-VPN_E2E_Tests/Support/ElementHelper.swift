@@ -34,8 +34,10 @@ extension XCUIApplication {
         return otherElements[id]
     }
 
+    /// The dashboard tiles are SwiftUI list rows: the row is a cell without the identifier, and the identifier
+    /// sits on the container inside. Matching at any level finds it.
     func cell(with id: String) -> XCUIElement {
-        return cells[id]
+        return descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
     func searchField(with id: String) -> XCUIElement {

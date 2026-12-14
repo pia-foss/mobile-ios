@@ -22,6 +22,8 @@ class QuickSettingsTests: BaseTest {
     // MARK: - Quick settings items displayed on home screen
 
     func testShowsEveryShortcut() {
+        // The tile can be below the fold, and the dashboard list only builds the rows near the screen.
+        XCTAssertTrue(app.scrollToElement(app.quickSettingsButton), "Quick Settings tile not found")
         XCTAssertTrue(app.privateBrowserButton.waitForExistence(timeout: app.defaultTimeout))
         XCTAssertTrue(
             app.enableVPNKillSwitchButton.waitForExistence(timeout: app.defaultTimeout)

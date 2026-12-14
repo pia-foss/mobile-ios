@@ -24,7 +24,7 @@ import Foundation
 import NetworkExtension
 
 /// The status of a VPN connection.
-public enum VPNStatus: String {
+public enum VPNStatus: String, Sendable {
 
     /// The VPN is establishing a connection.
     case connecting

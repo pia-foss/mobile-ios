@@ -69,6 +69,14 @@ struct TypographyPreview: View {
                 // Typography rows
                 VStack(spacing: 40) {
                     TypographyRow(
+                        label: "Display 1",
+                        example: "7 days",
+                        style: .display1,
+                        currentUse: "Promo offer day count",
+                        adaptedFrom: "Baloo Tamma 2 Bold, which the app does not ship"
+                    )
+
+                    TypographyRow(
                         label: "Title 1",
                         example: "In another moment down went Alice after it",
                         style: .title1,

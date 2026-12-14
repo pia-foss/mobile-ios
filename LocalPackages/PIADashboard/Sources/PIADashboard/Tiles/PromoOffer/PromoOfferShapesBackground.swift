@@ -25,8 +25,8 @@ public struct PromoOfferShapesBackground: View {
         self.placement = placement
     }
 
-    /// Not one of the semantic colour tokens, and deliberately the same in both colour schemes.
-    private static let brandGreen = Color(red: 0x56 / 255, green: 0xB1 / 255, blue: 0x4D / 255)
+    /// Deliberately the same in both colour schemes.
+    private static let brandGreen = Color.pia.brandGreen
 
     public var body: some View {
         Group {

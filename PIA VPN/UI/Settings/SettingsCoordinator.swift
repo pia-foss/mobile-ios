@@ -67,7 +67,7 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
             }
         }
         self.host = host
-        ModalNavigationSegue.configureAndPresent(modal: host, from: presenter)
+        ModalPresentation.configureAndPresent(modal: host, from: presenter)
     }
 
     // MARK: Navigation

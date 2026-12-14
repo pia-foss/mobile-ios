@@ -51,6 +51,6 @@ class ModalCoordinator<Content: ViewWithTitle>: @MainActor FlowCoordinator {
             return
         }
 
-        ModalNavigationSegue.configureAndPresent(modal: host, from: presenter)
+        ModalPresentation.configureAndPresent(modal: host, from: presenter)
     }
 }
