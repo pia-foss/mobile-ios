@@ -85,7 +85,7 @@ enum NavigationBarStyle {
     static func styleBranded(_ viewController: UIViewController) {
         viewController.navigationItem.titleView = NavigationLogoView(logo: Asset.navLogo.image)
         if let navigationBar = viewController.navigationController?.navigationBar {
-            navigationBar.tintColor = .black
+            navigationBar.tintColor = foreground
             navigationBar.setBackgroundAppearenceColor(background)
         }
         viewController.setNeedsStatusBarAppearanceUpdate()
