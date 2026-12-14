@@ -17,7 +17,7 @@ extension XCUIApplication {
     var emptyTokenErrorMessage: XCUIElement { staticText(with: emptyTokenErrorString) }
     var invalidTokenErrorString: String { getString(key: "settings.dedicatedip.alert.failure.message", comment: "Your token is either invalid or has expired.") }
     var invalidTokenErrorMessage: XCUIElement { staticText(with: invalidTokenErrorString) }
-    var activeDIPString: String { getString(key: "settings.dedicatedip.alert.success.message", comment: "Your Dedicated IP it's now active.") }
+    var activeDIPString: String { getString(key: "settings.dedicatedip.alert.success.message", comment: "Your Dedicated IP is now active.") }
     var activeDIPMessage: XCUIElement { staticText(with: activeDIPString) }
     var deleteDIPButtonString: String { getString(key: "settings.dedicatedip.stats.delete.button", comment: "Delete Dedicated IP") }
     var deleteDedicatedIPButton: XCUIElement { button(with: deleteDIPButtonString) }

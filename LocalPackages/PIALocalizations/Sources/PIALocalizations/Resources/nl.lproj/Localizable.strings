@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "VPN-verbinding altijd verbreken";
 "network.management.tool.retain.state" = "VPN-status behouden";
 "network.management.tool.add.rule" = "Nieuwe regel toevoegen";
-"network.management.tool.choose.wifi" = "Kies een wifi-netwerk om een nieuwe regel toe te voegen. ";
+"network.management.tool.choose.wifi" = "Kies een wifi-netwerk om een nieuwe regel toe te voegen.";
 "network.management.tool.title" = "Automatisering beheren";
 "network.management.tool.alert" = "Uw automatiseringsinstellingen zijn zo geconfigureerd dat de VPN onder de huidige netwerkomstandigheden uitgeschakeld blijft.";
 "network.management.tool.disable" = "Automatisering uitschakelen";

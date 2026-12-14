@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "Her zaman VPN bağlantısını kes";
 "network.management.tool.retain.state" = "VPN Durumunu Koru";
 "network.management.tool.add.rule" = "Yeni kural ekle";
-"network.management.tool.choose.wifi" = "Yeni bir kural eklemek için bir WiFi ağı seçin. ";
+"network.management.tool.choose.wifi" = "Yeni bir kural eklemek için bir WiFi ağı seçin.";
 "network.management.tool.title" = "Otomasyonu Yönet";
 "network.management.tool.alert" = "Otomasyon ayarlarınız, geçerli ağ koşulları altında VPN'i devre dışı tutmanız için ayarlanmıştır.";
 "network.management.tool.disable" = "Otomasyonu Devre Dışı Bırak";

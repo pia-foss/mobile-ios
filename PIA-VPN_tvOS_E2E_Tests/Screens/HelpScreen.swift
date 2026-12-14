@@ -16,7 +16,7 @@ extension XCUIApplication {
     var aboutTitleString: String { getString(key: "menu.item.about", comment: "About") }
     var aboutButton: XCUIElement { button(with: aboutTitleString) }
     var helpImprovePIAButton: XCUIElement { findElementWithPartialText(partialText: helpImprovePIAString, elementType: .button)! }
-    var supportQRMessageString: String { getString(key: "help_menu.contact_support.qr_code.message", comment: "Scan the QR code to get in touch to our Support Team.") }
+    var supportQRMessageString: String { getString(key: "help_menu.contact_support.qr_code.message", comment: "Scan the QR code to get in touch with our Support Team.") }
     var scanQRCodeContactUsMessage: XCUIElement { staticText(with: supportQRMessageString) }
     var aboutTitle: XCUIElement { staticText(with: aboutTitleString) }
     var privacyPolicyButtonString: String { getString(key: "help_menu.about_options.privacy_policy.title", comment: "Privacy Policy") }

@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "Всегда отключать VPN";
 "network.management.tool.retain.state" = "Сохранять статус VPN";
 "network.management.tool.add.rule" = "Добавить новое правило";
-"network.management.tool.choose.wifi" = "Выберите Wi-Fi сеть, чтобы добавить новое правило. ";
+"network.management.tool.choose.wifi" = "Выберите Wi-Fi сеть, чтобы добавить новое правило.";
 "network.management.tool.title" = "Настроить автоматизацию";
 "network.management.tool.alert" = "Ваши параметры автоматизации настроены на неподключение к VPN для данных условий сети.";
 "network.management.tool.disable" = "Отключить автоматизацию";

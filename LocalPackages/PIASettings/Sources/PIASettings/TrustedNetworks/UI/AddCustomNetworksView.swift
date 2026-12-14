@@ -37,7 +37,7 @@ public struct AddCustomNetworksView: View, ViewWithTitle {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 NMTDescription(
-                    text: L10n.Network.Management.Tool.Choose.wifi + L10n.Settings.Hotspothelper.Available.help
+                    text: L10n.Network.Management.Tool.Choose.wifi + " " + L10n.Settings.Hotspothelper.Available.help
                 )
 
                 LazyVStack(spacing: 1) {

@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "قطع اتصال VPN دائمًا";
 "network.management.tool.retain.state" = "احتفاظ بحالة VPN";
 "network.management.tool.add.rule" = "إضافة قاعدة جديدة";
-"network.management.tool.choose.wifi" = "اختر شبكة WiFi لإضافة قاعدة جديدة. ";
+"network.management.tool.choose.wifi" = "اختر شبكة WiFi لإضافة قاعدة جديدة.";
 "network.management.tool.title" = "أتمتة الإدارة";
 "network.management.tool.alert" = "تم تكوين إعدادات الأتمتة لإبقاء VPN غير متصلة في ظل ظروف الشبكة الحالية.";
 "network.management.tool.disable" = "تعطيل الأتمتة";

@@ -11,7 +11,7 @@
 "global.clear" = "Löschen";
 "global.update" = "Aktualisieren";
 "global.edit" = "Bearbeiten";
-"global.unreachable" = "Keine Internet. Bitte überprüfen Sie Ihre Internetverbindung.";
+"global.unreachable" = "Keine Internetverbindung gefunden. Bitte überprüfen Sie Ihre Internetverbindung.";
 "global.enabled" = "Aktiviert";
 "global.disabled" = "Deaktiviert";
 "global.enable" = "Aktivieren";
@@ -29,11 +29,11 @@
 // NOTIFICATIONS
 
 "notifications.disabled.title" = "Benachrichtigungen deaktiviert";
-"notifications.disabled.message" = "Benachrichtigungen aktivieren, die dich vor dem Ablauf deines Abonnements warnen.";
+"notifications.disabled.message" = "Benachrichtigungen aktivieren, die Sie vor dem Ablauf Ihres Abonnements warnen.";
 "notifications.disabled.settings" = "Einstellungen";
 
 "expiration.title" = "Verlängerung";
-"expiration.message" = "Dein Abonnement endet bald. Verlängere deinen Schutz.";
+"expiration.message" = "Ihr Abonnement endet bald. Verlängern Sie Ihren Schutz.";
 
 
 // SHORTCUTS
@@ -53,7 +53,7 @@
 "menu.accessibility.item" = "Menü";
 "menu.accessibility.logged_as" = "Angemeldet als %@";
 "menu.expiration.expires_in" = "Abonnement läuft ab in";
-"menu.expiration.days" = "%d/Tag";
+"menu.expiration.days" = "%d Tagen";
 "menu.expiration.hours" = "%d Stunden";
 "menu.expiration.one_hour" = "1 Stunde";
 "menu.expiration.upgrade" = "KONTO HOCHSTUFEN";
@@ -62,17 +62,17 @@
 "menu.item.account" = "Konto";
 "menu.item.settings" = "Einstellungen";
 "menu.item.logout" = "Abmelden";
-"menu.item.web.privacy" = "Datenschutzrichtlinien";
+"menu.item.web.privacy" = "Datenschutzrichtlinie";
 "menu.item.web.home" = "Startseite";
 "menu.item.web.support" = "Unterstützung";
 
 "menu.logout.title" = "Abmelden";
-"menu.logout.message" = "Die Abmeldung deaktiviert das VPN und du bist nicht weiter geschützt.";
+"menu.logout.message" = "Die Abmeldung deaktiviert das VPN und Sie sind nicht weiter geschützt.";
 "menu.logout.confirm" = "Abmelden";
 
 "menu.renewal.title" = "Verlängerung";
 "menu.renewal.renew" = "Verlängern";
-"menu.renewal.message.website" = "Bitte erneuere dein Abonnement über unsere Website.";
+"menu.renewal.message.website" = "Bitte erneuern Sie Ihr Abonnement über unsere Website.";
 "menu.renewal.message.unavailable" = "Die Apple-Server sind momentan nicht verfügbar. Bitte später erneut versuchen.";
 
 // ACCOUNT
@@ -80,12 +80,12 @@
 "account.email.placeholder" = "E-Mail-Adresse";
 "account.username.caption" = "Benutzername";
 "account.restore.title" = "Nicht gutgeschriebenen Kauf wiederherstellen";
-"account.restore.description" = "Wenn du deinen Plan verlängert hast, aber in deinem Konto immer noch steht, dass es bald abläuft, kannst du die Verlängerung hier erneut starten. Dir wird während dieses Prozesses nichts in Rechnung gestellt.";
+"account.restore.description" = "Wenn Sie Ihren Plan verlängert haben, aber in Ihrem Konto immer noch steht, dass es bald abläuft, können Sie die Verlängerung hier erneut starten. Ihnen wird während dieses Prozesses nichts in Rechnung gestellt.";
 "account.restore.button" = "Käufe wiederherstellen";
 "account.restore.failure.title" = "Kauf wiederherstellen";
 "account.restore.failure.message" = "Es konnte kein geeignetes Abonnement gefunden werden, das verlängert werden könnte.";
-"account.expiry_date.information" = "Dein Tarif lauft am %@ ab.";
-"account.expiry_date.expired" = "Dein Tarif ist abgelaufen.";
+"account.expiry_date.information" = "Ihr Tarif läuft am %@ ab.";
+"account.expiry_date.expired" = "Ihr Tarif ist abgelaufen.";
 "account.subscriptions.message" = "Sie können Ihr Abonnement hier verwalten.";
 "account.subscriptions.linkMessage" = "hier.";
 "account.set.email.error" = "Fehler beim Hinzufügen der E-Mail. Bitte später erneut versuchen.";
@@ -94,7 +94,7 @@
 "account.subscriptions.yearly" = "Jahresabo";
 "account.subscriptions.monthly" = "Monatsabo";
 "account.subscriptions.trial" = "Testversion";
-"account.unauthorized" = "Etwas ging schief. Bitte versuchen, erneut anzumelden";
+"account.unauthorized" = "Etwas ist schiefgelaufen. Bitte melden Sie sich erneut an.";
 "account.delete" = "Konto löschen";
 
 // SETTINGS
@@ -110,7 +110,7 @@
 "settings.application_settings.kill_switch.title" = "VPN-Killswitch";
 "settings.application_settings.kill_switch.footer" = "Der VPN-Notausschalter unterbricht den Internetzugang, wenn die VPN-Verbindung neu aufgebaut wird. Dies schließt manuelles Trennen aus.";
 "settings.application_settings.reconnect_notifications.title" = "Wiederverbindungsbenachrichtigungen";
-"settings.application_settings.reconnect_notifications.footer" = "Erhalten Sie Benachrichtigungen, wenn das VPN zu einem anderen Standort neu verbindet. Deaktivieren Sie diese Option, um keine Benachrichtigungen mehr zu erhalten.";
+"settings.application_settings.reconnect_notifications.footer" = "Erhalten Sie Benachrichtigungen, wenn sich das VPN mit einem anderen Standort neu verbindet. Deaktivieren Sie diese Option, um keine Benachrichtigungen mehr zu erhalten.";
 
 "settings.content_blocker.title" = "Status Inhalts-Blocker für Safari";
 "settings.content_blocker.refresh.title" = "Sperrliste aktualisieren";
@@ -121,17 +121,17 @@
 "settings.application_information.debug.failure.title" = "Fehler während Übermittlung";
 "settings.application_information.debug.failure.message" = "Debug-Daten konnten nicht übermittelt werden.";
 "settings.application_information.debug.empty.title" = "Debug-Daten leer";
-"settings.application_information.debug.empty.message" = "Debug-Daten sind leer. Bitte vor erneutem Versuch versuchen eine Verbindung herzustellen.";
+"settings.application_information.debug.empty.message" = "Debug-Daten sind leer. Bitte stellen Sie eine Verbindung her, bevor Sie es erneut versuchen.";
 "settings.application_information.debug.success.title" = "Debug-Daten übermittelt";
-"settings.application_information.debug.success.message" = "Debug-Informationen erfolgreich übermittelt. \nID: %@\nBitte notiere diese ID, da unser Support-Team sie benötigt, um Ihre Einsendung zu lokalisieren.";
+"settings.application_information.debug.success.message" = "Debug-Informationen erfolgreich übermittelt.\nID: %@\nBitte notieren Sie diese ID, da unser Support-Team sie benötigt, um Ihre Einsendung zu lokalisieren.";
 "settings.application_information.debug.success.copyId" = "ID kopieren";
 
 "debug_report_review.title" = "Debug-Protokolle senden";
-"debug_report_review.privacy" = "Dadurch werden Debug-Protokolle und Informationen über deine Netzwerkkonfiguration an unser Support-Team hochgeladen. Sie enthalten keine Informationen über deine Internetnutzung.";
+"debug_report_review.privacy" = "Dadurch werden Debug-Protokolle und Informationen über Ihre Netzwerkkonfiguration an unser Support-Team hochgeladen. Sie enthalten keine Informationen über Ihre Internetnutzung.";
 "debug_report_review.redacted" = "IP-Adressen werden unkenntlich gemacht.";
 "debug_report_review.sections.title" = "Was gesendet wird";
-"debug_report_review.sections.empty" = "Es sind keine Diagnoseinformationen verfügbar. Aktiviere die Debug-Protokollierung und versuche es erneut.";
-"debug_report_review.sections.truncated" = "Vorschau gekürzt. Verwende „Bericht speichern“, um den vollständigen Inhalt anzuzeigen.";
+"debug_report_review.sections.empty" = "Es sind keine Diagnoseinformationen verfügbar. Aktivieren Sie die Debug-Protokollierung und versuchen Sie es erneut.";
+"debug_report_review.sections.truncated" = "Vorschau gekürzt. Verwenden Sie „Bericht speichern“, um den vollständigen Inhalt anzuzeigen.";
 "debug_report_review.sections.expand_hint" = "Blendet den Inhalt dieses Abschnitts ein oder aus.";
 "debug_report_review.section.protocol_information" = "Verbindungseinstellungen";
 "debug_report_review.section.device_information" = "Geräteinformationen";
@@ -162,7 +162,7 @@
 
 "settings.log.information" = "Speichern Sie Fehlerprotokolle, um sie bei Problemen an unser technisches Supportteam zu senden.";
 
-"settings.geo.servers.description" = "Geo-lokalisierten Regionen anzeigen";
+"settings.geo.servers.description" = "Geolokalisierte Regionen anzeigen";
 
 "settings.section.general" = "Allgemein";
 "settings.section.protocols" = "Protokolle";
@@ -180,7 +180,7 @@
 // ABOUT
 
 "about.app" = "VPN von Private Internet Access";
-"about.accessibility.component.expand" = "Tippen, um komplette Lizenz zu lesen";
+"about.accessibility.component.expand" = "Tippen, um die vollständige Lizenz anzuzeigen";
 
 // DASHBOARD
 
@@ -198,7 +198,7 @@
 
 
 
-"dashboard.vpn.change_location.alert.title" = "Standort wird geändert?";
+"dashboard.vpn.change_location.alert.title" = "Standort wechseln?";
 "dashboard.vpn.change_location.alert.message" = "Ihr VPN wird beim Verbinden mit dem neuen Standort kurz getrennt.";
 "dashboard.vpn.change_location.alert.button.connect" = "Verbinden";
 
@@ -217,8 +217,8 @@
 "settings.dns.custom" = "Benutzerdefiniert";
 "settings.dns.alert.create.message" = "Die Verwendung eines Nicht-PIA-DNS kann Ihren DNS-Verkehr Dritten zugänglich machen und Ihre Privatsphäre gefährden.";
 "settings.dns.alert.clear.title" = "DNS löschen";
-"settings.dns.alert.clear.message" = "Dadurch wird Ihr benutzerdefiniertes DNS gelöscht und die das PIA-DNS als Standard festgelegt.";
-"settings.dns.custom.dns" = "Benutzerdefinierte DNS";
+"settings.dns.alert.clear.message" = "Dadurch wird Ihr benutzerdefiniertes DNS gelöscht und das PIA-DNS als Standard festgelegt.";
+"settings.dns.custom.dns" = "Benutzerdefiniertes DNS";
 "settings.dns.primaryDNS" = "Primäres DNS";
 "settings.dns.secondaryDNS" = "Sekundäres DNS";
 "settings.dns.validation.primary.mandatory" = "Primäres DNS ist obligatorisch.";
@@ -234,7 +234,7 @@
 "tiles.quicksetting.automation.title" = "Automatisierung";
 "tiles.quicksetting.private.browser.title" = "Privater Browser";
 "settings.nmt.killswitch.disabled" = "Der VPN-Notausschalter ist derzeit deaktiviert. Um sicherzustellen, dass das Network Management Tool funktioniert und Sie beim Netzwerkwechsel die Verbindung wiederherstellen können, aktivieren Sie bitte den VPN-Notausschalter in Ihren Einstellungen.";
-"settings.nmt.killswitch.disable.confirmation" = "Wenn du den VPN-Killswitch deaktivierst, wird auch die Automatisierung deaktiviert.";
+"settings.nmt.killswitch.disable.confirmation" = "Wenn Sie den VPN-Killswitch deaktivieren, wird auch die Automatisierung deaktiviert.";
 "settings.service.quality.share.title" = "Helfen Sie uns, PIA zu verbessern";
 "settings.service.quality.share.description" = "Helfen Sie uns, uns zu verbessern, indem Sie VPN-Verbindungsstatistiken teilen. Diese Berichte enthalten niemals persönlich identifizierbare Informationen.";
 "settings.service.quality.share.findoutmore" = "Weitere Informationen";
@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "VPN-Verbindungen immer trennen";
 "network.management.tool.retain.state" = "VPN-Status behalten";
 "network.management.tool.add.rule" = "Neue Regel hinzufügen";
-"network.management.tool.choose.wifi" = "WLAN-Netzwerk wählen, um eine neue Regel hinzuzufügen. ";
+"network.management.tool.choose.wifi" = "WLAN-Netzwerk wählen, um eine neue Regel hinzuzufügen.";
 "network.management.tool.title" = "Automatisierung verwalten";
 "network.management.tool.alert" = "Ihre Automatisierungseinstellungen sind so konfiguriert, dass die VPN-Verbindung unter den aktuellen Netzwerkbedingungen getrennt bleibt.";
 "network.management.tool.disable" = "Automatisierung deaktivieren";
@@ -261,8 +261,8 @@
 "region.filter.name" = "Name";
 "region.filter.latency" = "Latenz";
 "region.filter.favorites" = "Favoriten";
-"region.accessibility.favorite" = "Ein bevorzugte Region hinzufügen";
-"region.accessibility.unfavorite" = "Eine bevorzugte Region entfernen";
+"region.accessibility.favorite" = "Zu Favoriten hinzufügen";
+"region.accessibility.unfavorite" = "Aus Favoriten entfernen";
 "region.refresh.connected.error" = "Latenz kann nicht aktualisiert werden, während eine VPN-Verbindung besteht";
 
 // TILES
@@ -285,7 +285,7 @@
 "tiles.quicksettings.automation.disabled" = "Automatisierung deaktiviert";
 "tiles.accessibility.visible.tile.action" = "Tippen, um diese Kachel vom Dashboard zu entfernen";
 "tiles.accessibility.invisible.tile.action" = "Tippen, um diese Kachel dem Dashboard hinzuzufügen";
-"tiles.feedback.title" = "Gefällt dir unsere App?";
+"tiles.feedback.title" = "Gefällt Ihnen unsere App?";
 
 //SIRI SHORTCUTS
 "siri.shortcuts.connect.row.title" = "Siri-Kurzbefehl „Verbinden“";
@@ -330,7 +330,7 @@
 "dedicated.ip.message.valid.token" = "Ihre Dedizierte IP wurde erfolgreich aktiviert. Sie wird in der Auswahlliste Ihrer Region verfügbar sein.";
 "dedicated.ip.message.expired.token" = "Ihr Token ist abgelaufen. Bitte generieren Sie von Ihrer Konto-Seite auf der Webseite ein neues.";
 "dedicated.ip.message.error.alreadyHasOne" = "Sie können jeweils nur eine Dedizierte IP haben";
-"dedicated.ip.message.error.retryafter" = "Zu viele fehlgeschlagene Token-Aktivierungsanforderungen. Bitte versuche es nach %@ Sekunde(n) erneut.";
+"dedicated.ip.message.error.retryafter" = "Zu viele fehlgeschlagene Token-Aktivierungsanforderungen. Bitte versuchen Sie es nach %@ Sekunde(n) erneut.";
 "dedicated.ip.message.token.willexpire" = "Ihre dedizierte IP wird bald ablaufen. Eine neue abrufen";
 "dedicated.ip.message.token.willexpire.link" = "Eine neue abrufen";
 "dedicated.ip.message.ip.updated" = "Ihre dedizierte IP wurde aktualisiert";
@@ -340,7 +340,7 @@
 
 // RECONNECTIONS
 "server.reconnection.please.wait" = "Bitte warten...";
-"server.reconnection.still.connection" = "Versucht immer noch, eine Verbindung herzustellen";
+"server.reconnection.still.connection" = "Verbindung wird weiterhin hergestellt...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Meldungen der Servicekommunikation anzeigen";
@@ -461,7 +461,7 @@
 "help_menu.contact_support.qr_code.message" = "Scannen Sie den QR-Code, um mit unserem Supportteam Kontakt aufzunehmen.";
 
 "help_menu.about_options.acknowledgements.title" = "Anerkennungen";
-"help_menu.about_options.privacy_policy.title" = "Datenschutzrichtlinien";
+"help_menu.about_options.privacy_policy.title" = "Datenschutzrichtlinie";
 
 "help_menu.about_section.privacy_policy.description" = "Diese Datenschutzrichtlinie („Datenschutzrichtlinie“ oder „Richtlinie“) erläutert die Datenschutzpolitik von Private Internet Access, Inc. (zusammenfassend „Wir“, „Uns“, „Datenverantwortlicher“, „Unternehmen“ oder „PIA“) und gilt für Nutzer („Nutzer“ oder „Sie“) der Dienste von PIA, einschließlich des PIA-VPN-Dienstes („Dienst“) und der PIA-Website unter www.privateinternetaccess.com („Website“).";
 "help_menu.about_section.privacy_policy.qr_code.message" = "Scannen Sie den QR-Code, um die vollständige Datenschutzrichtlinie auf Ihrem Gerät aufzurufen.";
@@ -477,7 +477,7 @@
 "tvos.signup.item1" = "VPN-Server in 91 Ländern";
 "tvos.signup.item2" = "Blitzschnelle Geschwindigkeiten";
 "tvos.signup.item3" = "24h-Kundensupport";
-"tvos.signup.cta" = "Scan the QR Code and download the app to create a new account.";
+"tvos.signup.cta" = "Scannen Sie den QR-Code und laden Sie die App herunter, um ein neues Konto zu erstellen.";
 
 //Sign in expired (tvOS)
 "tvos.signin.expired.title" = "Ihr Abonnement ist abgelaufen";
@@ -523,24 +523,24 @@
 "global.version.format" = "Version %@ (%@)";
 
 "signup.in_progress.title"= "Registrierung bestätigen";
-"signup.in_progress.message"= "Wir bestätigen deinen Kauf in unserem System. Es kann einen Moment dauern, also gedulde dich bitte etwas.";
+"signup.in_progress.message"= "Wir bestätigen Ihren Kauf in unserem System. Es kann einen Moment dauern, also gedulden Sie sich bitte etwas.";
 
 "signup.success.title"= "Kauf abgeschlossen";
-"signup.success.message_format"= "Vielen Dank für deine Registrierung. Wir haben dir deinen Benutzernamen und dein Passwort an deine E-Mail-Adresse unter %@ gesendet.";
+"signup.success.message_format"= "Vielen Dank für Ihre Registrierung. Wir haben Ihnen Ihren Benutzernamen und Ihr Passwort an Ihre E-Mail-Adresse unter %@ gesendet.";
 "signup.success.username.caption"= "Benutzername";
 "signup.success.password.caption"= "Passwort";
 "signup.success.submit"= "Erste Schritte";
 
 "signup.failure.title"= "Konto nicht erstellt";
-"signup.failure.message"= "Zur Zeit können wir kein Konto erstellen. Bitte später erneut versuchen.\n\nBeim erneuten Öffnen der App wird wieder versucht, ein Konto zu erstellen.";
+"signup.failure.message"= "Zurzeit können wir kein Konto erstellen. Bitte später erneut versuchen.\n\nBeim erneuten Öffnen der App wird wieder versucht, ein Konto zu erstellen.";
 "signup.failure.purchase.sandbox.message"= "Das ausgewählte Sandbox-Abonnement ist in der Produktion nicht verfügbar.";
-"signup.failure.purchase.pending.message"= "Dein Kauf wartet auf Genehmigung. Sobald er genehmigt wurde, öffne die App erneut, um die Einrichtung deines Kontos abzuschließen.";
+"signup.failure.purchase.pending.message"= "Ihr Kauf wartet auf Genehmigung. Sobald er genehmigt wurde, öffnen Sie die App erneut, um die Einrichtung Ihres Kontos abzuschließen.";
 "signup.failure.submit"= "ZURÜCK";
 "signup.failure.internal"= "Interner App-Fehler (%d)";
 "signup.failure.unknown"= "Unbekannter Fehler: %@ (%d)";
 
 "signup.unreachable.title"= "Ups!";
-"signup.unreachable.message"= "Keine Internetverbindung gefunden. Bitte deine Internetverbindung überprüfen und erneut versuchen.\n\nDu kannst die App später erneut aufrufen, um den Vorgang abzuschließen.";
+"signup.unreachable.message"= "Keine Internetverbindung gefunden. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.\n\nSie können die App später erneut aufrufen, um den Vorgang abzuschließen.";
 "signup.unreachable.submit"= "WIEDERHOLEN";
 
 "signup.purchase.uncredited.alert.message"= "Sie haben Transaktionen, die noch nicht gutgeschrieben wurden. Möchten Sie Ihre Kontodaten wiederherstellen?";
@@ -590,17 +590,17 @@ Alle Ereignisse enthalten eine eindeutige ID, die zufällig generiert wird. Dies
 
 Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Daten wir erfasst haben, und die Funktion jederzeit deaktivieren.";
 
-"welcome.login.title"= "An deinem Konto anmelden";
+"welcome.login.title"= "Melden Sie sich bei Ihrem Konto an";
 "welcome.login.username.placeholder"= "Benutzername (p1234567)";
 "welcome.login.password.placeholder"= "Passwort";
 "welcome.login.submit"= "ANMELDEN";
 "welcome.login.restore.button"= "Keine Kontodaten erhalten?";
 "welcome.login.error.title"= "Anmelden";
-"welcome.login.error.validation"= "Du musst einen Benutzernamen und ein Passwort angeben.";
-"welcome.login.error.unauthorized"= "Dein Benutzername oder Passwort ist falsch.";
-"welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
-"welcome.login.error.backendUnavailable"= "Unser Server ist derzeit nicht verfügbar. Bitte versuche es später erneut.";
-"welcome.login.error.expired"= "Dein Konto ist abgelaufen. Bitte schließe erneut ein Abonnement ab.";
+"welcome.login.error.validation"= "Sie müssen einen Benutzernamen und ein Passwort angeben.";
+"welcome.login.error.unauthorized"= "Ihr Benutzername oder Passwort ist falsch.";
+"welcome.login.error.throttled"= "Zu viele fehlgeschlagene Anmeldeversuche mit diesem Benutzernamen. Bitte versuchen Sie es in %@ Sekunde(n) erneut.";
+"welcome.login.error.backendUnavailable"= "Unser Server ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.";
+"welcome.login.error.expired"= "Ihr Konto ist abgelaufen. Bitte schließen Sie erneut ein Abonnement ab.";
 "welcome.login.receipt.button"= "Anmeldung mit Kaufbeleg";
 "welcome.login.magic.link.title"= "Anmeldung mit magischem E-Mail-Link";
 "welcome.login.magic.link.response"= "Bitte überprüfen Sie Ihre E-Mail auf einen Login-Link.";
@@ -610,7 +610,7 @@ Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Da
 "welcome.purchase.continue"= "Weiter";
 "welcome.purchase.error.connectivity.title"= "Verbindungsfehler";
 "welcome.purchase.confirm.form.email"= "E-Mail-Adresse eingeben";
-"welcome.purchase.email.why"= "Wir benötigen Ihre E-Mail, um Ihren Benutzernamen und Ihr Passwort zu senden.";
+"welcome.purchase.email.why"= "Wir benötigen Ihre E-Mail, um Ihnen Ihren Benutzernamen und Ihr Passwort zu senden.";
 "welcome.purchase.submit"= "Senden";
 
 
@@ -630,7 +630,7 @@ Sie haben immer die Kontrolle. In den Einstellungen können Sie sehen, welche Da
 "welcome.agreement.message"= "Nach der 7-tägigen kostenlosen Testperiode verlängert sich dieses Abonnement automatisch für %@, sofern es nicht mindestens 24 Stunden vor Ablauf der Testperiode gekündigt wird. Ihr Apple-ID-Konto wird für die Verlängerung innerhalb von 24 Stunden vor Ablauf des Testzeitraums belastet. Sie können Ihre Abonnements nach dem Kauf in den Einstellungen Ihres App Store-Kontos verwalten und kündigen. Jeder Benutzer kann die 7-tägige kostenlose Testperiode nur einmal in Anspruch nehmen. Jeder nicht genutzte Teil einer kostenlosen Testperiode, falls angeboten, verfällt beim Kauf eines Abonnements durch den Benutzer. Alle Preise enthalten die örtlich geltenden Verkaufssteuern.\n\nMit der Anmeldung akzeptieren Sie die $1 und $2.";
 
 "welcome.agreement.message.tos"= "Nutzungsbedingungen";
-"welcome.agreement.message.privacy"= "Datenschutzrichtlinien";
+"welcome.agreement.message.privacy"= "Datenschutzrichtlinie";
 
 "welcome.gdpr.collect.data.title"= "Art der personenbezogenen Daten, die wir erfassen";
 "welcome.gdpr.collect.data.description"= "E-Mail-Adresse zum Zwecke der Kontoverwaltung und zum Schutz vor Missbrauch.";

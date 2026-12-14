@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "เลิกเชื่อมต่อ VPN ทุกครั้ง";
 "network.management.tool.retain.state" = "รักษาสถานะ VPN";
 "network.management.tool.add.rule" = "เพิ่มกฎใหม่";
-"network.management.tool.choose.wifi" = "เลือกเครือข่าย WiFi เพื่อเพิ่มกฎใหม่ ";
+"network.management.tool.choose.wifi" = "เลือกเครือข่าย WiFi เพื่อเพิ่มกฎใหม่";
 "network.management.tool.title" = "จัดการระบบอัตโนมัติ";
 "network.management.tool.alert" = "การตั้งค่าอัตโนมัติของคุณถูกกำหนดค่าให้ยกเลิกการเชื่อมต่อ VPN เสมอภายใต้เงื่อนไขเครือข่ายปัจจุบัน";
 "network.management.tool.disable" = "ปิดใช้งานระบบอัตโนมัติ";

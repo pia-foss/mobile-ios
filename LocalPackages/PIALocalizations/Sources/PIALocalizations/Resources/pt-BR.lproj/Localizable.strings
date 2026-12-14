@@ -46,7 +46,7 @@
 
 "renewal.success.title" = "Obrigado";
 "renewal.success.message" = "Sua conta foi renovada com sucesso.";
-"renewal.failure.message" = "O recibo da compra não pôde ser enviado. Por favor tente novamente mais tarde.";
+"renewal.failure.message" = "O recibo da compra não pôde ser enviado. Por favor, tente novamente mais tarde.";
 
 // MENU
 "menu.accessibility.edit.tile" = "Editar";
@@ -105,10 +105,10 @@
 "settings.connection.remote_port.title" = "Porta remota";
 
 "settings.encryption.cipher.title" = "Criptografia de dados";
-"settings.encryption.handshake.title" = "Aperto de mãos";
+"settings.encryption.handshake.title" = "Handshake";
 
 "settings.application_settings.kill_switch.title" = "Kill switch de VPN";
-"settings.application_settings.kill_switch.footer" = "O kill switch do VPN impede o acesso à internet se a conexão de VPN estiver se reconectando. Isto exclui a desconexão manual.";
+"settings.application_settings.kill_switch.footer" = "O kill switch da VPN impede o acesso à internet se a conexão de VPN estiver se reconectando. Isto exclui a desconexão manual.";
 "settings.application_settings.reconnect_notifications.title" = "Notificações de reconexão";
 "settings.application_settings.reconnect_notifications.footer" = "Receba alertas quando a VPN estiver se reconectando a um local diferente. Desative para parar de receber essas notificações.";
 
@@ -206,7 +206,7 @@
 
 "vpn_permission.title" = "PIA";
 "vpn_permission.body.title" = "A PIA precisa de acesso às configurações da sua VPN para proteger seu tráfego.";
-"vpn_permission.body.subtitle" = "Você verá um aviso para a VPN do PIA e precisará permitir o acesso às configurações da VPN.\nPara continuar toque em “%@”.";
+"vpn_permission.body.subtitle" = "Você verá um aviso da PIA VPN e precisará permitir o acesso às configurações da VPN.\nPara continuar, toque em “%@”.";
 "vpn_permission.body.footer" = "Não monitoramos, filtramos ou registramos nenhuma atividade de rede.";
 "vpn_permission.disallow.message.basic" = "Precisamos dessa permissão para o funcionamento do aplicativo.";
 "vpn_permission.disallow.message.support" = "Você também pode entrar em contato com o suporte ao cliente se precisar de ajuda.";
@@ -215,7 +215,7 @@
 // CUSTOM DNS
 
 "settings.dns.custom" = "Personalizado";
-"settings.dns.alert.create.message" = "Não usar o DNS PIA pode expôr o seu tráfego de DNS a terceiros e comprometer a sua privacidade.";
+"settings.dns.alert.create.message" = "Não usar o DNS PIA pode expor o seu tráfego de DNS a terceiros e comprometer a sua privacidade.";
 "settings.dns.alert.clear.title" = "Apagar o DNS";
 "settings.dns.alert.clear.message" = "Esta ação irá apagar o seu DNS personalizado e retornará ao DNS PIA padrão.";
 "settings.dns.custom.dns" = "DNS personalizado";
@@ -228,19 +228,19 @@
 // HOTSPOT HELPER
 
 "settings.hotspothelper.description" = "Configure como a PIA se comportará na conexão com redes Wi-Fi ou celulares. Isso exclui uma desconexão manual.";
-"settings.hotspothelper.available.help" = "Para preencher esta lista, vá para Configurações iOS > WiFi.";
-"hotspothelper.display.name" = "🔒 Ative a proteção VPN WiFi nas configurações do PIA para assegurar esta conexão.";
+"settings.hotspothelper.available.help" = "Para preencher esta lista, vá para Ajustes do iOS > WiFi.";
+"hotspothelper.display.name" = "🔒 Ative a proteção VPN WiFi nas configurações da PIA para assegurar esta conexão.";
 "hotspothelper.display.protected.name" = "🔒 Proteção VPN WiFi PIA ativada - Nós te protegemos.";
 "tiles.quicksetting.automation.title" = "Automação";
 "tiles.quicksetting.private.browser.title" = "Navegador privado";
-"settings.nmt.killswitch.disabled" = "O kill switch do VPN está desativado. Para garantir que a Ferramenta de Gestão de Rede esteja funcionando e que você pode reconectar-se ao trocar de rede, ative o kill switch do VPN em suas configurações.";
+"settings.nmt.killswitch.disabled" = "O kill switch da VPN está desativado. Para garantir que a Ferramenta de Gestão de Rede esteja funcionando e que você possa se reconectar ao trocar de rede, ative o kill switch da VPN em suas configurações.";
 "settings.nmt.killswitch.disable.confirmation" = "Desativar o kill switch de VPN também desativa a Automação.";
 "settings.service.quality.share.title" = "Ajude a melhorar a PIA";
 "settings.service.quality.share.description" = "Ajude-nos a melhorar compartilhando as estatísticas da conexão VPN. Esses relatórios não contêm informações de identificação pessoal.";
 "settings.service.quality.share.findoutmore" = "Saiba mais";
 "settings.service.quality.show.title" = "Estatísticas de conexão";
 
-"network.management.tool.open.wifi" = "Wi-Fi pública";
+"network.management.tool.open.wifi" = "Rede Wi-Fi aberta";
 "network.management.tool.secure.wifi" = "Rede Wi-Fi segura";
 "network.management.tool.mobile.data" = "Dados móveis";
 "network.management.tool.always.connect" = "Sempre conectar a VPN";
@@ -276,7 +276,7 @@
 "tiles.subscription.days.left" = "(%d dias restantes)";
 "tiles.usage.title" = "Uso";
 "tiles.usage.upload" = "Upload";
-"tiles.usage.download" = "Baixar";
+"tiles.usage.download" = "Download";
 "tiles.nmt.accessibility.trusted" = "Rede de confiança";
 "tiles.quicksettings.title" = "Configurações rápidas";
 "tiles.quicksettings.killswitch.enabled" = "Kill switch de VPN ativado";
@@ -377,9 +377,7 @@
 
 //Onboarding - VPN Installing Profile (tvOS)
 "onboarding.vpn_configuration.title" = "Configurar a PIA";
-"onboarding.vpn_configuration.subtitle" = "Ao se conectar pela primeira vez, será solicitado que permita que a PIA acesse as configurações de VPN. Isso é necessário para criptografar o seu tráfego.
-\n\nLembre-se de que não monitoramos, filtramos ou registramos sua atividade online.
-\n\nPara prosseguir, clique no botão abaixo.";
+"onboarding.vpn_configuration.subtitle" = "Ao se conectar pela primeira vez, será solicitado que permita que a PIA acesse as configurações de VPN. Isso é necessário para criptografar o seu tráfego. \n\nLembre-se de que não monitoramos, filtramos ou registramos sua atividade online. \n\nPara prosseguir, clique no botão abaixo.";
 "onboarding.vpn_configuration.button" = "Configurar a PIA";
 
 //Welcome (tvOS)
@@ -433,7 +431,7 @@
 // Dedicated IP
 "settings.dedicatedip.title1" = "Inserir IP dedicado";
 "settings.dedicatedip.title2" = "IP dedicado";
-"settings.dedicatedip.subtitle" = "Ative seu IP dedicado digitando seu token no campo \nabaixo. Você pode comprar um IP dedicado ao seu Painel de Controle do Cliente \nno site da PIA.";
+"settings.dedicatedip.subtitle" = "Ative seu IP dedicado digitando seu token no campo \nabaixo. Você pode comprar um IP dedicado no seu Painel de Controle do Cliente \nno site da PIA.";
 "settings.dedicatedip.placeholder" = "Digitar seu Token IP dedicado";
 "settings.dedicatedip.button" = "Ativar";
 "settings.dedicatedip.alert.failure.title" = "Algo deu errado";
@@ -465,7 +463,7 @@
 "help_menu.about_options.acknowledgements.title" = "Reconhecimentos";
 "help_menu.about_options.privacy_policy.title" = "Política de Privacidade";
 
-"help_menu.about_section.privacy_policy.description" = "Esta política de privacidade ('Política de Privacidade' ou 'Política') explica as práticas de privacidade de Private Access Internet, Inc. (coletivamente, 'Nós ', 'Controlador de Dados', 'Empresa', ou 'PIA') e aplica-se aos usuários ('Usuário(s)' ou 'Você') dos serviços da PIA, incluindo, entre outras coisas, o serviço de PIA VPN ('Serviço') e o site PIA em www. rivateinternetaccess.com ('Site').";
+"help_menu.about_section.privacy_policy.description" = "Esta política de privacidade ('Política de Privacidade' ou 'Política') explica as práticas de privacidade de Private Internet Access, Inc. (coletivamente, 'Nós', 'Controlador de Dados', 'Empresa', ou 'PIA') e aplica-se aos usuários ('Usuário(s)' ou 'Você') dos serviços da PIA, incluindo, entre outras coisas, o serviço de PIA VPN ('Serviço') e o site PIA em www.privateinternetaccess.com ('Site').";
 "help_menu.about_section.privacy_policy.qr_code.message" = "Leia o código QR para acessar a política de privacidade completa no seu dispositivo.";
 
 "help_menu.help_improve.enabled.title" = "LIGADO";
@@ -487,7 +485,7 @@
 "tvos.signin.expired.qr.title1" = "Leia o código QR e escolha o seu plano. Assinar leva apenas alguns minutos.";
 "tvos.signin.expired.qr.title2" = "Uma vez concluído, volte para sua Apple TV e desfrute de privacidade digital aprimorada com a PIA!";
 "tvos.signin.expired.button.renewed" = "Eu já renovei";
-"tvos.signin.expired.button.signout" = "Desconectar";
+"tvos.signin.expired.button.signout" = "Sair";
 
 //Sign in free trial expired (tvOS)
 "tvos.signin.expired.trial.title" = "Seu teste grátis expirou";
@@ -525,7 +523,7 @@
 "global.version.format" = "Versão %@ (%@)";
 
 "signup.in_progress.title"= "Confirme o registro";
-"signup.in_progress.message"= "Confirmamos sua compra com o nosso sistema. Isso pode demorar um pouco. Por favor, aguarde.";
+"signup.in_progress.message"= "Estamos confirmando sua compra com o nosso sistema. Isso pode demorar um pouco. Por favor, aguarde.";
 
 "signup.success.title"= "Compra Concluída";
 "signup.success.message_format"= "Obrigado por se registrar conosco. Nós enviamos o nome de usuário e a senha da sua conta para o seu endereço de e-mail em %@";
@@ -534,7 +532,7 @@
 "signup.success.submit"= "Comece Agora";
 
 "signup.failure.title"= "Falha ao Criar Conta";
-"signup.failure.message"= "Não podemos criar uma conta neste momento. Tente novamente mais tarde.\n\nApós a reabertua do aplicativo, uma nova tentativa de criação de conta será realizada.";
+"signup.failure.message"= "Não podemos criar uma conta neste momento. Tente novamente mais tarde.\n\nApós a reabertura do aplicativo, uma nova tentativa de criação de conta será realizada.";
 "signup.failure.purchase.sandbox.message"= "A assinatura da área restrita selecionada não está disponível em produção.";
 "signup.failure.purchase.pending.message"= "Sua compra está aguardando aprovação. Assim que for aprovada, reabra o app para concluir a configuração da sua conta.";
 "signup.failure.submit"= "VOLTAR";
@@ -600,7 +598,7 @@ Você sempre terá o controle. Você pode ver quais dados coletamos nas configur
 "welcome.login.error.title"= "Entrar";
 "welcome.login.error.validation"= "Você deve inserir um nome de usuário e senha.";
 "welcome.login.error.unauthorized"= "Seu nome de usuário ou senha está incorreto.";
-"welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
+"welcome.login.error.throttled"= "Muitas tentativas de login malsucedidas com este nome de usuário. Tente novamente após %@ segundo(s).";
 "welcome.login.error.backendUnavailable"= "Nosso servidor está temporariamente indisponível. Tente novamente mais tarde.";
 "welcome.login.error.expired"= "Sua conta expirou. Assine novamente.";
 "welcome.login.receipt.button"= "Faça login usando o recibo de compra";
@@ -629,7 +627,7 @@ Você sempre terá o controle. Você pode ver quais dados coletamos nas configur
 
 "welcome.iap.error.title"= "Erro";
 
-"welcome.agreement.message"= "Após os 7 dias da avaliação gratuita, a assinatura será renovada automaticamente por %@, a não ser que ela seja cancelada, pelo menos, 24 horas antes do término do período de avaliação. O valor da renovação será debitado da conta do seu ID Apple em até 24 horas antes do término do período de avaliação. Você pode gerenciar e cancelar suas assinaturas nos ajustes da conta da App Store após a compra. A oferta de avaliação de 7 dias é limitada a uma oferta de avaliação de 7 dias por usuário. Qualquer parte não utilizada do período de avaliação gratuita, se oferecida, será perdida após a aquisição de uma assinatura. Todos os preços incluem impostos de vendas locais aplicáveis.\n\nO registro constitui da aceitação dos $1 e da $2.";
+"welcome.agreement.message"= "Após os 7 dias da avaliação gratuita, a assinatura será renovada automaticamente por %@, a não ser que ela seja cancelada, pelo menos, 24 horas antes do término do período de avaliação. O valor da renovação será debitado da conta do seu ID Apple em até 24 horas antes do término do período de avaliação. Você pode gerenciar e cancelar suas assinaturas nos ajustes da conta da App Store após a compra. A oferta de avaliação de 7 dias é limitada a uma oferta de avaliação de 7 dias por usuário. Qualquer parte não utilizada do período de avaliação gratuita, se oferecida, será perdida após a aquisição de uma assinatura. Todos os preços incluem impostos de vendas locais aplicáveis.\n\nO registro constitui a aceitação dos $1 e da $2.";
 
 "welcome.agreement.message.tos"= "Termos de Serviço";
 "welcome.agreement.message.privacy"= "Política de Privacidade";

@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "Afbryd altid VPN";
 "network.management.tool.retain.state" = "Bevar VPN-tilstand";
 "network.management.tool.add.rule" = "Tilføj ny regel";
-"network.management.tool.choose.wifi" = "Vælg et wifi-netværk for at tilføje en ny regel. ";
+"network.management.tool.choose.wifi" = "Vælg et wifi-netværk for at tilføje en ny regel.";
 "network.management.tool.title" = "Administrer automatisering";
 "network.management.tool.alert" = "Dine automatiseringsindstillinger er konfigureret til at holde VPN'en afbrudt under de aktuelle netværksforhold.";
 "network.management.tool.disable" = "Deaktiver automatisering";

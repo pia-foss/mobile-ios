@@ -247,7 +247,7 @@
 "network.management.tool.always.disconnect" = "Disconnetti sempre VPN";
 "network.management.tool.retain.state" = "Conserva Stato VPN";
 "network.management.tool.add.rule" = "Aggiungi nuova regola";
-"network.management.tool.choose.wifi" = "Scegli una rete WiFi per aggiungere una nuova regola. ";
+"network.management.tool.choose.wifi" = "Scegli una rete WiFi per aggiungere una nuova regola.";
 "network.management.tool.title" = "Gestisci automazione";
 "network.management.tool.alert" = "Le impostazioni d'automazione sono configurate per mantenere la VPN disconnessa nelle condizioni di rete attuali.";
 "network.management.tool.disable" = "Automazione disattivata";
