@@ -8,7 +8,6 @@
 "global.automatic" = "تلقائي";
 "global.required" = "مطلوب";
 "global.optional" = "اختياري";
-"global.clear" = "مسح";
 "global.update" = "تحديث";
 "global.edit" = "تحرير";
 "global.unreachable" = "لم يتم العثور على اتصال بالإنترنت. يرجى التأكيد أن لديك اتصال بالإنترنت.";
@@ -19,10 +18,7 @@
 "global.add" = "إضافة";
 "global.remove" = "إزالة";
 "global.empty" = "فارغ";
-"global.yes" = "نعم";
-"global.no" = "لا";
 "global.or" = "أو";
-"global.row.selection" = "تحديد الصف";
 "global.general.settings" = "الإعدادات العامة";
 "global.version" = "الإصدار";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "لا يمكن الوصول إلى الإنترنت";
 
 "dashboard.vpn.disconnected" = "تم قطع الاتصال";
 "dashboard.vpn.connecting" = "جارٍ الاتصال...";
 "dashboard.vpn.protected" = "محمي";
 "dashboard.vpn.not_protected" = "غير محمي";
 "dashboard.vpn.disconnecting" = "جارٍ قطع الاتصال...";
-"dashboard.vpn.changing_region" = "جارٍ تغيير المنطقة...";
-"dashboard.accessibility.vpn.button" = "زر اتصال VPN";
 "dashboard.accessibility.vpn.button.isOn" = "زر اتصال VPN. خدمة VPN متصلة حاليًا";
 "dashboard.accessibility.vpn.button.isOff" = "زر اتصال VPN. خدمة VPN غير متصلة حاليًا";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "هل تريد بالتأكيد إزالة المنطقة المحددة؟";
 "dedicated.ip.limit.title" = "أمّن اتصالاتك بأي جهة عن بُعد باستخدام عنوان IP مخصّص من بلد من اختيارك. أثناء اشتراكك، سيكون عنوان IP هذا ملكًا لك وحدك، مما يحمي عمليات نقل البيانات الخاصة بك بأقوى تشفير في الوقت الحالي.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "يرجى الانتظار...";
-"server.reconnection.still.connection" = "قيد محاولة الاتصال...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "إظهار رسائل اتصال الخدمة";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "بحث";
 "regions.filter.favorites.title" = "المواقع المفضلة";
 "regions.list.all_locations.title" = "جميع المواقع";
-"regions.list.optimal_location.title" = "الموقع الأمثل";
 "regions.list.optimal_location_with_dip_location.title" = "الموقع الأمثل/ عنوان IP مخصص";
 "regions.search.recommended_locations.title" = "المواقع المقترحة";
 "regions.search.results.title" = "نتائج البحث";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "تسجيل الدخول عبر تطبيق PIA";
 "tvos.login.qr.description" = "مسح رمز QR والتحقق من تسجيل الدخول عبر تطبيق PIA لنظام iOS.";
 "tvos.login.qr.timer" = "ستنتهي صلاحية الرمز في:";
-"tvos.login.qr.options" = "الخيارات الأخرى:";
 "tvos.login.qr.button.login" = "تسجيل الدخول عبر اسم المستخدم";
 "tvos.login.qr.button.restore" = "استعادة المشتريات";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "متصل";
 "dashboard.connection_state.disconnected.title" = "غير متصل";
 "dashboard.connection_state.connecting.title" = "جارٍ الاتصال...";
-"dashboard.connection_state.reconnecting.title" = "جار إعادة الاتصال…";
 "dashboard.connection_state.disconnecting.title" = "جارٍ قطع الاتصال...";
 "dashboard.connection_state.error.title" = "خطأ في الاتصال";
-"dashboard.connection_state.network_error_alert.message" = "يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "إعادة المحاولة";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "تسجيل الخروج";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "انتهت صلاحية التجربة المجانية";
-"tvos.signin.expired.trial.subtitle" = "هل استمتعت بحماية VPN مميزة؟ اشترك الآن في PIA!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "ابدأ فترة التجربة المجانية لمدة 7 أيام ثم %@ سنويا.";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "لديك معاملات غير معتمدة. هل تريد استعادة تفاصيل حسابك؟";
 "signup.purchase.uncredited.alert.button.cancel"= "إلغاء";
 
-"signup.purchase.trials.intro"= "ابدأ تجربتك المجانية لمدة 7 ايام";
-"signup.purchase.trials.price.after"= "ثم %@";
 "signup.purchase.trials.region"= "خوادم آمنة في أكثر من 90 دولة";
 
 
@@ -595,7 +577,6 @@
 "welcome.login.password.placeholder"= "كلمة المرور";
 "welcome.login.submit"= "تسجيل الدخول";
 "welcome.login.restore.button"= "لم تحصل على تفاصيل الحساب؟";
-"welcome.login.error.title"= "تسجيل الدخول";
 "welcome.login.error.validation"= "يجب إدخال اسم المستخدم وكلمة المرور";
 "welcome.login.error.unauthorized"= "اسم المستخدم أو كلمة المرور غير صحيحة.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@
 "welcome.login.magic.link.send"= "إرسال الرابط";
 
 "welcome.purchase.email.placeholder"= "البريد الإلكتروني";
-"welcome.purchase.continue"= "متابعة";
 "welcome.purchase.error.connectivity.title"= "فشل الاتصال";
 "welcome.purchase.confirm.form.email"= "يرجى إدخال بريدك الإلكتروني";
 "welcome.purchase.email.why"= "نحتاج إلى بريدك الإلكتروني لإرسال اسم المستخدم وكلمة المرور.";
@@ -625,7 +605,6 @@
 "welcome.restore.email.placeholder"= "البريد الإلكتروني";
 "welcome.restore.submit"= "تأكيد";
 
-"welcome.iap.error.title"= "خطأ";
 
 "welcome.agreement.message"= "بعد انتهاء الـ 7 أيام الخاصة بالفترة التجريبية المجانية، يتم تجديد هذا الاشتراك تلقائيًا مقابل %@ ما لم يتم إلغاؤه قبل 24 ساعة على الأقل من نهاية الفترة التجريبية. ستتم محاسبة حساب Apple ID الخاص بك على رسوم التجديد في غضون 24 ساعة قبل نهاية الفترة التجريبية. يمكنك إدارة وإلغاء اشتراكاتك عن طريق الانتقال إلى إعدادات حسابك في App Store بعد الشراء. يقتصر عرض الفترة التجريبية لمدة 7 أيام على عرض فترة تجريبية واحد لمدة 7 أيام لكل مستخدم. أي جزء غير مستخدم من الفترة التجريبية المجانية، إذا تم عرضها، سيتم مصادرته عندما يشتري المستخدم اشتراكًا. تشمل جميع الأسعار ضرائب المبيعات المحلية المطبقة.\n\nيعتبر الاشتراك بمثابة قبول $1 و$2.";
 
@@ -660,4 +639,3 @@
 "promo_offer.sheet.summary"= "في %1$@، ستتم إضافة **%2$d أيام** إلى اشتراكك **مجانًا**.";
 "promo_offer.sheet.disclaimer_with_price"= "لن يتم الدفع حتى يُستأنف الفوترة بسعر %1$@ في **%2$@**. يمكنك الإلغاء في أي وقت من الإعدادات.";
 "promo_offer.sheet.disclaimer"= "لن يتم الدفع حتى يُستأنف الفوترة في **%@**. يمكنك الإلغاء في أي وقت من الإعدادات.";
-"promo_offer.sheet.close"= "إغلاق";

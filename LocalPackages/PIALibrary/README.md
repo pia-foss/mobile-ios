@@ -248,13 +248,7 @@ Client.useMockInAppProvider()
 Most of this module makes more sense for use in our own apps. The module is almost iOS only and includes:
 
 - Useful macros
-- Some custom views and view controllers
 - Form validation
-- Theming support
-
-The `Theme` class helps the consumer app comply with a set of styles. Rather than explicitly setting colors and fonts, we centralize the typography definition in a `Theme.Palette` (colors) and a `Theme.Typeface` (fonts), to later use `Theme` methods to apply symbolic styles.
-
-In such a setup, the use of `AutolayoutViewController` allows dynamic theme changes across the whole app.
 
 ### Util
 

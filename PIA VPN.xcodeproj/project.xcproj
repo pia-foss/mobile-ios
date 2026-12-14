@@ -362,10 +362,6 @@
           "product-name": "OpenSSL",
           "build-phase": { "build-phase": "frameworks" },
         }, {
-          "package": "OpenSSL-Package",
-          "product-name": "OpenSSL",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
           "package": "apple-core",
           "product-name": "CoreArchitecture",
           "build-phase": { "build-phase": "frameworks" },
@@ -380,10 +376,6 @@
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "5357M5NW9W",
         "ENABLE_BITCODE": "NO",
-        "FRAMEWORK_SEARCH_PATHS": [
-          "$(inherited)",
-          "\"${PODS_ROOT}/PIAAccount/frameworks/iPhone\"",
-        ],
         "GCC_PRECOMPILE_PREFIX_HEADER": "YES",
         "INFOPLIST_FILE": "PIA VPN/Supporting Files/Info.plist",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.productivity",
@@ -743,10 +735,6 @@
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "PIASwiftUI",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
-          "package": "OpenSSL-Package",
-          "product-name": "OpenSSL",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "OpenSSL-Package",

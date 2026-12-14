@@ -71,13 +71,11 @@ public final class MockVPNProvider: VPNProvider, ConfigurationAccess, DatabaseAc
 
     /// :nodoc:
     public func install(force forceInstall: Bool, _ callback: SuccessLibraryCallback?) {
-        Macros.postNotification(.PIAVPNDidInstall)
         callback?(nil)
     }
 
     /// :nodoc:
     public func obtainVPNPermission(_ callback: SuccessLibraryCallback?) {
-        Macros.postNotification(.PIAVPNDidInstall)
         callback?(nil)
     }
 

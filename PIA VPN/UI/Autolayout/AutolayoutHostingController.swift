@@ -22,16 +22,11 @@
 
 import PIALibrary
 import PIASwiftUI
-import PIAUIKit
 import SwiftUI
 
-public class AutolayoutHostingController<Content: ViewWithTitle>: UIHostingController<Content>, ModalController, Restylable {
+public class AutolayoutHostingController<Content: ViewWithTitle>: UIHostingController<Content>, ModalController {
 
     public let onDismiss: () -> Void
-
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
 
     init(rootView: Content, onDismiss: @escaping () -> Void) {
         self.onDismiss = onDismiss
@@ -44,13 +39,12 @@ public class AutolayoutHostingController<Content: ViewWithTitle>: UIHostingContr
 
     public override func viewDidLoad() {
         super.viewDidLoad()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(viewShouldRestyle),
-            name: .PIAThemeDidChange,
-            object: nil
-        )
-        viewShouldRestyle()
+        styleNavigationBar()
+    }
+
+    /// Shows the screen's title in the navigation bar, which turns green while the VPN is connected.
+    func styleNavigationBar() {
+        NavigationBarStyle.style(self, title: rootView.navigationTitle)
     }
 
     public override var keyCommands: [UIKeyCommand]? {
@@ -73,11 +67,5 @@ public class AutolayoutHostingController<Content: ViewWithTitle>: UIHostingContr
             completion?()
             self?.onDismiss()
         }
-    }
-
-    // MARK: Restylable
-
-    @objc public func viewShouldRestyle() {
-        AutolayoutViewController.styleNavigationBarWithTitle(rootView.navigationTitle, vc: self)
     }
 }

@@ -27,7 +27,6 @@ public class WhitelistUtil {
             "vpn.widget.port",
             "UseConnectSiriShortcuts",
             "NSLanguages",
-            "Theme",
             "ShowGeoServers",
             "AppleLanguages",
             "vpn.widget.socket",

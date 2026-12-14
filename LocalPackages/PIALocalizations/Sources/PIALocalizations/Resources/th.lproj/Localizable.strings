@@ -8,7 +8,6 @@
 "global.automatic" = "อัตโนมัติ";
 "global.required" = "จำเป็น";
 "global.optional" = "ถ้ามี";
-"global.clear" = "ล้าง";
 "global.update" = "อัพเดท";
 "global.edit" = "แก้ไข";
 "global.unreachable" = "ไม่พบการเชื่อมต่ออินเทอร์เน็ต กรุณายืนยันว่าคุณมีการเชื่อมต่ออินเทอร์เน็ต";
@@ -19,10 +18,7 @@
 "global.add" = "เพิ่ม";
 "global.remove" = "ลบออก";
 "global.empty" = "ว่างเปล่า";
-"global.yes" = "ตกลง";
-"global.no" = "ไม่";
 "global.or" = "หรือ";
-"global.row.selection" = "การเลือกแถว";
 "global.general.settings" = "การตั้งค่าทั่วไป";
 "global.version" = "เวอร์ชัน";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "อินเทอร์เน็ตไม่สามารถเข้าถึงได้";
 
 "dashboard.vpn.disconnected" = "ขาดการเชื่อมต่อ";
 "dashboard.vpn.connecting" = "กำลังเชื่อมต่อ...";
 "dashboard.vpn.protected" = "ป้องกันแล้ว";
 "dashboard.vpn.not_protected" = "ยังไม่ได้ป้องกัน";
 "dashboard.vpn.disconnecting" = "กำลังยกเลิกการเชื่อมต่อ...";
-"dashboard.vpn.changing_region" = "กำลังเปลี่ยนภูมิภาค...";
-"dashboard.accessibility.vpn.button" = "ปุ่มเชื่อมต่อ VPN";
 "dashboard.accessibility.vpn.button.isOn" = "ปุ่มเชื่อมต่อ VPN ขณะนี้ VPN เชื่อมต่ออยู่";
 "dashboard.accessibility.vpn.button.isOff" = "ปุ่มเชื่อมต่อ VPN ขณะนี้ VPN ขาดการเชื่อมต่อ";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "แน่ใจหรือไม่ว่าต้องการลบภูมิภาคที่เลือก";
 "dedicated.ip.limit.title" = "รักษาความปลอดภัยการเชื่อมต่อระยะไกลกับสินทรัพย์ใดๆ ด้วย IP เฉพาะจากประเทศที่คุณเลือก ในระหว่างการเป็นสมาชิกของคุณ IP นี้จะเป็นของคุณและของคุณคนเดียวโดยมีการป้องกันการถ่ายโอนข้อมูลด้วยการเข้ารหัสที่แข็งแกร่งที่สุด";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "โปรดรอ...";
-"server.reconnection.still.connection" = "ยังคงพยายามเชื่อมต่อ...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "แสดงข้อความสื่อสารบริการ";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "ค้นหา";
 "regions.filter.favorites.title" = "รายการโปรด";
 "regions.list.all_locations.title" = "ตำแหน่งทั้งหมด";
-"regions.list.optimal_location.title" = "ตำแหน่งที่เหมาะสมที่สุด";
 "regions.list.optimal_location_with_dip_location.title" = "ตำแหน่งที่เหมาะสมที่สุด/IP เฉพาะ";
 "regions.search.recommended_locations.title" = "ตำแหน่งที่แนะนำ";
 "regions.search.results.title" = "ผลการค้นหา";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "ลงชื่อเข้าใช้ด้วยแอป PIA";
 "tvos.login.qr.description" = "สแกนรหัส QR และตรวจสอบข้อมูลการเข้าสู่ระบบจากแอป PIA iOS";
 "tvos.login.qr.timer" = "รหัสจะหมดอายุใน:";
-"tvos.login.qr.options" = "ตัวเลือกอื่น:";
 "tvos.login.qr.button.login" = "เข้าสู่ระบบผ่านชื่อผู้ใช้";
 "tvos.login.qr.button.restore" = "คืนค่าการซื้อ";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "เชื่อมต่อ";
 "dashboard.connection_state.disconnected.title" = "ไม่ได้เชื่อมต่อ";
 "dashboard.connection_state.connecting.title" = "กำลังเชื่อมต่อ...";
-"dashboard.connection_state.reconnecting.title" = "เชื่อมต่ออีกครั้ง...";
 "dashboard.connection_state.disconnecting.title" = "กำลังยกเลิกการเชื่อมต่อ...";
 "dashboard.connection_state.error.title" = "การเชื่อมต่อล้มเหลว";
-"dashboard.connection_state.network_error_alert.message" = "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "ลองอีกครั้ง";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "ออกจากระบบ";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "การทดลองใช้ฟรีของคุณหมดอายุแล้ว";
-"tvos.signin.expired.trial.subtitle" = "หากคุณเพลิดเพลินกับการป้องกัน VPN ระดับพรีเมียม สมัครสมาชิก PIA!";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "เริ่มการทดลองใช้ฟรี 7 วันของคุณ จากนั้น %@ ต่อปี";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "คุณได้ยกเลิกการทำธุรกรรมแล้ว คุณต้องการกู้คืนรายละเอียดบัญชีหรือไม่";
 "signup.purchase.uncredited.alert.button.cancel"= "ยกเลิก";
 
-"signup.purchase.trials.intro"= "เริ่มทดลองใช้ฟรี 7 วัน";
-"signup.purchase.trials.price.after"= "จากนั้น %@";
 "signup.purchase.trials.region"= "เซิร์ฟเวอร์ที่ปลอดภัยในกว่า 90 ประเทศ";
 
 
@@ -595,7 +577,6 @@
 "welcome.login.password.placeholder"= "รหัสผ่าน";
 "welcome.login.submit"= "เข้าสู่ระบบ";
 "welcome.login.restore.button"= "ยังไม่ได้รับรายละเอียดบัญชีหรือ";
-"welcome.login.error.title"= "เข้าสู่ระบบ";
 "welcome.login.error.validation"= "คุณต้องกรอกชื่อผู้ใช้และรหัสผ่าน";
 "welcome.login.error.unauthorized"= "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@
 "welcome.login.magic.link.send"= "ส่งลิงก์";
 
 "welcome.purchase.email.placeholder"= "อีเมลแอดเดรส";
-"welcome.purchase.continue"= "ดำเนินการต่อ";
 "welcome.purchase.error.connectivity.title"= "ความล้มเหลวในการเชื่อมต่อ";
 "welcome.purchase.confirm.form.email"= "กรุณากรอกอีเมลของคุณ";
 "welcome.purchase.email.why"= "โปรดแจ้งอีเมลสำหรับส่งชื่อผู้ใช้และรหัสผ่านของคุณ";
@@ -625,7 +605,6 @@
 "welcome.restore.email.placeholder"= "อีเมลแอดเดรส";
 "welcome.restore.submit"= "ยืนยัน";
 
-"welcome.iap.error.title"= "ข้อผิดพลาด";
 
 "welcome.agreement.message"= "หลังจากทดลองใช้ฟรี 7 วัน ระบบจะต่ออายุสมาชิกนี้โดยอัตโนมัติในราคา %@ เว้นแต่จะมีการยกเลิกล่วงหน้าอย่างน้อย 24 ชั่วโมงก่อนที่จะสิ้นสุดรอบใช้งานปัจจุบัน บัญชี Apple ID ของคุณจะถูกเรียกเก็บเงินค่าต่ออายุสมาชิกภายใน 24 ชั่วโมงก่อนสิ้นสุดรอบใช้งานปัจจุบัน คุณสามารถจัดการและยกเลิกการเป็นสมาชิกได้โดยไปที่การตั้งค่าบัญชีใน App Store หลังจากซื้อแล้ว จำกัดสิทธิ์การทดลองใช้ฟรี 7 วัน เพียง 1 สิทธิ์ต่อผู้ใช้หนึ่งราย ส่วนที่ไม่ได้ใช้งานของช่วงทดลองใช้ฟรีหากมีให้จะถูกริบเมื่อผู้ใช้ซื้อการสมัครสมาชิก ราคาทั้งหมดรวมภาษีการขายในท้องที่\n\nการลงทะเบียนจะถือว่าคุณยินยอมตาม $1 และ $2";
 
@@ -660,4 +639,3 @@
 "promo_offer.sheet.summary"= "ในวันที่ %1$@ จะมีการเพิ่ม **%2$d วัน** ลงในการสมัครสมาชิกของคุณ**ฟรี**";
 "promo_offer.sheet.disclaimer_with_price"= "จะไม่มีการเรียกเก็บเงินจนกว่าการเรียกเก็บเงินจะเริ่มใหม่ที่ %1$@ ในวันที่ **%2$@** ยกเลิกได้ทุกเมื่อในการตั้งค่า";
 "promo_offer.sheet.disclaimer"= "จะไม่มีการเรียกเก็บเงินจนกว่าการเรียกเก็บเงินจะเริ่มใหม่ในวันที่ **%@** ยกเลิกได้ทุกเมื่อในการตั้งค่า";
-"promo_offer.sheet.close"= "ปิด";

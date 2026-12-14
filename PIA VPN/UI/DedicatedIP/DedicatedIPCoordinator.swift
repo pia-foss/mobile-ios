@@ -45,7 +45,7 @@ final class DedicatedIPCoordinator: ModalCoordinator<DedicatedIPView> {
         case .showNote(let note):
             show(note)
         case .didChange:
-            Macros.postNotification(.PIAThemeDidChange)
+            break
         case .unauthorized:
             Client.providers.accountProvider.logout(nil)
             Macros.postNotification(.PIAUnauthorized)

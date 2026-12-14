@@ -251,16 +251,12 @@ final class Bootstrapper {
         // Notifications
 
         let nc = NotificationCenter.default
-        #if os(iOS)
-            nc.addObserver(self, selector: #selector(reloadTheme), name: .PIAThemeDidChange, object: nil)
-        #endif
         nc.addObserver(self, selector: #selector(vpnStatusDidChange(notification:)), name: .PIADaemonsDidUpdateVPNStatus, object: nil)
         nc.addObserver(self, selector: #selector(internetUnreachable(notification:)), name: .ConnectivityDaemonDidGetUnreachable, object: nil)
         nc.addObserver(self, selector: #selector(internetReachable(notification:)), name: .ConnectivityDaemonDidGetReachable, object: nil)
 
-        // PIALibrary (Theme)
         #if os(iOS)
-            AppPreferences.shared.currentThemeCode.apply(theme: Theme.current, reload: true)
+            applyAppearance()
         #endif
 
         // show walkthrough on upgrade except for logged in users
@@ -287,12 +283,25 @@ final class Bootstrapper {
         }
     }
 
-    // MARK: Notifications
     #if os(iOS)
-        @objc private func reloadTheme() {
-            Theme.current.applyAppearance()
+        /// The look of the UIKit controls SwiftUI and the hosting controllers use. `NavigationBarStyle` paints
+        /// each bar's colours.
+        private func applyAppearance() {
+            let brandGreen = UIColor(red: 0x29 / 255.0, green: 0xcc / 255.0, blue: 0x41 / 255.0, alpha: 1)
+            UISwitch.appearance().onTintColor = brandGreen
+            UIActivityIndicatorView.appearance().color = .black
+            UIPageControl.appearance().pageIndicatorTintColor = .systemGroupedBackground
+            UIPageControl.appearance().currentPageIndicatorTintColor = brandGreen
+
+            let navigationBar = UINavigationBar.appearance()
+            navigationBar.barStyle = .black
+            navigationBar.isTranslucent = false
+            navigationBar.setBackgroundImage(UIImage(), for: .default)
+            navigationBar.shadowImage = UIImage()
         }
     #endif
+
+    // MARK: Notifications
     @objc private func vpnStatusDidChange(notification: Notification) {
         let vpnStatus = Client.providers.vpnProvider.vpnStatus
         switch vpnStatus {

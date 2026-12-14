@@ -8,7 +8,6 @@
 "global.automatic" = "Automatique";
 "global.required" = "Requis";
 "global.optional" = "Facultatif";
-"global.clear" = "Vider";
 "global.update" = "Mettre à jour";
 "global.edit" = "Modifier";
 "global.unreachable" = "Aucune connexion Internet trouvée. Confirmez que vous avez une connexion Internet.";
@@ -19,10 +18,7 @@
 "global.add" = "Ajouter";
 "global.remove" = "Supprimer";
 "global.empty" = "Vide";
-"global.yes" = "Oui";
-"global.no" = "Non";
 "global.or" = "ou";
-"global.row.selection" = "Sélection de ligne";
 "global.general.settings" = "Paramètres généraux";
 "global.version" = "Version";
 
@@ -184,15 +180,12 @@
 
 // DASHBOARD
 
-"dashboard.connection.ip.unreachable" = "Internet non joignable";
 
 "dashboard.vpn.disconnected" = "Déconnecté";
 "dashboard.vpn.connecting" = "Connexion...";
 "dashboard.vpn.protected" = "Protégé";
 "dashboard.vpn.not_protected" = "Non protégé";
 "dashboard.vpn.disconnecting" = "Déconnexion...";
-"dashboard.vpn.changing_region" = "Changement de la région...";
-"dashboard.accessibility.vpn.button" = "Bouton de connexion VPN";
 "dashboard.accessibility.vpn.button.isOn" = "Bouton de connexion VPN. Le VPN est actuellement connecté";
 "dashboard.accessibility.vpn.button.isOff" = "Bouton de connexion VPN. Le VPN est actuellement déconnecté";
 
@@ -338,9 +331,6 @@
 "dedicated.ip.remove" = "Voulez-vous vraiment supprimer la région sélectionnée ?";
 "dedicated.ip.limit.title" = "Sécurisez vos connexions à distance à n'importe quelle ressource grâce à une adresse IP dédiée d'un pays de votre choix. Lors de votre abonnement, cette adresse IP sera la vôtre et la vôtre seule, protégeant ainsi vos transferts de données avec le cryptage le plus puissant du monde.";
 
-// RECONNECTIONS
-"server.reconnection.please.wait" = "Veuillez patienter...";
-"server.reconnection.still.connection" = "Tentative de connexion...";
 
 // INAPP MESSAGES
 "inapp.messages.toggle.title" = "Afficher les messages de communication de service";
@@ -355,7 +345,6 @@
 "regions.filter.search.title" = "Recherche";
 "regions.filter.favorites.title" = "Favori(s)";
 "regions.list.all_locations.title" = "Toutes les localisations";
-"regions.list.optimal_location.title" = "Localisation optimale";
 "regions.list.optimal_location_with_dip_location.title" = "Localisation optimale/IP dédiée";
 "regions.search.recommended_locations.title" = "Localisations recommandées";
 "regions.search.results.title" = "Résultats de recherche";
@@ -393,7 +382,6 @@
 "tvos.login.qr.title" = "Connexion à l'aide de l'application PIA";
 "tvos.login.qr.description" = "Scannez le QR code et validez la connexion depuis l'application PIA pour iOS.";
 "tvos.login.qr.timer" = "Le code expirera dans :";
-"tvos.login.qr.options" = "Autres options :";
 "tvos.login.qr.button.login" = "Nom d'utilisateur";
 "tvos.login.qr.button.restore" = "Restaurer l'achat";
 
@@ -416,10 +404,8 @@
 "dashboard.connection_state.connected.title" = "Connecté";
 "dashboard.connection_state.disconnected.title" = "Déconnecté";
 "dashboard.connection_state.connecting.title" = "Connexion...";
-"dashboard.connection_state.reconnecting.title" = "Reconnexion…";
 "dashboard.connection_state.disconnecting.title" = "Déconnexion...";
 "dashboard.connection_state.error.title" = "Erreur de connexion";
-"dashboard.connection_state.network_error_alert.message" = "Veuillez vérifier votre connexion internet et réessayez";
 "dashboard.connection_state.network_error_alert.primary_action.title" = "Réessayer";
 
 // Settings (tvOS)
@@ -488,8 +474,6 @@
 "tvos.signin.expired.button.signout" = "Déconnexion";
 
 //Sign in free trial expired (tvOS)
-"tvos.signin.expired.trial.title" = "Essai gratuit expiré";
-"tvos.signin.expired.trial.subtitle" = "Vous avez apprécié notre VPN premium ? Abonnez-vous à PIA !";
 
 //SignUp with subscription (tvOS)
 "tvos.signup.subscription.paywall.subtitle" = "Commencez votre essai gratuit de 7 jours puis %@ par an.";
@@ -546,8 +530,6 @@
 "signup.purchase.uncredited.alert.message"= "Vous avez des transaction non créditées. Voulez-vous restaurer les détails de votre compte ?";
 "signup.purchase.uncredited.alert.button.cancel"= "Annuler";
 
-"signup.purchase.trials.intro"= "Démarrez votre essai gratuit de 7 jours";
-"signup.purchase.trials.price.after"= "Ensuite %@";
 "signup.purchase.trials.region"= "Serveurs sécurisés dans plus de 90 pays";
 
 
@@ -595,7 +577,6 @@ Vous gardez toujours le contrôle. Vous pouvez consulter les données que nous a
 "welcome.login.password.placeholder"= "Mot de passe";
 "welcome.login.submit"= "CONNEXION";
 "welcome.login.restore.button"= "Vous n'avez pas reçu les détails de votre compte ?";
-"welcome.login.error.title"= "Connexion";
 "welcome.login.error.validation"= "Vous devez saisir un nom d'utilisateur et un mot de passe.";
 "welcome.login.error.unauthorized"= "Votre nom d'utilisateur ou mot de passe est incorrect.";
 "welcome.login.error.throttled"= "Too many failed login attempts with this username. Please try again after %@ second(s).";
@@ -607,7 +588,6 @@ Vous gardez toujours le contrôle. Vous pouvez consulter les données que nous a
 "welcome.login.magic.link.send"= "Envoyer un lien";
 
 "welcome.purchase.email.placeholder"= "Adresse e-mail";
-"welcome.purchase.continue"= "Continuer";
 "welcome.purchase.error.connectivity.title"= "Échec de la connexion";
 "welcome.purchase.confirm.form.email"= "Saisissez votre adresse e-mail";
 "welcome.purchase.email.why"= "Nous avons besoin de votre e-mail pour envoyer votre nom d'utilisateur et votre mot de passe.";
@@ -625,7 +605,6 @@ Vous gardez toujours le contrôle. Vous pouvez consulter les données que nous a
 "welcome.restore.email.placeholder"= "Adresse e-mail";
 "welcome.restore.submit"= "CONFIRMER";
 
-"welcome.iap.error.title"= "Erreur";
 
 "welcome.agreement.message"= "Après l'essai gratuit de 7 jour, cet abonnement est renouvelé automatiquement pour %@, sauf s'il est annulé au moins 24 heures avant la fin de la période d'essai. Votre compte de l'identifiant Apple sera facturé pour le renouvellement 24 heures avant la fin de la période d'essai. Vous pouvez gérer et annuler vos abonnements en accédant aux paramètres de votre compte de l'App Store après l'achat. L'offre de l'essai de 7 jours est limité à une seule offre d'essai de 7 jours par utilisateur. Toute partie non utilisée d'une période d'essai (le cas échéant) sera abandonnée lorsque l'utilisateur achète une abonnement. Tous les prix comprennent les taxes locales applicables.\n\nL'abonnement signifie que vous acceptez les $1 et la $2.";
 
@@ -660,4 +639,3 @@ Vous gardez toujours le contrôle. Vous pouvez consulter les données que nous a
 "promo_offer.sheet.summary"= "Le %1$@, **%2$d jours** seront ajoutés **gratuitement** à votre abonnement.";
 "promo_offer.sheet.disclaimer_with_price"= "Aucun paiement tant que la facturation ne reprend pas à %1$@ le **%2$@**. Annulez à tout moment dans les paramètres.";
 "promo_offer.sheet.disclaimer"= "Aucun paiement tant que la facturation ne reprend pas le **%@**. Annulez à tout moment dans les paramètres.";
-"promo_offer.sheet.close"= "Fermer";

@@ -21,7 +21,6 @@
 //
 
 import Foundation
-import PIAAccessibility
 import PIAAlertBanners
 import PIADesignSystem
 import PIALibrary
@@ -31,63 +30,6 @@ import UIKit
 extension Macros {
 
     private static let stickyNoteName: String = "sticky_note"
-
-    /**
-     Creates an `UIColor` from its RGBA components.
-
-     - Parameter r: The red component
-     - Parameter g: The green component
-     - Parameter b: The blue component
-     - Parameter alpha: The alpha channel component
-     - Returns: An `UIColor` with the provided parameters
-     */
-    public static func color(r: UInt8, g: UInt8, b: UInt8, alpha: UInt8) -> UIColor {
-        return UIColor(red: CGFloat(r) / 255.0, green: CGFloat(g) / 255.0, blue: CGFloat(b) / 255.0, alpha: CGFloat(alpha) / 255.0)
-    }
-
-    /**
-     Creates an `UIColor` from its RGBA components expressed as a 24-bit hex plus an alpha channel.
-
-     - Parameter hex: The red, green and blue components expressed as a 24-bit number
-     - Parameter alpha: The alpha channel component
-     - Returns: An `UIColor` with the provided parameters
-     */
-    public static func color(hex: UInt32, alpha: UInt8) -> UIColor {
-        let r = UInt8((hex >> 16) & 0xff)
-        let g = UInt8((hex >> 8) & 0xff)
-        let b = UInt8(hex & 0xff)
-
-        return color(r: r, g: g, b: b, alpha: alpha)
-    }
-
-    /**
-     Creates an `UIColor` from its RGBA components expressed as a String hex plus an alpha channel.
-
-     - Parameter hex: The red, green and blue components expressed as a String
-     - Parameter alpha: The alpha channel component
-     - Returns: An `UIColor` with the provided parameters
-     */
-    public static func color(hex: String, alpha: UInt8) -> UIColor {
-        var cString: String = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-
-        if (cString.hasPrefix("#")) {
-            cString.remove(at: cString.startIndex)
-        }
-
-        if ((cString.count) != 6) {
-            return UIColor.gray
-        }
-
-        var rgbValue: UInt64 = 0
-        Scanner(string: cString).scanHexInt64(&rgbValue)
-
-        return UIColor(
-            red: CGFloat((rgbValue & 0xFF0000) >> 16) / 255.0,
-            green: CGFloat((rgbValue & 0x00FF00) >> 8) / 255.0,
-            blue: CGFloat(rgbValue & 0x0000FF) / 255.0,
-            alpha: CGFloat(alpha)
-        )
-    }
 
     /**
      Returns a localized full version string.
@@ -101,17 +43,6 @@ extension Macros {
         let versionNumber = info["CFBundleShortVersionString"] as! String
         let buildNumber = info[kCFBundleVersionKey as String] as! String
         return L10n.Global.Version.format(versionNumber, buildNumber)
-    }
-
-    /**
-     Returns a localized version number string. Example "3.9.0"
-     */
-    public static func localizedVersionNumber() -> String {
-        guard let info = Bundle.main.infoDictionary else {
-            return ""
-        }
-        let versionNumber = info["CFBundleShortVersionString"] as! String
-        return versionNumber
     }
 
     /// Shortcut to create a `UIAlertController`.
@@ -221,17 +152,6 @@ extension UIAlertController {
         preferredAction = action
     }
 
-    /// Add a destructive button with the handler action
-    /// - Parameter title: The button title
-    /// - Parameter handler: The button action
-    func addDestructiveActionWithTitle(_ title: String, handler: @escaping () -> Void) {
-        let action = UIAlertAction(title: title, style: .destructive) { _ in
-            handler()
-        }
-        action.accessibilityIdentifier = A11y.Dialog.destructive
-        addAction(action)
-    }
-
     /// Add a cancel button with the handler action
     /// - Parameter title: The button title
     /// - Parameter handler: The button action
@@ -247,19 +167,5 @@ extension UIAlertController {
     func addCancelAction(_ title: String) {
         let action = UIAlertAction(title: title, style: .cancel)
         addAction(action)
-    }
-
-    /// Add a default button without handler and dismissing on tap
-    /// - Parameter title: The button title
-    func addDefaultAction(_ title: String) {
-        let action = UIAlertAction(title: title, style: .default)
-        addAction(action)
-        preferredAction = action
-    }
-}
-
-public extension String {
-    func trimmed() -> String {
-        return trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

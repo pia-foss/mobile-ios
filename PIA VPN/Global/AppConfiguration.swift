@@ -56,10 +56,6 @@ struct AppConfiguration {
         static let errorInConnectionsUntilPrompt = 1
     }
 
-    struct UI {
-        static let iPadLandscapeMargin: CGFloat = 250.0
-    }
-
     struct Animations {
         static let duration = 0.3
     }

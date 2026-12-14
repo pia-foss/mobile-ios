@@ -23,12 +23,10 @@ import PIAPaywall
 import SwiftUI
 import UIKit
 
-/// Hosts the SwiftUI paywall inside UIKit, and gives the orientation lock and the theme's
-/// status-bar rules a concrete type to recognise.
+/// Hosts the SwiftUI paywall inside UIKit, and gives the orientation lock a concrete type to recognise.
 final class SignupPaywallHostingController: UIHostingController<SignupPaywallView> {
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
-        // `Theme`'s rules take an `AutolayoutViewController`, which this is not.
         traitCollection.userInterfaceStyle == .dark ? .lightContent : .darkContent
     }
 
