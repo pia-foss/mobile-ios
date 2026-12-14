@@ -102,7 +102,7 @@ import Testing
         let testCases: [(APIPath, String, String)] = [
             (.login, "apiv5", "/api/client/v5/api_token"),
             (.accountDetails, "apiv2", "/api/client/v2/account"),
-            (.signup, "api", "/api/client/signup")
+            (.signup, "apiv5", "/api/client/v5/signup")
         ]
 
         for (path, expectedSubdomain, expectedPath) in testCases {
@@ -285,6 +285,7 @@ import Testing
         #expect(APIPath.vpnToken.subdomain == "apiv5")
         #expect(APIPath.refreshAPIToken.subdomain == "apiv5")
         #expect(APIPath.deleteAccount.subdomain == "apiv5")
+        #expect(APIPath.signup.subdomain == "apiv5")
 
         // apiv2 paths
         #expect(APIPath.loginLink.subdomain == "apiv2")
@@ -298,7 +299,6 @@ import Testing
         #expect(APIPath.refreshToken.subdomain == "apiv4")
 
         // api paths (no version)
-        #expect(APIPath.signup.subdomain == "api")
         #expect(APIPath.setEmail.subdomain == "api")
         #expect(APIPath.geo.subdomain == "api")
         #expect(APIPath.invites.subdomain == "api")
