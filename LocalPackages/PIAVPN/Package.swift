@@ -29,6 +29,9 @@ let package = Package(
                 .product(name: "KapeVPN-WireGuard", package: "KapePlatformSDK"),
                 .product(name: "PIALibrary", package: "PIALibrary"),
                 .product(name: "NWHttpConnection", package: "mobile-ios-networking")
+            ],
+            resources: [
+                .process("Resources")
             ]
         ),
         .testTarget(

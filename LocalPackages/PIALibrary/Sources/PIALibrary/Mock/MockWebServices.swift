@@ -76,6 +76,12 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     func logout() async throws {}
 
+    private(set) var clearTokensCount = 0
+
+    func clearTokens() {
+        clearTokensCount += 1
+    }
+
     func deleteAccount() async throws {}
 
     func signup(with request: Signup) async throws -> SignupResponse {

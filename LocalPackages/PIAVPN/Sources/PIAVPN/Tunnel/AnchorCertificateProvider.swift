@@ -1,15 +1,10 @@
 import Foundation
 
-public enum AnchorCertificateProvider {
-    public static func getAnchorCertificate() -> SecCertificate? {
+/// Loads PIA's root CA, which signs the certificates of the WireGuard key-exchange endpoints.
+enum AnchorCertificateProvider {
+    static func getAnchorCertificate() -> SecCertificate? {
 
-        #if SWIFT_PACKAGE
-            let bundle = Bundle.module
-        #else
-            let bundle = Bundle(for: NetworkRequestClient.self)
-        #endif
-
-        guard let certURL = bundle.url(forResource: "PIA", withExtension: "der"),
+        guard let certURL = Bundle.module.url(forResource: "PIA", withExtension: "der"),
             let certificateData = try? Data(contentsOf: certURL) as CFData
         else {
             NSLog("AccountAnchorCertificateProvider: could no find or encode contents of anchor cert")

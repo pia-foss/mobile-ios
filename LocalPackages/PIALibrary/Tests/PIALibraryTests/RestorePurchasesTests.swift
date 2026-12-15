@@ -37,7 +37,7 @@ final class RestorePurchasesTests: XCTestCase {
         originalStore = Client.store
         store = StoreSpy()
         Client.store = store
-        sut = AccountFactory.makeDefaultAccountProvider()
+        sut = DefaultAccountProvider()
     }
 
     override func tearDown() {
