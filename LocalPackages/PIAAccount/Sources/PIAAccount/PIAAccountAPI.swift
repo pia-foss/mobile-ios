@@ -210,9 +210,8 @@ public protocol PIAAccountAPI: Sendable {
 
     /// Renews a dedicated IP
     /// - Parameter ipToken: The IP token to renew
-    /// - Returns: Updated dedicated IP information
     /// - Throws: PIAAccountError if renewal fails
-    func renewDedicatedIP(ipToken: String) async throws -> DedicatedIPInformation
+    func renewDedicatedIP(ipToken: String) async throws
 
     // MARK: - Subscriptions (iOS)
 

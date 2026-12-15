@@ -72,6 +72,31 @@ import Testing
         #expect(json["region"] == "London")
     }
 
+    @Test("Dedicated IP information decodes from a top-level array")
+    func dedicatedIPInformationDecoding() throws {
+        let json = """
+            [
+                {"id": "uk", "dip_token": "token1", "dip_expire": 13123,
+                 "groups": ["ovpntcp", "ovpnudp", "wg"], "ip": "111.11.11.11", "cn": "cn", "status": "active"},
+                {"id": null, "dip_token": "token2", "dip_expire": null,
+                 "groups": null, "ip": null, "cn": null, "status": "expired"}
+            ]
+            """
+        let infos = try JSONDecoder.piaCodable.decode([DedicatedIPInformation].self, from: Data(json.utf8))
+
+        #expect(infos.count == 2)
+        #expect(infos[0].id == "uk")
+        #expect(infos[0].dipToken == "token1")
+        #expect(infos[0].dipExpire == 13123)
+        #expect(infos[0].groups == ["ovpntcp", "ovpnudp", "wg"])
+        #expect(infos[0].ip == "111.11.11.11")
+        #expect(infos[0].cn == "cn")
+        #expect(infos[0].status == .active)
+        #expect(infos[1].dipToken == "token2")
+        #expect(infos[1].ip == nil)
+        #expect(infos[1].status == .expired)
+    }
+
     // MARK: - API Path Tests
 
     @Test("New DIP endpoints have correct paths")

@@ -237,6 +237,22 @@ final class PIAWebServices: WebServices, ConfigurationAccess {
         try await nativeAccountAPI.featureFlags().flags
     }
 
+    func dedicatedIPs(tokens: [String]) async throws(ClientError) -> [DedicatedIPInformation] {
+        do {
+            return try await nativeAccountAPI.redeemDedicatedIPs(dipTokens: tokens).map(DedicatedIPInformation.init)
+        } catch {
+            throw mapNativeLoginError(error)
+        }
+    }
+
+    func renewDedicatedIP(token: String) async throws(ClientError) {
+        do {
+            try await nativeAccountAPI.renewDedicatedIP(ipToken: token)
+        } catch {
+            throw mapNativeLoginError(error)
+        }
+    }
+
     #if os(iOS) || os(tvOS)
         func signup(with request: Signup) async throws -> SignupResponse {
             var marketingJSON = ""

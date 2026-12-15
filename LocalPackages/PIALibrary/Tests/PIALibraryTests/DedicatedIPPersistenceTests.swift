@@ -151,8 +151,6 @@ final class DedicatedIPPersistenceTests: XCTestCase {
 
         let provider = DefaultServerProvider(
             webServices: webServices,
-            renewDedicatedIP: MockRenewDedicatedIPUseCase(),
-            getDedicatedIPs: MockGetDedicatedIPsUseCase(),
             dedicatedIPServerMapper: MockDedicatedIPServerMapper()
         )
         Client.providers.serverProvider = provider
@@ -169,20 +167,97 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
     }
 
+    // MARK: - Activation
+
+    func testActivatingADedicatedIPTokenAddsTheActiveServer() throws {
+        let dipServer = makeDedicatedIPServer()
+        let webServices = MockWebServices()
+        var requestedTokens: [String]?
+        webServices.dedicatedIPs = { tokens throws(ClientError) in
+            requestedTokens = tokens
+            return [self.makeDedicatedIPInformation()]
+        }
+        let mapper = MockDedicatedIPServerMapper()
+        mapper.result = .success([dipServer])
+        let provider = makeLoggedInProvider(webServices: webServices, mapper: mapper)
+        provider.currentServers = [makeRegularServer()]
+
+        let activated = expectation(description: "activate")
+        var result: Result<Server, ClientError>?
+        provider.activateDIPToken("dip-token-123") {
+            result = $0
+            activated.fulfill()
+        }
+        wait(for: [activated], timeout: 5.0)
+
+        XCTAssertEqual(requestedTokens, ["dip-token-123"])
+        XCTAssertEqual(mapper.mappedDedicatedIPs.map(\.dipToken), ["dip-token-123"])
+        XCTAssertEqual(try result?.get().dipToken, dipServer.dipToken)
+        XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
+    }
+
+    func testActivatingADedicatedIPTokenPassesUnauthorizedThrough() {
+        let webServices = MockWebServices()
+        webServices.dedicatedIPs = { _ throws(ClientError) in throw .unauthorized }
+        let provider = makeLoggedInProvider(webServices: webServices)
+
+        let activated = expectation(description: "activate")
+        var result: Result<Server, ClientError>?
+        provider.activateDIPToken("dip-token-123") {
+            result = $0
+            activated.fulfill()
+        }
+        wait(for: [activated], timeout: 5.0)
+
+        guard case .failure(let error) = result else {
+            return XCTFail("Expected a failure, got \(String(describing: result))")
+        }
+        XCTAssertEqual(error, .unauthorized)
+    }
+
+    // MARK: - Renewal
+
+    func testHandlingDIPTokenExpirationRenewsTheToken() {
+        let webServices = MockWebServices()
+        let provider = makeLoggedInProvider(webServices: webServices)
+
+        let renewed = expectation(description: "renew")
+        var receivedError: Error?
+        provider.handleDIPTokenExpiration(dipToken: "dip-token-123") { error in
+            receivedError = error
+            renewed.fulfill()
+        }
+        wait(for: [renewed], timeout: 5.0)
+
+        XCTAssertNil(receivedError)
+        XCTAssertEqual(webServices.renewedDedicatedIPTokens, ["dip-token-123"])
+    }
+
     // MARK: - Helpers
 
-    private func makeLoggedInProvider() -> DefaultServerProvider {
+    private func makeLoggedInProvider(
+        webServices: MockWebServices? = nil,
+        mapper: MockDedicatedIPServerMapper = MockDedicatedIPServerMapper()
+    ) -> DefaultServerProvider {
         let account = StubAccountProvider()
         account.isLoggedIn = true
         Client.providers.accountProvider = account
 
-        let provider = DefaultServerProvider(
-            renewDedicatedIP: MockRenewDedicatedIPUseCase(),
-            getDedicatedIPs: MockGetDedicatedIPsUseCase(),
-            dedicatedIPServerMapper: MockDedicatedIPServerMapper()
-        )
+        let provider = DefaultServerProvider(webServices: webServices, dedicatedIPServerMapper: mapper)
         Client.providers.serverProvider = provider
         return provider
+    }
+
+    private func makeDedicatedIPInformation() -> DedicatedIPInformation {
+        DedicatedIPInformation(
+            id: "dip-server",
+            ip: "1.2.3.4",
+            cn: "dip-cn",
+            groups: ["wg"],
+            dipExpire: 2_000_000_000,
+            dipToken: "dip-token-123",
+            status: .active
+        )
     }
 
     private func makeDedicatedIPServer() -> Server {

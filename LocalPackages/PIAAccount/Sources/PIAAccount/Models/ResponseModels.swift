@@ -131,11 +131,6 @@ public struct IOSSubscriptionInformation: Codable, Sendable {
 
 // MARK: - Dedicated IP Information
 
-/// Response containing dedicated IP information
-public struct DedicatedIPInformationResponse: Codable, Sendable {
-    public let result: [DedicatedIPInformation]
-}
-
 /// Dedicated IP status and details
 public struct DedicatedIPInformation: Codable, Sendable {
     public let id: String?

@@ -15,8 +15,6 @@ enum RequestAPI {
         case redeem = "/api/client/giftcard_redeem"
         case refreshToken = "/api/client/v4/refresh"  //TODO: check if this refreshToken is actually in use
         case messages = "/api/client/v2/messages"
-        case dedicatedIp = "/api/client/v2/dedicated_ip"
-        case renewDedicatedIp = "/api/client/v2/check_renew_dip"
         case iosPayment = "/api/client/payment"
         case iosSubscriptions = "/api/client/ios"
         case iosFeatureFlag = "/clients/desktop/ios-flags"
@@ -50,10 +48,6 @@ enum RequestAPI {
         case .refreshToken:
             return "apiv4"
         case .messages:
-            return "apiv2"
-        case .dedicatedIp:
-            return "apiv2"
-        case .renewDedicatedIp:
             return "apiv2"
         case .iosPayment:
             return "api"
