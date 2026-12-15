@@ -223,13 +223,16 @@ final class DedicatedIPPersistenceTests: XCTestCase {
 
         let renewed = expectation(description: "renew")
         var receivedError: Error?
+        var calledBackOnMainThread = false
         provider.handleDIPTokenExpiration(dipToken: "dip-token-123") { error in
             receivedError = error
+            calledBackOnMainThread = Thread.isMainThread
             renewed.fulfill()
         }
         wait(for: [renewed], timeout: 5.0)
 
         XCTAssertNil(receivedError)
+        XCTAssertTrue(calledBackOnMainThread)
         XCTAssertEqual(webServices.renewedDedicatedIPTokens, ["dip-token-123"])
     }
 

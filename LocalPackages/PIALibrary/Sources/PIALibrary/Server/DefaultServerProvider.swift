@@ -314,10 +314,14 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
         Task {
             do throws(ClientError) {
                 try await webServices.renewDedicatedIP(token: dipToken)
-                callback?(nil)
+                DispatchQueue.main.async {
+                    callback?(nil)
+                }
             } catch {
                 log.error("Renewing DIP token failed: \(error.localizedDescription)")
-                callback?(error)
+                DispatchQueue.main.async {
+                    callback?(error)
+                }
             }
         }
     }
