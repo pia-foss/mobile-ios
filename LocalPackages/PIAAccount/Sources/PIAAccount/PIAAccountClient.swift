@@ -154,6 +154,14 @@ public actor PIAAccountClient: PIAAccountAPI {
         try await tokenManager.clearAllTokens()
     }
 
+    public func generateLoginQR() async throws -> LoginQRTokenInformation {
+        try await endpointManager.executeWithFailover(
+            path: .generateLoginToken,
+            method: .post,
+            headers: ["accept": "application/json"]
+        )
+    }
+
     public func validateLoginQR(qrToken: String) async throws -> String {
         // Validate QR token by sending it as Bearer token (matching Kotlin IOSAccount.kt line 161)
         let headers = [
