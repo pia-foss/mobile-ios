@@ -167,6 +167,75 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
     }
 
+    func testDownloadMergesTheDedicatedIPServersIntoTheBundle() {
+        useDIPTokens(["dip-token-123"])
+        let dipServer = makeDedicatedIPServer()
+        let webServices = MockWebServices()
+        webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
+        var requestedTokens: [String]?
+        webServices.dedicatedIPs = { tokens throws(ClientError) in
+            requestedTokens = tokens
+            return [self.makeDedicatedIPInformation()]
+        }
+        let mapper = MockDedicatedIPServerMapper()
+        mapper.result = .success([dipServer])
+        let provider = makeLoggedInProvider(webServices: webServices, mapper: mapper)
+
+        let downloaded = expectation(description: "download")
+        var receivedError: Error?
+        provider.download { _, error in
+            receivedError = error
+            downloaded.fulfill()
+        }
+        wait(for: [downloaded], timeout: 5.0)
+
+        XCTAssertNil(receivedError)
+        XCTAssertEqual(requestedTokens, ["dip-token-123"])
+        XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
+        XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
+    }
+
+    func testDownloadLogsOutWhenFetchingTheDedicatedIPsIsUnauthorized() {
+        useDIPTokens(["dip-token-123"])
+        let webServices = MockWebServices()
+        webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
+        webServices.dedicatedIPs = { _ throws(ClientError) in throw .unauthorized }
+        let account = StubAccountProvider()
+        let provider = makeLoggedInProvider(webServices: webServices, account: account)
+
+        let unauthorized = expectation(forNotification: .PIAUnauthorized, object: nil)
+        let downloaded = expectation(description: "download")
+        var receivedError: Error?
+        provider.download { _, error in
+            receivedError = error
+            downloaded.fulfill()
+        }
+        wait(for: [unauthorized, downloaded], timeout: 5.0)
+
+        XCTAssertEqual(account.logoutCount, 1)
+        XCTAssertEqual(receivedError as? ClientError, .unauthorized)
+    }
+
+    func testDownloadStaysLoggedInWhenFetchingTheDedicatedIPsFailsOtherwise() {
+        useDIPTokens(["dip-token-123"])
+        let webServices = MockWebServices()
+        webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
+        webServices.dedicatedIPs = { _ throws(ClientError) in throw .malformedResponseData }
+        let account = StubAccountProvider()
+        let provider = makeLoggedInProvider(webServices: webServices, account: account)
+
+        let downloaded = expectation(description: "download")
+        var receivedError: Error?
+        provider.download { _, error in
+            receivedError = error
+            downloaded.fulfill()
+        }
+        wait(for: [downloaded], timeout: 5.0)
+
+        XCTAssertEqual(account.logoutCount, 0)
+        XCTAssertEqual(receivedError as? ClientError, .malformedResponseData)
+    }
+
     // MARK: - Activation
 
     func testActivatingADedicatedIPTokenAddsTheActiveServer() throws {
@@ -240,15 +309,23 @@ final class DedicatedIPPersistenceTests: XCTestCase {
 
     private func makeLoggedInProvider(
         webServices: MockWebServices? = nil,
-        mapper: MockDedicatedIPServerMapper = MockDedicatedIPServerMapper()
+        mapper: MockDedicatedIPServerMapper = MockDedicatedIPServerMapper(),
+        account: StubAccountProvider = StubAccountProvider()
     ) -> DefaultServerProvider {
-        let account = StubAccountProvider()
         account.isLoggedIn = true
         Client.providers.accountProvider = account
 
         let provider = DefaultServerProvider(webServices: webServices, dedicatedIPServerMapper: mapper)
         Client.providers.serverProvider = provider
         return provider
+    }
+
+    /// Keeps the Dedicated IP tokens in memory, since the keychain isn't available to these tests.
+    private func useDIPTokens(_ tokens: [String]) {
+        Client.database = Client.Database(
+            plain: UserDefaultsStore(group: "group.com.privateinternetaccess"),
+            secure: StubSecureStore(dipTokens: tokens)
+        )
     }
 
     private func makeDedicatedIPInformation() -> DedicatedIPInformation {

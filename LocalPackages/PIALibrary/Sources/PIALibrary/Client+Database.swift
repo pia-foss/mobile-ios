@@ -65,6 +65,12 @@ extension Client {
             secure = KeychainStore(team: team, group: group)
         }
 
+        /// Uses the given stores, so tests can replace the keychain.
+        init(plain: PlainStore, secure: SecureStore) {
+            self.plain = plain
+            self.secure = secure
+        }
+
         /**
          Resets the persistency layer completely.
 
