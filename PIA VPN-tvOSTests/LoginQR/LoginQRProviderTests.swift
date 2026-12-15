@@ -14,28 +14,23 @@ import XCTest
 
 final class LoginQRProviderTests: XCTestCase {
     class Fixture {
-        var httpClientMock: HTTPClientMock!
-        let urlRequestMaker = LoginQRURLRequestMaker()
-        let domainMapper = LoginQRCodeDomainMapper()
         let errorMapper = LoginQRErrorMapper()
-        var generateQRLoginUseCaseMock: GenerateQRLoginUseCaseMock!
         var accountProviderMock: AccountProviderMock!
     }
 
     var fixture: Fixture!
     var sut: LoginQRProvider!
 
-    func instantiateSut(result: Result<Data, ClientError>, apiToken: String? = nil, accountProviderErrorResult: Error? = nil) {
-        fixture.httpClientMock = HTTPClientMock(result: result)
-        fixture.generateQRLoginUseCaseMock = GenerateQRLoginUseCaseMock(result: result)
+    func instantiateSut(
+        generateLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported),
+        apiToken: String? = nil,
+        accountProviderErrorResult: Error? = nil
+    ) {
         fixture.accountProviderMock = AccountProviderMock(userResult: nil, errorResult: accountProviderErrorResult)
         fixture.accountProviderMock.apiToken = apiToken
+        fixture.accountProviderMock.generateLoginQRResult = generateLoginQRResult
         sut = LoginQRProvider(
-            httpClient: fixture.httpClientMock,
-            urlRequestMaker: fixture.urlRequestMaker,
-            domainMapper: fixture.domainMapper,
             errorMapper: fixture.errorMapper,
-            generateQRLogin: fixture.generateQRLoginUseCaseMock,
             accountProvider: fixture.accountProviderMock)
     }
 
@@ -48,17 +43,11 @@ final class LoginQRProviderTests: XCTestCase {
         sut = nil
     }
 
-    func test_generateLoginQRCodeToken_succeeds_when_httpclient_returns_a_valid_json() async {
+    func test_generateLoginQRCodeToken_maps_the_generated_token() async {
         // GIVEN
-        let data =
-            """
-                {
-                    "login_token":"f1ecc01aff18fe7",
-                    "expires_at":"2024-03-15T16:43:24Z"
-                }
-            """.data(using: .utf8)!
-
-        instantiateSut(result: .success(data))
+        let expiresAt = Date.makeISO8601Date(string: "2024-03-15T16:43:24Z")!
+        instantiateSut(
+            generateLoginQRResult: .success(LoginQRToken(token: "f1ecc01aff18fe7", expiresAt: expiresAt)))
 
         var loginToken: LoginQRCode?
 
@@ -72,20 +61,12 @@ final class LoginQRProviderTests: XCTestCase {
         // THEN
         XCTAssertEqual(loginToken?.token, "f1ecc01aff18fe7")
         XCTAssertEqual(loginToken?.url, URL(string: "piavpn:loginqr?token=f1ecc01aff18fe7"))
-        XCTAssertEqual(loginToken?.expiresAt, Date.makeISO8601Date(string: "2024-03-15T16:43:24Z"))
+        XCTAssertEqual(loginToken?.expiresAt, expiresAt)
     }
 
-    func test_generateLoginQRCodeToken_fails_when_httpclient_returns_an_invalid_json() async throws {
+    func test_generateLoginQRCodeToken_fails_when_generating_the_token_fails() async throws {
         // GIVEN
-        let data =
-            """
-                {
-                    "logintoken":"f1ecc01aff18fe7",
-                    "expiresat":"2024-03-15T16:43:24Z"
-                }
-            """.data(using: .utf8)!
-
-        instantiateSut(result: .success(data))
+        instantiateSut(generateLoginQRResult: .failure(.malformedResponseData))
 
         var loginToken: LoginQRCode?
         var capturedError: Error?
@@ -104,39 +85,9 @@ final class LoginQRProviderTests: XCTestCase {
         XCTAssertEqual(error, ClientError.malformedResponseData)
     }
 
-    func test_generateLoginQRCodeToken_fails_when_httpclient_fails() async throws {
+    func test_validateLoginQRCodeToken_returns_the_api_token_when_validation_succeeds() async {
         // GIVEN
-        instantiateSut(result: .failure(ClientError.malformedResponseData))
-
-        var loginToken: LoginQRCode?
-        var capturedError: Error?
-
-        // WHEN
-        do {
-            loginToken = try await sut.generateLoginQRCodeToken()
-            XCTFail("Expected error, got success")
-        } catch {
-            capturedError = error
-        }
-
-        // THEN
-        let error = try XCTUnwrap(capturedError as? ClientError)
-        XCTAssertNil(loginToken)
-        XCTAssertEqual(error, ClientError.malformedResponseData)
-    }
-
-    func test_validateLoginQRCodeToken_succeeds_when_httpclient_returns_a_valid_json() async {
-        // GIVEN
-        let data =
-            """
-                {
-                    "api_token":"29fa8b5ff37b7928357",
-                    "expires_at":"2024-05-28T00:00:00Z",
-                    "kape_user_id":"781187"
-            }
-            """.data(using: .utf8)!
-
-        instantiateSut(result: .success(data), apiToken: "apiToken")
+        instantiateSut(apiToken: "apiToken")
         var capturedApiToken: String?
         let loginQRCode = LoginQRCode(token: "dasdqe", expiresAt: Date.makeISO8601Date(string: "2024-05-28T00:00:00Z")!)
 
@@ -151,18 +102,9 @@ final class LoginQRProviderTests: XCTestCase {
         XCTAssertEqual(capturedApiToken, "apiToken")
     }
 
-    func test_validateLoginQRCodeToken_succeeds_when_httpclient_returns_an_invalid_json() async throws {
+    func test_validateLoginQRCodeToken_fails_as_expired_when_no_api_token_is_returned() async throws {
         // GIVEN
-        let data =
-            """
-                {
-                    "apitoken":"29fa8b5ff37b7928357",
-                    "expiresat":"2024-05-28T00:00:00Z",
-                    "kape_user_id":"781187"
-            }
-            """.data(using: .utf8)!
-
-        instantiateSut(result: .success(data))
+        instantiateSut()
 
         let loginQRCode = LoginQRCode(token: "dasdqe", expiresAt: Date.makeISO8601Date(string: "2023-05-28T00:00:00Z")!)
         var capturedApiToken: String?
@@ -182,9 +124,9 @@ final class LoginQRProviderTests: XCTestCase {
         XCTAssertEqual(error, LoginQRCodeError.expired)
     }
 
-    func test_validateLoginQRCodeToken_fails_when_httpclient_fails() async throws {
+    func test_validateLoginQRCodeToken_fails_as_expired_when_validation_fails() async throws {
         // GIVEN
-        instantiateSut(result: .failure(ClientError.malformedResponseData))
+        instantiateSut(accountProviderErrorResult: ClientError.malformedResponseData)
 
         let loginQRCode = LoginQRCode(token: "dasdqe", expiresAt: Date.makeISO8601Date(string: "2023-05-28T00:00:00Z")!)
         var capturedApiToken: String?

@@ -136,6 +136,21 @@ final class PIAWebServices: WebServices, ConfigurationAccess {
         }
     }
 
+    /// Generates a QR login token for a signed-out device
+    func generateLoginQR() async throws(ClientError) -> LoginQRToken {
+        let information: LoginQRTokenInformation
+        do {
+            information = try await nativeAccountAPI.generateLoginQR()
+        } catch {
+            throw mapNativeLoginError(error)
+        }
+
+        guard let expiresAt = ISO8601DateFormatter().date(from: information.expiresAt) else {
+            throw .malformedResponseData
+        }
+        return LoginQRToken(token: information.loginToken, expiresAt: expiresAt)
+    }
+
     /***
      Validates the QR Token and generates a new auth token for the specific user
      */

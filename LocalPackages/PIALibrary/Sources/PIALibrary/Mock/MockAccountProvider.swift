@@ -334,6 +334,12 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
         callback?(nil)
     }
 
+    public var generateLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported)
+
+    public func generateLoginQR() async throws(ClientError) -> LoginQRToken {
+        try generateLoginQRResult.get()
+    }
+
     public func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {
         callback?(nil, nil)
     }

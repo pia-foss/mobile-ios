@@ -34,11 +34,7 @@ class LoginQRFactory {
 
     private static func makeLoginQRProvider() -> LoginQRProvider {
         LoginQRProvider(
-            httpClient: URLSessionHTTPClient(),
-            urlRequestMaker: LoginQRURLRequestMaker(),
-            domainMapper: LoginQRCodeDomainMapper(),
             errorMapper: LoginQRErrorMapper(),
-            generateQRLogin: AccountFactory.makeGenerateQRLoginUseCase(),
             accountProvider: Client.providers.accountProvider)
     }
 

@@ -121,6 +121,14 @@ public protocol PIAAccountAPI: Sendable {
     ///           always proceeds regardless of server response
     func logout() async throws
 
+    /// Generates a QR login token for a signed-out device (tvOS) to show as a QR code.
+    ///
+    /// The request is not authenticated, and nothing is persisted.
+    ///
+    /// - Returns: The login token and its ISO 8601 expiry date
+    /// - Throws: `PIAAccountError` on network or server errors
+    func generateLoginQR() async throws -> LoginQRTokenInformation
+
     /// Validates a QR login token and returns an API token.
     ///
     /// This method validates a QR code token obtained from a desktop login flow.

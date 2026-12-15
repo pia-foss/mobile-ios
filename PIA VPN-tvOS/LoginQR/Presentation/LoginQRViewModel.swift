@@ -87,17 +87,6 @@ class LoginQRViewModel: ObservableObject {
         }
     }
 
-    private func map(loginQRToken: LoginQRTokenDTO) -> LoginQRCode? {
-        let dateString = loginQRToken.expiresAt
-        let dateFormatter = ISO8601DateFormatter()
-
-        guard let date = dateFormatter.date(from: dateString) else { return nil }
-
-        return LoginQRCode(
-            token: loginQRToken.token,
-            expiresAt: date)
-    }
-
     func navigateToRoute() {
         stopTimer()
         onNavigateAction()
