@@ -165,10 +165,7 @@ struct AccountDetailsStoreTests {
 
         let result = await AccountDetails.Dependencies.renew(
             after: .success(()),
-            renew: { completion in
-                renewCalled = true
-                DispatchQueue.global().async { completion(nil) }
-            }
+            renew: { renewCalled = true }
         )
 
         #expect(result == .renewed)
@@ -181,7 +178,7 @@ struct AccountDetailsStoreTests {
 
         let result = await AccountDetails.Dependencies.renew(
             after: .failure(AccountDetailsTestError()),
-            renew: { _ in renewCalled = true }
+            renew: { renewCalled = true }
         )
 
         #expect(result == .failed(message: "Something failed"))
@@ -192,11 +189,11 @@ struct AccountDetailsStoreTests {
     func liveRenewErrors() async {
         let badReceipt = await AccountDetails.Dependencies.renew(
             after: .success(()),
-            renew: { completion in completion(ClientError.badReceipt) }
+            renew: { throw ClientError.badReceipt }
         )
         let other = await AccountDetails.Dependencies.renew(
             after: .success(()),
-            renew: { completion in completion(AccountDetailsTestError()) }
+            renew: { throw AccountDetailsTestError() }
         )
 
         #expect(badReceipt == .badReceipt)

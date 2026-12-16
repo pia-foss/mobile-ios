@@ -71,10 +71,8 @@ extension AccountDetails.Dependencies {
             restorePurchase: {
                 // Syncs the receipt with the App Store first, so the renewal redeems the latest one.
                 let restored = await restorePurchases()
-                return await renew(after: restored) { completion in
-                    accountProvider.renew(with: RenewRequest(transaction: nil)) { _, error in
-                        completion(error)
-                    }
+                return await renew(after: restored) {
+                    _ = try await accountProvider.renew(with: RenewRequest(transaction: nil))
                 }
             },
             emit: emit
@@ -86,12 +84,11 @@ extension AccountDetails.Dependencies {
     /// - Parameters:
     ///   - restored: How syncing the purchase history with the App Store went. A failure skips the
     ///     renewal.
-    ///   - renew: Redeems the receipt, calling back with `nil` on success. The callback may arrive
-    ///     on any queue.
+    ///   - renew: Redeems the receipt, throwing on failure.
     @MainActor
     static func renew(
         after restored: Result<Void, any Error>,
-        renew: (@escaping @Sendable ((any Error)?) -> Void) -> Void
+        renew: @MainActor () async throws -> Void
     ) async -> AccountDetails.RestoreResult {
         if case .failure(let error) = restored {
             log.error("IAP: Failed to restore payment receipt (error: \(error.localizedDescription))")
@@ -99,19 +96,15 @@ extension AccountDetails.Dependencies {
         }
 
         log.debug("IAP: Restored payment receipt, redeeming...")
-        return await withCheckedContinuation { continuation in
-            renew { error in
-                switch error {
-                case nil:
-                    log.debug("Account: Renewal successfully completed")
-                    continuation.resume(returning: .renewed)
-                case let clientError as ClientError where clientError == .badReceipt:
-                    continuation.resume(returning: .badReceipt)
-                case let error?:
-                    log.error("Account: Renewal failed (error: \(error.localizedDescription))")
-                    continuation.resume(returning: .failed(message: error.localizedDescription))
-                }
-            }
+        do {
+            try await renew()
+            log.debug("Account: Renewal successfully completed")
+            return .renewed
+        } catch let clientError as ClientError where clientError == .badReceipt {
+            return .badReceipt
+        } catch {
+            log.error("Account: Renewal failed (error: \(error.localizedDescription))")
+            return .failed(message: error.localizedDescription)
         }
     }
 }

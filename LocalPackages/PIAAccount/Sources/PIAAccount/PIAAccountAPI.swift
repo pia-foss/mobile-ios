@@ -124,7 +124,7 @@ public protocol PIAAccountAPI: Sendable {
     /// Clears the stored tokens without contacting the server.
     ///
     /// Use it when local data must go, such as on a fresh install that finds tokens left in the Keychain.
-    func clearTokens()
+    func clearTokens() async
 
     /// Generates a QR login token for a signed-out device (tvOS) to show as a QR code.
     ///

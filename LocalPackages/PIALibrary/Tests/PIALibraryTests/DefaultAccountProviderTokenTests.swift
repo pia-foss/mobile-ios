@@ -35,20 +35,35 @@ final class DefaultAccountProviderTokenTests: XCTestCase {
         XCTAssertEqual(provider.vpnTokenPassword, "pass")
     }
 
-    func testCleaningTheDatabaseClearsTheTokens() {
+    @MainActor
+    func testCleaningTheDatabaseClearsTheTokens() async {
         let webServices = MockWebServices()
         let provider = DefaultAccountProvider(webServices: webServices)
 
-        provider.cleanDatabase()
+        await provider.cleanDatabase()
 
         XCTAssertEqual(webServices.clearTokensCount, 1)
     }
 
-    func testTheMockAccountProviderUsesItsMockWebServices() throws {
+    @MainActor
+    func testRefreshingTheAccountWhileLoggedOutThrowsUnauthorized() async {
+        let webServices = MockWebServices()
+        let provider = DefaultAccountProvider(webServices: webServices)
+
+        do {
+            _ = try await provider.refreshAccountInfo()
+            XCTFail("Expected refreshAccountInfo to throw")
+        } catch {
+            XCTAssertEqual(error, .unauthorized)
+        }
+    }
+
+    @MainActor
+    func testTheMockAccountProviderUsesItsMockWebServices() async throws {
         let provider = MockAccountProvider()
         let webServices = try XCTUnwrap(provider.webServices as? MockWebServices)
 
-        provider.cleanDatabase()
+        await provider.cleanDatabase()
 
         XCTAssertEqual(webServices.clearTokensCount, 1)
     }

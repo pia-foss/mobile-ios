@@ -34,9 +34,19 @@ import Testing
 /// (`DefaultAccountProvider.getVpnTokenUsernameAndPassword`) while WireGuard uses it whole — so a
 /// token that isn't a `user:pass` pair leaves WireGuard fully provisioned and OpenVPN with nothing.
 ///
-/// Serialized because every case mutates process-global `Client` state.
+/// Serialized because every case mutates process-global `Client` state. A class, so that each case
+/// can put the shared providers back when it ends.
 @Suite("KapePlatformSDK tunnel settings", .serialized)
-struct KapePlatformSDKTunnelSettingsTests {
+final class KapePlatformSDKTunnelSettingsTests {
+    private let originalAccountProvider = Client.providers.accountProvider
+    private let originalVPNProvider = Client.providers.vpnProvider
+    private let originalServerProvider = Client.providers.serverProvider
+
+    deinit {
+        Client.providers.accountProvider = originalAccountProvider
+        Client.providers.vpnProvider = originalVPNProvider
+        Client.providers.serverProvider = originalServerProvider
+    }
 
     // MARK: - Fixtures
 

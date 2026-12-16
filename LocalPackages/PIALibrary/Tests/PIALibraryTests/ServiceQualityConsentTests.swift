@@ -37,7 +37,8 @@ class ServiceQualityConsentTests: XCTestCase {
         super.tearDown()
     }
 
-    func testCleanDatabasePreservesServiceQualityConsentDecision() {
+    @MainActor
+    func testCleanDatabasePreservesServiceQualityConsentDecision() async {
         let preferences = Client.preferences.editable()
         preferences.hasRespondedToServiceQualityConsent = true
         preferences.shareServiceQualityData = true
@@ -45,7 +46,7 @@ class ServiceQualityConsentTests: XCTestCase {
         preferences.debugLogging = true
         preferences.commit()
 
-        mock.accountProvider.cleanDatabase()
+        await mock.accountProvider.cleanDatabase()
 
         XCTAssertTrue(
             Client.preferences.hasRespondedToServiceQualityConsent,
@@ -62,7 +63,8 @@ class ServiceQualityConsentTests: XCTestCase {
         )
     }
 
-    func testPreConsentResetCommitDoesNotWipeVersionWhenServiceQualityOptedBeforeLogout() {
+    @MainActor
+    func testPreConsentResetCommitDoesNotWipeVersionWhenServiceQualityOptedBeforeLogout() async {
         let preferences = Client.preferences.editable()
         preferences.hasRespondedToServiceQualityConsent = true
         preferences.shareServiceQualityData = true
@@ -74,7 +76,7 @@ class ServiceQualityConsentTests: XCTestCase {
         // afterwards today, e.g. `SideMenuCoordinator`, but nothing in the library guarantees that order.)
         Client.preferences.editable().reset().commit()
 
-        mock.accountProvider.cleanDatabase()
+        await mock.accountProvider.cleanDatabase()
 
         XCTAssertEqual(
             Client.preferences.versionWhenServiceQualityOpted,

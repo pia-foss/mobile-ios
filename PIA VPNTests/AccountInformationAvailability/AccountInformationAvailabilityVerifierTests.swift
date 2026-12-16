@@ -3,6 +3,7 @@ import XCTest
 
 @testable import PIA_VPN
 
+@MainActor
 class AccountInformationAvailabilityVerifierTests: XCTestCase {
     class Fixture {
         let accountProviderMock = AccountProviderMock()
@@ -124,6 +125,22 @@ class AccountInformationAvailabilityVerifierTests: XCTestCase {
         // AND the UserDafaults is NOT called to update anything
         XCTAssertEqual(fixture.userDefaultsMock.setDateAttempt, 0)
 
+    }
+
+    func test_verifyAccountInformationAvailabilityWhenOtherError() async {
+        // GIVEN that the account information request fails for a reason other than authorization
+        fixture.accountProviderMock.accountInformationError = ClientError.unexpectedReply
+
+        instantiateSut()
+
+        // WHEN calling to verify the account information
+        await sut.verifyAccountInformationAvailabity(after: nil)
+
+        // THEN no Notification is posted
+        XCTAssertEqual(fixture.notificationCenterMock.postNotificationCalledAttempt, 0)
+
+        // AND the date of the verification is updated
+        XCTAssertEqual(fixture.userDefaultsMock.setDateAttempt, 1)
     }
 
 }

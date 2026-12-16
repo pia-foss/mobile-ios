@@ -40,34 +40,33 @@ final class StubAccountProvider: AccountProvider {
     var apiToken: String? { nil }
     var currentPasswordReference: Data? { nil }
 
-    func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
-    func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
-    func login(with linkToken: String, _ callback: @escaping ClientCallback<UserAccount>) {}
+    func login(with request: LoginRequest) async throws(ClientError) -> UserAccount { throw .unsupported }
+    func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount { throw .unsupported }
+    func login(with linkToken: String) async throws(ClientError) -> UserAccount { throw .unsupported }
     func generateLoginQR() async throws(ClientError) -> LoginQRToken { throw .unsupported }
-    func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) { callback?(nil, nil) }
-    func refreshAccountInfo(_ callback: LibraryCallback<AccountInfo>?) {}
-    func accountInformation(_ callback: ((AccountInfo?, Error?) -> Void)?) {}
+    func validateLoginQR(with qrToken: String) async throws -> String { throw ClientError.unsupported }
+    func refreshAccountInfo() async throws(ClientError) -> AccountInfo { throw .unsupported }
+    func accountInformation() async throws(ClientError) -> AccountInfo { throw .unsupported }
     func update(
         with request: UpdateAccountRequest,
         resetPassword reset: Bool,
-        andPassword password: String,
-        _ callback: LibraryCallback<AccountInfo>?
-    ) {}
+        andPassword password: String
+    ) async throws -> AccountInfo? { nil }
     private(set) var logoutCount = 0
 
-    func logout(_ callback: SuccessLibraryCallback?) {
+    func logout() async {
         logoutCount += 1
     }
-    func deleteAccount(_ callback: SuccessLibraryCallback?) {}
-    func cleanDatabase() {}
-    func featureFlags(_ callback: SuccessLibraryCallback?) { callback?(nil) }
+    func deleteAccount() async throws {}
+    func cleanDatabase() async {}
+    func featureFlags() async throws {}
     func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError> { .success([:]) }
     func purchase(plan: Plan) async -> Result<any InAppTransaction, ClientError> { .failure(.userCancelled) }
     func purchase(product: any InAppProduct) async -> Result<any InAppTransaction, ClientError> { .failure(.userCancelled) }
     func restorePurchases() async -> Result<JWS, ClientError> { .failure(.userCancelled) }
-    func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {}
-    func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?) {}
-    func listRenewablePlans(_ callback: LibraryCallback<[Plan]>?) {}
-    func subscriptionInformation(_ callback: LibraryCallback<AppStoreInformation>?) {}
-    func renew(with request: RenewRequest, _ callback: LibraryCallback<UserAccount>?) {}
+    func loginUsingMagicLink(withEmail email: String) async throws(ClientError) {}
+    func signup(with request: SignupRequest) async throws -> UserAccount { throw ClientError.unsupported }
+    func listRenewablePlans() async throws -> [Plan] { [] }
+    func subscriptionInformation() async throws -> AppStoreInformation? { nil }
+    func renew(with request: RenewRequest) async throws -> UserAccount { throw ClientError.unsupported }
 }

@@ -32,9 +32,16 @@ final class AccountProviderMock: AccountProvider {
 
     private(set) var logoutCalledAttempt = 0
     private(set) var loginWithTokenCalledAttempt = 0
+    private(set) var loginRequests: [LoginRequest] = []
+    private(set) var loginReceiptRequests: [LoginReceiptRequest] = []
+    private(set) var signupRequests: [SignupRequest] = []
+    private(set) var subscriptionInformationCalledAttempt = 0
     private(set) var accountInformationCalledAttempt = 0
     var accountInformationResult: AccountInfo?
-    var accountInformationError: Error?
+    var accountInformationError: ClientError?
+    var listPlanProductsResult: Result<[Plan: any InAppProduct], StoreKitError> = .success([:])
+    private(set) var purchasedPlans: [Plan] = []
+    var purchaseResult: Result<any InAppTransaction, ClientError> = .failure(.userCancelled)
 
     var isExpired: Bool {
         get {
@@ -55,62 +62,83 @@ final class AccountProviderMock: AccountProvider {
         self.appStoreInformationResult = appStoreInformationResult
     }
 
-    private func handleCallback(_ callback: ClientCallback<UserAccount>) {
+    private func loginResult() throws(ClientError) -> UserAccount {
         if let clientError = errorResult as? ClientError {
-            callback(.failure(clientError))
-        } else if let userResult {
-            callback(.success(userResult))
-        } else {
-            callback(.failure(.unexpectedReply))
+            throw clientError
         }
+        guard let userResult else {
+            throw .unexpectedReply
+        }
+        return userResult
     }
 
-    func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {
-        handleCallback(callback)
+    func login(with request: LoginRequest) async throws(ClientError) -> UserAccount {
+        loginRequests.append(request)
+        return try loginResult()
     }
 
-    func login(with linkToken: String, _ callback: @escaping ClientCallback<UserAccount>) {
+    func login(with linkToken: String) async throws(ClientError) -> UserAccount {
         loginWithTokenCalledAttempt += 1
-        handleCallback(callback)
+        return try loginResult()
     }
 
-    func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?) {
-        callback?(userResult, errorResult)
+    func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount {
+        loginReceiptRequests.append(receiptRequest)
+        return try loginResult()
     }
 
-    func subscriptionInformation(_ callback: LibraryCallback<AppStoreInformation>?) {
-        callback?(appStoreInformationResult, errorResult)
+    func signup(with request: SignupRequest) async throws -> UserAccount {
+        signupRequests.append(request)
+        if let errorResult {
+            throw errorResult
+        }
+        guard let userResult else {
+            throw ClientError.unexpectedReply
+        }
+        return userResult
     }
 
-    func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>) {
-        handleCallback(callback)
+    func subscriptionInformation() async throws -> AppStoreInformation? {
+        subscriptionInformationCalledAttempt += 1
+        if let errorResult {
+            throw errorResult
+        }
+        return appStoreInformationResult
     }
 
-    func refreshAccountInfo(_ callback: LibraryCallback<AccountInfo>?) {}
-    func accountInformation(_ callback: ((AccountInfo?, Error?) -> Void)?) {
+    func refreshAccountInfo() async throws(ClientError) -> AccountInfo {
+        throw .unsupported
+    }
+
+    func accountInformation() async throws(ClientError) -> AccountInfo {
         accountInformationCalledAttempt += 1
-        callback?(accountInformationResult, accountInformationError)
+        if let accountInformationError {
+            throw accountInformationError
+        }
+        return accountInformationResult ?? AccountInfo.makeStub()
     }
-    func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String, _ callback: LibraryCallback<AccountInfo>?) {}
-    func logout(_ callback: SuccessLibraryCallback?) {
+
+    func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String) async throws -> AccountInfo? { nil }
+    func logout() async {
         logoutCalledAttempt += 1
     }
-    func deleteAccount(_ callback: SuccessLibraryCallback?) {}
-    func cleanDatabase() {}
-    func featureFlags(_ callback: SuccessLibraryCallback?) {}
+    func deleteAccount() async throws {}
+    func cleanDatabase() async {}
+    func featureFlags() async throws {}
     func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError> {
-        .success([:])
+        listPlanProductsResult
     }
     func purchase(plan: Plan) async -> Result<any InAppTransaction, ClientError> {
-        .failure(.userCancelled)
+        purchasedPlans.append(plan)
+        return purchaseResult
     }
     func purchase(product: any InAppProduct) async -> Result<any InAppTransaction, ClientError> {
         .failure(.userCancelled)
     }
     func restorePurchases() async -> Result<JWS, ClientError> { .success(JWS("jws")!) }
-    func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {}
-    func listRenewablePlans(_ callback: LibraryCallback<[Plan]>?) {}
-    func renew(with request: RenewRequest, _ callback: LibraryCallback<UserAccount>?) {}
+    func loginUsingMagicLink(withEmail email: String) async throws(ClientError) {}
+    func listRenewablePlans() async throws -> [Plan] { [] }
+    func renew(with request: RenewRequest) async throws -> UserAccount { throw ClientError.unsupported }
 
     var generateLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported)
 
@@ -118,7 +146,13 @@ final class AccountProviderMock: AccountProvider {
         try generateLoginQRResult.get()
     }
 
-    func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {
-        callback?(apiToken, errorResult)
+    func validateLoginQR(with qrToken: String) async throws -> String {
+        if let errorResult {
+            throw errorResult
+        }
+        guard let apiToken else {
+            throw ClientError.unexpectedReply
+        }
+        return apiToken
     }
 }
