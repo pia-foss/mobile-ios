@@ -27,53 +27,42 @@ private let log = PIALogger.logger(for: AccountProvider.self)
 
 extension AccountProvider {
 
+    @MainActor
     func retrieveAccount() {
-
-        guard self.isLoggedIn else {
+        guard isLoggedIn else {
             return
         }
 
-        accountInformation({ (info, error) in
-            guard let error = error as? ClientError else {
-                return
-            }
-            guard self.isLoggedIn else {
-                return
-            }
-
-            if (error == .unauthorized) {
+        Task { @MainActor in
+            do throws(ClientError) {
+                _ = try await accountInformation()
+            } catch {
+                guard isLoggedIn, error == .unauthorized else {
+                    return
+                }
                 log.error("Account: Failed to retrieve the account info, user is unauthorized. Logging out...")
-                self.logout(nil)
                 Macros.postNotification(.PIAUnauthorized)
+                await logout()
             }
-        })
+        }
     }
 
+    @MainActor
     func refreshAndLogoutUnauthorized() {
-
-        guard self.isLoggedIn else {
+        guard isLoggedIn else {
             return
         }
 
-        refreshAccount()
-
-    }
-
-    private func refreshAccount() {
-
-        refreshAccountInfo({ (info, error) in
-            guard let error = error as? ClientError else {
-                return
-            }
-            guard self.isLoggedIn else {
-                return
-            }
-
-            if (error == .unauthorized) {
+        Task { @MainActor in
+            do throws(ClientError) {
+                try await refreshAccountInfo()
+            } catch {
+                guard isLoggedIn, error == .unauthorized else {
+                    return
+                }
                 log.error("Account: Failed to refresh account info, user is unauthorized. Logging out...")
-                self.logout(nil)
+                await logout()
             }
-        })
-
+        }
     }
 }

@@ -143,162 +143,115 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
         }
     }
 
-    public func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>) {
+    @MainActor
+    public func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount {
         if isLoggedIn, let currentUser {
             log.debug("User is already logged in, returning current user")
-            callback(.success(currentUser))
-            return
+            return currentUser
         }
 
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            let credentials = Credentials(username: "", password: "")
-            ServiceQualityManager.shared.iapProcessingPurchaseEvent(origin: .restore)
-
-            do {
-                try await webServices.token(receipt: receiptRequest.receipt)
-                ServiceQualityManager.shared.iapProcessingSuccessEvent(origin: .restore)
-                self.handleLoginResult(error: nil, credentials: credentials, callback: callback)
-            } catch let error as ClientError {
-                ServiceQualityManager.shared.iapProcessingFailureEvent(origin: .restore, error: error)
-                self.handleLoginResult(error: error, credentials: credentials, callback: callback)
-            }
+        ServiceQualityManager.shared.iapProcessingPurchaseEvent(origin: .restore)
+        do throws(ClientError) {
+            try await webServices.token(receipt: receiptRequest.receipt)
+        } catch {
+            ServiceQualityManager.shared.iapProcessingFailureEvent(origin: .restore, error: error)
+            throw error
         }
+        ServiceQualityManager.shared.iapProcessingSuccessEvent(origin: .restore)
+
+        return try await completeLogin(credentials: Credentials(username: "", password: ""))
     }
 
-    public func login(with linkToken: String, _ callback: @escaping ClientCallback<UserAccount>) {
+    @MainActor
+    public func login(with linkToken: String) async throws(ClientError) -> UserAccount {
         if isLoggedIn, let currentUser {
             log.debug("User is already logged in, returning current user")
-            callback(.success(currentUser))
-            return
+            return currentUser
         }
 
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            let credentials = Credentials(username: "", password: "")
-
-            do {
-                try await webServices.migrateToken(token: linkToken)
-                self.handleLoginResult(error: nil, credentials: credentials, callback: callback)
-            } catch let error as ClientError {
-                self.handleLoginResult(error: error, credentials: credentials, callback: callback)
-            }
-        }
+        try await webServices.migrateToken(token: linkToken)
+        return try await completeLogin(credentials: Credentials(username: "", password: ""))
     }
 
-    public func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {
+    @MainActor
+    public func login(with request: LoginRequest) async throws(ClientError) -> UserAccount {
         if isLoggedIn, let currentUser {
             log.debug("User is already logged in, returning current user")
-            callback(.success(currentUser))
-            return
+            return currentUser
         }
 
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-
-            do {
-                try await webServices.token(credentials: request.credentials)
-                self.handleLoginResult(error: nil, credentials: request.credentials, callback: callback)
-            } catch let error as ClientError {
-                self.handleLoginResult(error: error, credentials: request.credentials, callback: callback)
-            }
-        }
+        try await webServices.token(credentials: request.credentials)
+        return try await completeLogin(credentials: request.credentials)
     }
 
     public func fetchLoginQR() async throws(ClientError) -> LoginQRToken {
         try await webServices.fetchLoginQR()
     }
 
-    public func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {
-        Task { @MainActor in
-            do {
-                let apiToken = try await webServices.validateLoginQR(qrToken: qrToken)
-                DispatchQueue.main.async { callback?(apiToken, nil) }
-            } catch {
-                DispatchQueue.main.async { callback?(nil, error) }
-            }
-        }
+    @MainActor
+    public func validateLoginQR(with qrToken: String) async throws -> String {
+        try await webServices.validateLoginQR(qrToken: qrToken)
     }
 
-    private func handleLoginResult(
-        error: ClientError?,
-        credentials: Credentials,
-        callback: @escaping ClientCallback<UserAccount>
-    ) {
-        if let error {
-            DispatchQueue.main.async { callback(.failure(error)) }
-            return
-        }
-
+    @MainActor
+    private func completeLogin(credentials: Credentials) async throws(ClientError) -> UserAccount {
         guard vpnToken != nil else {
-            DispatchQueue.main.async { callback(.failure(ClientError.unauthorized)) }
-            return
+            throw .unauthorized
         }
 
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            let result = await self.updateUser(credentials: credentials)
-            if case let .success(userAccount) = result {
-                Macros.postNotification(.PIAAccountDidLogin, [.user: userAccount])
-            }
-            DispatchQueue.main.async { callback(result) }
-        }
+        updateUsernamePassword()
+        let userAccount = try await updateUserAccount(credentials: credentials)
+        Macros.postNotification(.PIAAccountDidLogin, [.user: userAccount])
+        return userAccount
     }
 
-    private func updateUser(credentials: Credentials) async -> ClientResult<UserAccount> {
-        self.updateUsernamePassword()
-        return await updateUserAccount(credentials: credentials)
-    }
-
-    private func updateUserAccount(credentials: Credentials) async -> ClientResult<UserAccount> {
-        do {
-            let accountInfo = try await self.webServices.info()
-            self.accessedDatabase.plain.accountInfo = accountInfo
-            self.accessedDatabase.secure.setPublicUsername(accountInfo.username)
-            let userAccount = UserAccount(credentials: credentials, info: accountInfo)
-            return .success(userAccount)
+    @MainActor
+    private func updateUserAccount(credentials: Credentials) async throws(ClientError) -> UserAccount {
+        do throws(ClientError) {
+            let accountInfo = try await webServices.info()
+            accessedDatabase.plain.accountInfo = accountInfo
+            accessedDatabase.secure.setPublicUsername(accountInfo.username)
+            return UserAccount(credentials: credentials, info: accountInfo)
         } catch {
-            try? await self.webServices.logout()
-            self.cleanDatabase()
-            return .failure(error)
+            try? await webServices.logout()
+            await cleanDatabase()
+            throw error
         }
     }
 
-    public func refreshAccountInfo(_ callback: ((AccountInfo?, Error?) -> Void)?) {
-        guard isLoggedIn, self.publicUsername != nil else {
+    @MainActor
+    @discardableResult
+    public func refreshAccountInfo() async throws(ClientError) -> AccountInfo {
+        guard isLoggedIn, publicUsername != nil else {
             if currentUser == nil {
-                self.logout(nil)
+                await logout()
             }
-            return
+            throw .unauthorized
         }
-        accountInfoWith(callback)
+        return try await fetchAccountInfo()
     }
 
-    public func accountInformation(_ callback: ((AccountInfo?, Error?) -> Void)?) {
+    @MainActor
+    public func accountInformation() async throws(ClientError) -> AccountInfo {
         guard isLoggedIn else {
-            callback?(nil, ClientError.unauthorized)
-            return
+            throw .unauthorized
         }
-        accountInfoWith(callback)
+        return try await fetchAccountInfo()
     }
 
-    private func accountInfoWith(_ callback: ((AccountInfo?, Error?) -> Void)?) {
-        Task { @MainActor in
-            do {
-                let accountInfo = try await webServices.info()
-                self.accessedDatabase.plain.accountInfo = accountInfo
-                Macros.postNotification(.PIAAccountDidRefresh, [.accountInfo: accountInfo])
-                DispatchQueue.main.async { callback?(accountInfo, nil) }
-            } catch {
-                DispatchQueue.main.async { callback?(nil, error) }
-            }
-        }
+    @MainActor
+    private func fetchAccountInfo() async throws(ClientError) -> AccountInfo {
+        let accountInfo = try await webServices.info()
+        accessedDatabase.plain.accountInfo = accountInfo
+        Macros.postNotification(.PIAAccountDidRefresh, [.accountInfo: accountInfo])
+        return accountInfo
     }
 
-    public func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String, _ callback: ((AccountInfo?, Error?) -> Void)?) {
+    @MainActor
+    @discardableResult
+    public func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String) async throws -> AccountInfo? {
         guard let user = currentUser else {
-            callback?(nil, ClientError.unauthorized)
-            return
+            throw ClientError.unauthorized
         }
 
         let credentials = Credentials(
@@ -306,94 +259,66 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
             password: password
         )
 
-        Task { @MainActor in
-            do {
-                try await webServices.update(
-                    credentials: credentials,
-                    resetPassword: reset,
-                    email: request.email
-                )
+        try await webServices.update(
+            credentials: credentials,
+            resetPassword: reset,
+            email: request.email
+        )
 
-                guard let newAccountInfo = user.info?.with(email: request.email) else {
-                    Macros.postNotification(.PIAAccountDidUpdate)
-                    DispatchQueue.main.async { callback?(nil, nil) }
-                    return
-                }
-
-                self.accessedDatabase.plain.accountInfo = newAccountInfo
-                Macros.postNotification(
-                    .PIAAccountDidUpdate,
-                    [
-                        .accountInfo: newAccountInfo
-                    ])
-
-                DispatchQueue.main.async { callback?(newAccountInfo, nil) }
-            } catch {
-                DispatchQueue.main.async { callback?(nil, error) }
-            }
+        guard let newAccountInfo = user.info?.with(email: request.email) else {
+            Macros.postNotification(.PIAAccountDidUpdate)
+            return nil
         }
+
+        accessedDatabase.plain.accountInfo = newAccountInfo
+        Macros.postNotification(
+            .PIAAccountDidUpdate,
+            [
+                .accountInfo: newAccountInfo
+            ])
+        return newAccountInfo
     }
 
-    public func logout(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func logout() async {
         guard isLoggedIn else {
-            callback?(nil)
             return
         }
 
-        Task { @MainActor in
-            try? await webServices.logout()
-            cleanDatabase()
-            PIATunnelSharedState.delete()
-            Macros.postNotification(.PIAAccountDidLogout)
-            DispatchQueue.main.async { callback?(nil) }
-        }
+        try? await webServices.logout()
+        await cleanDatabase()
+        PIATunnelSharedState.delete()
+        Macros.postNotification(.PIAAccountDidLogout)
     }
 
-    public func deleteAccount(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func deleteAccount() async throws {
         guard isLoggedIn else {
-            callback?(ClientError.unauthorized)
-            return
+            throw ClientError.unauthorized
         }
 
-        Task { @MainActor in
-            do {
-                try await webServices.deleteAccount()
-                DispatchQueue.main.async { callback?(nil) }
-            } catch {
-                DispatchQueue.main.async { callback?(error) }
-            }
-        }
+        try await webServices.deleteAccount()
     }
 
-    public func featureFlags(_ callback: SuccessLibraryCallback?) {
-        Task { @MainActor in
-            let features: [String]
-            do {
-                features = try await webServices.featureFlags()
-            } catch {
-                log.error("Failed to fetch the feature flags: \(error)")
-                DispatchQueue.main.async { callback?(error) }
-                return
-            }
-
-            Client.configuration.featureFlags.configure(with: features)
-            DispatchQueue.main.async { callback?(nil) }
+    @MainActor
+    public func featureFlags() async throws {
+        let features: [String]
+        do {
+            features = try await webServices.featureFlags()
+        } catch {
+            log.error("Failed to fetch the feature flags: \(error)")
+            throw error
         }
+
+        Client.configuration.featureFlags.configure(with: features)
     }
 
     #if os(iOS) || os(tvOS)
-        public func subscriptionInformation(_ callback: LibraryCallback<AppStoreInformation>?) {
+        @MainActor
+        public func subscriptionInformation() async throws -> AppStoreInformation? {
             log.debug("Fetching available product keys...")
-
-            Task {
-                let receipt = await accessedStore.currentSubscriptionReceipt()?.jws
-                do {
-                    let appStoreInformation = try await webServices.subscriptionInformation(with: receipt)
-                    DispatchQueue.main.async { callback?(appStoreInformation, nil) }
-                } catch {
-                    DispatchQueue.main.async { callback?(nil, error) }
-                }
-            }
+            let receipt = await accessedStore.currentSubscriptionReceipt()?.jws
+            return try await webServices.subscriptionInformation(with: receipt)
         }
 
         public func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError> {
@@ -473,36 +398,34 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
             }
         }
 
-        public func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {
-            Task { @MainActor in
-                do {
-                    try await webServices.loginLink(email: email)
-                    DispatchQueue.main.async { callback(.success(())) }
-                } catch let error as ClientError {
-                    DispatchQueue.main.async { callback(.failure(error)) }
-                }
-            }
+        @MainActor
+        public func loginUsingMagicLink(withEmail email: String) async throws(ClientError) {
+            try await webServices.loginLink(email: email)
         }
 
-        public func signup(with request: SignupRequest, _ callback: ((UserAccount?, Error?) -> Void)?) {
+        @MainActor
+        public func signup(with request: SignupRequest) async throws -> UserAccount {
             guard !isLoggedIn else {
-                callback?(nil, ClientError.unauthorized)
-                return
+                throw ClientError.unauthorized
             }
 
-            Task { @MainActor in
-                await performSignup(with: request, callback: callback)
-                // In theory we should only finish transactions on success, but then users get into
-                // some weird state (unfinished, expired transactions), so we finish them all.
-                // Finishing all transactions is fine because users can use the restore flow.
+            // In theory we should only finish transactions on success, but then users get into
+            // some weird state (unfinished, expired transactions), so we finish them all.
+            // Finishing all transactions is fine because users can use the restore flow.
+            do {
+                let user = try await performSignup(with: request)
                 await request.transaction?.finish()
+                return user
+            } catch {
+                await request.transaction?.finish()
+                throw error
             }
         }
 
-        private func performSignup(with request: SignupRequest, callback: ((UserAccount?, Error?) -> Void)?) async {
+        @MainActor
+        private func performSignup(with request: SignupRequest) async throws -> UserAccount {
             guard let signup = await request.signup(withStore: accessedStore) else {
-                DispatchQueue.main.async { callback?(nil, ClientError.noReceipt) }
-                return
+                throw ClientError.noReceipt
             }
 
             // A new IAP transaction starts processing (Kape verification path).
@@ -529,7 +452,7 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
 
                 let user = UserAccount(credentials: credentials, info: nil)
                 Macros.postNotification(.PIAAccountDidSignup, [.user: user])
-                DispatchQueue.main.async { callback?(user, nil) }
+                return user
 
             } catch let error as ClientError where error == .badReceipt {
                 // If signup failed with badReceipt (HTTP 400), try login-with-receipt.
@@ -537,7 +460,7 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
                 // That second attempt on the same transaction is the retry; the fallback
                 // reports its outcome, so no failure event here.
                 ServiceQualityManager.shared.iapProcessingRetryEvent(origin: .signup, error: error, retryCount: 1)
-                await attemptLoginWithReceiptFallback(transaction: request.transaction, retryCount: 1, callback: callback)
+                return try await attemptLoginWithReceiptFallback(transaction: request.transaction, retryCount: 1)
             } catch {
                 let isOffline = (error as? URLError)?.code == .notConnectedToInternet
                 let reportedError: Error = isOffline ? ClientError.internetUnreachable : error
@@ -548,11 +471,12 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
                     ServiceQualityManager.shared.iapProcessingFailureEvent(origin: .signup, error: reportedError)
                 }
 
-                DispatchQueue.main.async { callback?(nil, reportedError) }
+                throw reportedError
             }
         }
 
-        private func attemptLoginWithReceiptFallback(transaction: (any InAppTransaction)?, retryCount: Int, callback: ((UserAccount?, Error?) -> Void)?) async {
+        @MainActor
+        private func attemptLoginWithReceiptFallback(transaction: (any InAppTransaction)?, retryCount: Int) async throws -> UserAccount {
             let jws: JWS?
             if let transaction {
                 jws = transaction.jwsRepresentation
@@ -562,16 +486,14 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
 
             guard let jws else {
                 ServiceQualityManager.shared.iapProcessingFailureEvent(origin: .signup, error: ClientError.badReceipt, retryCount: retryCount)
-                DispatchQueue.main.async { callback?(nil, ClientError.badReceipt) }
-                return
+                throw ClientError.badReceipt
             }
 
             do {
                 try await webServices.token(receipt: jws)
             } catch {
                 ServiceQualityManager.shared.iapProcessingFailureEvent(origin: .signup, error: error, retryCount: retryCount)
-                DispatchQueue.main.async { callback?(nil, ClientError.badReceipt) }
-                return
+                throw ClientError.badReceipt
             }
             // Receipt verified via the login-with-receipt fallback.
             ServiceQualityManager.shared.iapProcessingSuccessEvent(origin: .signup, retryCount: retryCount)
@@ -583,8 +505,7 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
             updateUsernamePassword()
 
             guard let accountInfo = try? await webServices.info() else {
-                DispatchQueue.main.async { callback?(nil, ClientError.badReceipt) }
-                return
+                throw ClientError.badReceipt
             }
 
             accessedDatabase.plain.accountInfo = accountInfo
@@ -596,70 +517,52 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
             )
             let user = UserAccount(credentials: credentials, info: accountInfo)
             Macros.postNotification(.PIAAccountDidSignup, [.user: user])
-            DispatchQueue.main.async { callback?(user, nil) }
+            return user
         }
 
-        public func listRenewablePlans(_ callback: (([Plan]?, Error?) -> Void)?) {
+        @MainActor
+        public func listRenewablePlans() async throws -> [Plan] {
             guard let info = currentUser?.info else {
-                callback?(nil, ClientError.unauthorized)
-                return
+                throw ClientError.unauthorized
             }
 
-            Task { @MainActor [weak self] in
-                guard let self else { return }
+            if case .failure(let error) = await listPlanProducts() {
+                throw error
+            }
+            guard info.isRenewable else {
+                //We need to check if the plan is a trial even when the plan is not renewable, as the
+                //error message should be different for each scenario
+                throw info.plan == .trial ? ClientError.renewingTrial : ClientError.renewingNonRenewable
+            }
 
-                if case .failure(let error) = await self.listPlanProducts() {
-                    callback?(nil, error)
-                    return
-                }
-                guard info.isRenewable else {
-                    //We need to check if the plan is a trial even when the plan is not renewable, as the
-                    //error message should be different for each scenario
-                    if info.plan == .trial {
-                        callback?(nil, ClientError.renewingTrial)
-                    } else {
-                        callback?(nil, ClientError.renewingNonRenewable)
-                    }
-                    return
-                }
-
-                switch info.plan {
-                case .trial:
-                    callback?(nil, ClientError.renewingTrial)
-                    return
-                case .monthly:
-                    callback?([.monthly], nil)
-                case .yearly:
-                    callback?([.yearly], nil)
-                case .other:
-                    callback?(nil, ClientError.renewingNonRenewable)
-                }
+            switch info.plan {
+            case .trial:
+                throw ClientError.renewingTrial
+            case .monthly:
+                return [.monthly]
+            case .yearly:
+                return [.yearly]
+            case .other:
+                throw ClientError.renewingNonRenewable
             }
         }
 
-        public func renew(with request: RenewRequest, _ callback: ((UserAccount?, Error?) -> Void)?) {
-            guard isLoggedIn else {
-                callback?(nil, ClientError.unauthorized)
-                return
+        @MainActor
+        public func renew(with request: RenewRequest) async throws -> UserAccount {
+            guard isLoggedIn, let user = currentUser else {
+                throw ClientError.unauthorized
             }
-            guard let user = currentUser else {
-                callback?(nil, ClientError.unauthorized)
-                return
-            }
-            guard let accountInfo = user.info, accountInfo.isRenewable else {
-                callback?(nil, ClientError.renewingNonRenewable)
-                return
+            guard user.info?.isRenewable == true else {
+                throw ClientError.renewingNonRenewable
             }
 
-            Task { @MainActor in
-                await performRenew(with: request, user: user, callback: callback)
-            }
+            return try await performRenew(with: request, user: user)
         }
 
-        private func performRenew(with request: RenewRequest, user: UserAccount, callback: ((UserAccount?, Error?) -> Void)?) async {
+        @MainActor
+        private func performRenew(with request: RenewRequest, user: UserAccount) async throws -> UserAccount {
             guard let payment = await request.payment(withStore: accessedStore) else {
-                DispatchQueue.main.async { callback?(nil, ClientError.noReceipt) }
-                return
+                throw ClientError.noReceipt
             }
 
             // A renewal IAP transaction starts processing (Kape verification path).
@@ -679,19 +582,20 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
 
                 let user = UserAccount(credentials: user.credentials, info: accountInfo)
                 Macros.postNotification(.PIAAccountDidRefresh, [.user: user])
-                DispatchQueue.main.async { callback?(user, nil) }
+                return user
             } catch {
                 if !verificationSucceeded {
                     ServiceQualityManager.shared.iapProcessingFailureEvent(origin: .renew, error: error)
                 }
-                DispatchQueue.main.async { callback?(nil, error) }
+                throw error
             }
         }
 
         /**
          Remove all data from the plain and secure internal database
          */
-        public func cleanDatabase() {
+        @MainActor
+        public func cleanDatabase() async {
             if let username = accessedDatabase.secure.username() {
                 accessedDatabase.secure.setPassword(nil, for: username)
                 accessedDatabase.secure.setUsername(nil)
@@ -705,7 +609,7 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
             accessedDatabase.plain.historicalServers = []
             accessedDatabase.plain.reset()
 
-            webServices.clearTokens()
+            await webServices.clearTokens()
         }
 
     #endif

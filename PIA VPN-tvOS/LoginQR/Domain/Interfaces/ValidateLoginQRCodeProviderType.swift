@@ -9,5 +9,6 @@
 import Foundation
 
 protocol ValidateLoginQRCodeProviderType {
+    @MainActor
     func validateLoginQRCodeToken(_ qrCodeToken: LoginQRCode) async throws -> String
 }

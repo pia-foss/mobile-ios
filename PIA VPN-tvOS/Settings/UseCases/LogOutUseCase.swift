@@ -60,18 +60,11 @@ class LogOutUseCase: LogOutUseCaseType {
         }
     }
 
+    @MainActor
     private func logoutUser() async {
-        return await withCheckedContinuation { continuation in
-            log.info("Logging out user")
-            accountProvider.logout { error in
-                if let error {
-                    log.error("Logout error: \(error.localizedDescription)")
-                } else {
-                    log.info("User logged out successfully")
-                }
-                continuation.resume()
-            }
-        }
+        log.info("Logging out user")
+        await accountProvider.logout()
+        log.info("User logged out successfully")
     }
 
     func logOut() async {

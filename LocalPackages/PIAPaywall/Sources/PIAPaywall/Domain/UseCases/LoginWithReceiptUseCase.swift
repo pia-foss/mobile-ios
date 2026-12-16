@@ -30,11 +30,12 @@ public struct LoginWithReceiptUseCase {
         self.accountProvider = accountProvider
     }
 
+    @MainActor
     public func callAsFunction(_ jws: JWS) async -> Result<UserAccount, PaywallError> {
-        await withCheckedContinuation { continuation in
-            accountProvider.login(with: LoginReceiptRequest(receipt: jws)) { result in
-                continuation.resume(returning: result.mapError(PaywallError.init(client:)))
-            }
+        do throws(ClientError) {
+            return .success(try await accountProvider.login(with: LoginReceiptRequest(receipt: jws)))
+        } catch {
+            return .failure(PaywallError(client: error))
         }
     }
 }

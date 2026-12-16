@@ -62,14 +62,8 @@ extension AddEmail.Dependencies {
             storeAppleIDEmail: storeAppleIDEmail,
             clearTemporaryPassword: clearTemporaryPassword,
             logout: {
-                await withCheckedContinuation { continuation in
-                    accountProvider.logout { error in
-                        if let error {
-                            log.error("Account: Error logging out the user (error: \(error))")
-                        }
-                        continuation.resume(returning: error == nil)
-                    }
-                }
+                await accountProvider.logout()
+                return true
             },
             emit: emit
         )
@@ -110,21 +104,16 @@ extension AccountProvider {
     @MainActor
     fileprivate func updateEmail(_ email: String, resetPassword: Bool, password: String) async -> Bool {
         log.debug("Account: Modifying account email...")
-        let updated = await withCheckedContinuation { continuation in
-            update(
-                with: UpdateAccountRequest(email: email),
-                resetPassword: resetPassword,
-                andPassword: password
-            ) { info, error in
-                if info == nil {
-                    log.error("Account: Failed to modify account email (error: \(String(describing: error)))")
-                }
-                continuation.resume(returning: info != nil)
+        do {
+            guard try await update(with: UpdateAccountRequest(email: email), resetPassword: resetPassword, andPassword: password) != nil else {
+                log.error("Account: Failed to modify account email (no account info)")
+                return false
             }
-        }
-        if updated {
             log.debug("Account: Email successfully modified")
+            return true
+        } catch {
+            log.error("Account: Failed to modify account email (error: \(error))")
+            return false
         }
-        return updated
     }
 }

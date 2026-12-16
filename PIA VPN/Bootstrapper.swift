@@ -104,7 +104,8 @@ final class Bootstrapper {
         }
     }
 
-    func bootstrap() {
+    @MainActor
+    func bootstrap() async {
         // Load the database first
         Client.database = Client.Database(group: AppConstants.appGroup)
 
@@ -116,7 +117,7 @@ final class Bootstrapper {
         // Check if should clean the account after delete the app and install again
         if Client.providers.accountProvider.shouldCleanAccount {
             //If first install, we need to ensure we don't have data from previous sessions in the Secure Keychain
-            Client.providers.accountProvider.cleanDatabase()
+            await Client.providers.accountProvider.cleanDatabase()
         }
 
         #if os(iOS)
@@ -185,20 +186,26 @@ final class Bootstrapper {
             ServiceQualityManager.shared.stop()
         }
 
-        Client.providers.accountProvider.featureFlags { error in
-            if let error {
-                log.error("Could not fetch the feature flags: \(error.localizedDescription)")
-            } else {
+        // Captured now: the mock account provider below must not answer these.
+        let accountProvider = Client.providers.accountProvider
+        Task { @MainActor in
+            do {
+                try await accountProvider.featureFlags()
                 AppPreferences.shared.checksDipExpirationRequest = Client.configuration.featureFlags[.checkDipExpirationRequest]
                 self.updateFeatureFlagsForReleaseIfNeeded()
+            } catch {
+                log.error("Could not fetch the feature flags: \(error.localizedDescription)")
             }
 
             self.checkForceUpdateIfNeeded()
         }
 
         Client.observeTransactions()
-        Client.providers.accountProvider.subscriptionInformation { info, error in
-            if let error {
+        Task { @MainActor in
+            let info: AppStoreInformation?
+            do {
+                info = try await accountProvider.subscriptionInformation()
+            } catch {
                 log.error("Failed to load subscription information: \(error)")
                 Client.configuration.setDefaultPlanProducts()
                 return

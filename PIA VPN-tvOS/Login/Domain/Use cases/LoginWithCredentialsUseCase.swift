@@ -7,41 +7,37 @@
 //
 
 import Foundation
+import PIABase
 import PIALibrary
 
 private let log = PIALogger.logger(for: LoginWithCredentialsUseCase.self)
 
 protocol LoginWithCredentialsUseCaseType {
-    func execute(username: String, password: String, completion: @escaping (Result<UserAccount, LoginError>) -> Void)
+    @MainActor
+    func execute(username: String, password: String) async -> Result<UserAccount, LoginError>
 }
 
 class LoginWithCredentialsUseCase: LoginWithCredentialsUseCaseType {
-    private let loginProvider: LoginProviderType
+    private let accountProvider: AccountProvider
     private let errorMapper: LoginDomainErrorMapperType
 
-    init(loginProvider: LoginProviderType, errorMapper: LoginDomainErrorMapperType) {
-        self.loginProvider = loginProvider
+    init(accountProvider: AccountProvider, errorMapper: LoginDomainErrorMapperType) {
+        self.accountProvider = accountProvider
         self.errorMapper = errorMapper
     }
 
-    func execute(username: String, password: String, completion: @escaping (Result<UserAccount, LoginError>) -> Void) {
-        let credentials = Credentials(
-            username: username,
-            password: password
-        )
+    @MainActor
+    func execute(username: String, password: String) async -> Result<UserAccount, LoginError> {
+        let request = LoginRequest(credentials: Credentials(username: username, password: password))
 
         log.info("Executing login with credentials")
-        loginProvider.login(with: credentials) { [weak self] result in
-            guard let self = self else { return }
-
-            switch result {
-            case .success(let userAccount):
-                log.info("Login provider succeeded")
-                completion(.success(userAccount))
-            case .failure(let error):
-                log.error("Login provider failed: \(error)")
-                completion(.failure(errorMapper.map(error: error)))
-            }
+        do throws(ClientError) {
+            let userAccount = try await accountProvider.login(with: request).rejectingExpired()
+            log.info("Login succeeded")
+            return .success(userAccount)
+        } catch {
+            log.error("Login failed: \(error)")
+            return .failure(errorMapper.map(error: error))
         }
     }
 }

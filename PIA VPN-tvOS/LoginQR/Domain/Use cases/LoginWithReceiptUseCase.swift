@@ -11,45 +11,41 @@ import PIABase
 import PIALibrary
 
 protocol LoginWithReceiptUseCaseType {
+    @MainActor
     func callAsFunction() async throws -> UserAccount
 }
 
 class LoginWithReceiptUseCase: LoginWithReceiptUseCaseType {
     private let paymentProvider: PaymentProviderType
-    private let loginProvider: LoginProviderType
+    private let accountProvider: AccountProvider
     private let errorMapper: LoginDomainErrorMapperType
 
-    init(paymentProvider: PaymentProviderType, loginProvider: LoginProviderType, errorMapper: LoginDomainErrorMapperType) {
+    init(paymentProvider: PaymentProviderType, accountProvider: AccountProvider, errorMapper: LoginDomainErrorMapperType) {
         self.paymentProvider = paymentProvider
-        self.loginProvider = loginProvider
+        self.accountProvider = accountProvider
         self.errorMapper = errorMapper
     }
 
+    @MainActor
     func callAsFunction() async throws -> UserAccount {
-        return try await withCheckedThrowingContinuation { continuation in
-            paymentProvider.refreshPaymentReceipt { [weak self] result in
-                guard let self else { return }
-
-                switch result {
-                case .success(let receipt):
-                    login(with: receipt, continuation: continuation)
-
-                case .failure(let error):
-                    continuation.resume(throwing: errorMapper.map(error: error))
-                }
-            }
+        let receipt = try await refreshPaymentReceipt()
+        do throws(ClientError) {
+            return try await accountProvider.login(with: LoginReceiptRequest(receipt: receipt)).rejectingExpired()
+        } catch {
+            throw errorMapper.map(error: error)
         }
     }
 
-    private func login(with receipt: JWS, continuation: CheckedContinuation<UserAccount, any Error>) {
-        loginProvider.login(with: receipt) { [weak self] result in
-            guard let self else { return }
-
-            switch result {
-            case .success(let userAccount):
-                continuation.resume(returning: userAccount)
-            case .failure(let error):
-                continuation.resume(throwing: errorMapper.map(error: error))
+    // PaymentProviderType is still callback-based (KM-19990).
+    private func refreshPaymentReceipt() async throws -> JWS {
+        try await withCheckedThrowingContinuation { continuation in
+            paymentProvider.refreshPaymentReceipt { [errorMapper] result in
+                switch result {
+                case .success(let receipt):
+                    continuation.resume(returning: receipt)
+                case .failure(let error):
+                    continuation.resume(throwing: errorMapper.map(error: error))
+                }
             }
         }
     }

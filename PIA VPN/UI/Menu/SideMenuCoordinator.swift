@@ -85,18 +85,11 @@ final class SideMenuCoordinator: @MainActor FlowCoordinator {
         split.hide(.primary)
     }
 
+    @MainActor
     private static func logout() async {
         log.debug("Account: Logging out...")
-        await withCheckedContinuation { continuation in
-            Client.providers.accountProvider.logout { error in
-                if let error {
-                    log.error("Unable to log out: \(error)")
-                } else {
-                    AppPreferences.shared.reset()
-                }
-                continuation.resume()
-            }
-        }
+        await Client.providers.accountProvider.logout()
+        AppPreferences.shared.reset()
     }
 }
 

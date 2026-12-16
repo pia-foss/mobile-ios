@@ -39,19 +39,15 @@ class LoginQRFactory {
     }
 
     private static func makeValidateLoginQRCodeUseCase() -> ValidateLoginQRCodeUseCaseType {
-        guard let defaultAccountProvider = Client.providers.accountProvider as? DefaultAccountProvider else {
-            fatalError("Incorrect account provider type")
-        }
-
-        return ValidateLoginQRCodeUseCase(
-            accountProviderType: defaultAccountProvider,
+        ValidateLoginQRCodeUseCase(
+            accountProviderType: Client.providers.accountProvider,
             validateLoginQRCodeProvider: makeLoginQRProvider())
     }
 
     private static func makeloginWithReceiptUseCase() -> LoginWithReceiptUseCaseType {
         LoginWithReceiptUseCase(
             paymentProvider: makePaymentProvider(),
-            loginProvider: LoginFactory.makeLoginProvider(),
+            accountProvider: Client.providers.accountProvider,
             errorMapper: LoginDomainErrorMapper())
     }
 

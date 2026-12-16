@@ -17,6 +17,21 @@
 
         private static var didBootstrapLogging = false
 
+        private var originalAccountProvider: AccountProvider!
+        private var originalVPNProvider: VPNProvider!
+
+        override func setUp() {
+            super.setUp()
+            originalAccountProvider = Client.providers.accountProvider
+            originalVPNProvider = Client.providers.vpnProvider
+        }
+
+        override func tearDown() {
+            Client.providers.accountProvider = originalAccountProvider
+            Client.providers.vpnProvider = originalVPNProvider
+            super.tearDown()
+        }
+
         // Mirrors the Release branch of Bootstrapper.bootstrap(), which lands on an
         // effective level of .debug and so evaluates .debug autoclosures.
         private func bootstrapShippingReleaseLogging() {

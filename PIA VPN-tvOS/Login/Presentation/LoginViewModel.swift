@@ -52,16 +52,14 @@ class LoginViewModel: ObservableObject {
         log.info("Login requested")
         loginStatus = .isLogging
 
-        loginWithCredentialsUseCase.execute(username: username, password: password) { [weak self] result in
-            guard let self = self else { return }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
 
-            switch result {
+            switch await loginWithCredentialsUseCase.execute(username: username, password: password) {
             case .success(let userAccount):
                 log.info("Login succeeded")
-                Task { @MainActor in
-                    self.loginStatus = .succeeded(userAccount: userAccount)
-                    self.onSuccessAction()
-                }
+                loginStatus = .succeeded(userAccount: userAccount)
+                onSuccessAction()
 
             case .failure(let error):
                 log.error("Login failed: \(error)")

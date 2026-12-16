@@ -60,7 +60,7 @@ import Testing
         #expect(try tokenManager.getAPITokenString() == "sync-api")
         #expect(try tokenManager.getVPNToken() == "vpn_token_user:pass")
 
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
         #expect(try tokenManager.getAPITokenString() == nil)
     }
 
@@ -256,7 +256,7 @@ import Testing
         #expect(vpnTokenBefore != nil)
 
         // Clear all tokens
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
 
         // Verify tokens are cleared
         let apiTokenAfter = try tokenManager.getAPIToken()
