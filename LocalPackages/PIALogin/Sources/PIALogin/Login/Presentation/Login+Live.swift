@@ -42,7 +42,7 @@ extension Login.Dependencies {
         Login.Dependencies(
             login: { credentials in
                 log.debug("Logging in with credentials")
-                return await userAccount { accountProvider.login(with: LoginRequest(credentials: credentials), $0) }
+                return await userAccount { () async throws(ClientError) in try await accountProvider.login(with: LoginRequest(credentials: credentials)) }
             },
             loginWithReceipt: {
                 guard let request = await currentReceipt() else {
@@ -50,17 +50,18 @@ extension Login.Dependencies {
                     return .failure(.badReceipt)
                 }
                 log.debug("Logging in with receipt")
-                return await userAccount { accountProvider.login(with: request, $0) }
+                return await userAccount { () async throws(ClientError) in try await accountProvider.login(with: request) }
             },
             loginWithMagicLinkToken: { token in
                 log.debug("Logging in with magic link token")
-                return await userAccount { accountProvider.login(with: token, $0) }
+                return await userAccount { () async throws(ClientError) in try await accountProvider.login(with: token) }
             },
             requestMagicLink: { email in
-                await withCheckedContinuation { continuation in
-                    accountProvider.loginUsingMagicLink(withEmail: email) { result in
-                        continuation.resume(returning: result.map { Success() }.mapError(LoginError.init))
-                    }
+                do throws(ClientError) {
+                    try await accountProvider.loginUsingMagicLink(withEmail: email)
+                    return .success(Success())
+                } catch {
+                    return .failure(LoginError(error))
                 }
             },
             magicLinkTokens: magicLinkTokens,
@@ -70,15 +71,13 @@ extension Login.Dependencies {
 
     @MainActor
     private static func userAccount(
-        _ call: (@escaping ClientCallback<UserAccount>) -> Void
+        _ login: @MainActor () async throws(ClientError) -> UserAccount
     ) async -> Result<UserAccount, LoginError> {
-        await withCheckedContinuation { continuation in
-            call { result in
-                if case .failure(let error) = result {
-                    log.error("Failed to log in: \(error)")
-                }
-                continuation.resume(returning: result.mapError(LoginError.init))
-            }
+        do throws(ClientError) {
+            return .success(try await login())
+        } catch {
+            log.error("Failed to log in: \(error)")
+            return .failure(LoginError(error))
         }
     }
 }

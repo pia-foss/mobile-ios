@@ -33,99 +33,58 @@ final class ProductTests: XCTestCase {
     ]
 
     override func setUp() {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+        super.setUp()
+        // Other test classes replace the shared account provider, so put the mock back.
+        Client.useMockAccountProvider()
     }
 
     override func tearDown() {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
-    func testMockProductIdentifiers() {
-        let expUpdate = expectation(description: "productIdentifiers")
-        mock.accountProvider.subscriptionInformation { subscriptionInfo, error in
-            if let _ = error {
-                print("error found: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            guard let _ = subscriptionInfo else {
-                print("testMockProductIdentifiers: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            expUpdate.fulfill()
+    @MainActor
+    func testMockProductIdentifiers() async {
+        do {
+            let subscriptionInfo = try await mock.accountProvider.subscriptionInformation()
+            XCTAssertNotNil(subscriptionInfo)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
         }
-        waitForExpectations(timeout: 5.0, handler: nil)
 
     }
 
-    func testMockTrialsUserNotEligible() {
-        let expUpdate = expectation(description: "trials")
-        mock.accountProvider.subscriptionInformation { subscriptionInfo, error in
-            if let _ = error {
-                print("error found: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            guard let _ = subscriptionInfo else {
-                print("testMockTrials: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            expUpdate.fulfill()
+    @MainActor
+    func testMockTrialsUserNotEligible() async {
+        do {
+            let subscriptionInfo = try await mock.accountProvider.subscriptionInformation()
+            XCTAssertNotNil(subscriptionInfo)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
         }
-
-        waitForExpectations(timeout: 5.0, handler: nil)
 
     }
 
-    func testMockTrialsUserEligible() {
+    @MainActor
+    func testMockTrialsUserEligible() async {
         Client.useMockInAppProviderWithoutReceipt()
-        let expUpdate = expectation(description: "trials")
-        mock.accountProvider.subscriptionInformation { subscriptionInfo, error in
-            if let _ = error {
-                print("error found: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            guard let _ = subscriptionInfo else {
-                print("testMockTrials: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            expUpdate.fulfill()
+        do {
+            let subscriptionInfo = try await mock.accountProvider.subscriptionInformation()
+            XCTAssertNotNil(subscriptionInfo)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
         }
-
-        waitForExpectations(timeout: 5.0, handler: nil)
 
     }
 
-    func testMockTrialsUserEligibleButTrialsDisabledOnBackend() {
+    @MainActor
+    func testMockTrialsUserEligibleButTrialsDisabledOnBackend() async {
         Client.useMockInAppProviderWithReceipt()
-        let expUpdate = expectation(description: "trials_disabled_from_backend")
-        mock.accountProvider.subscriptionInformation { subscriptionInfo, error in
-            if let _ = error {
-                print("error found: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            guard let _ = subscriptionInfo else {
-                print("testMockTrials: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            expUpdate.fulfill()
+        do {
+            let subscriptionInfo = try await mock.accountProvider.subscriptionInformation()
+            XCTAssertNotNil(subscriptionInfo)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
         }
-
-        waitForExpectations(timeout: 5.0, handler: nil)
 
     }
 

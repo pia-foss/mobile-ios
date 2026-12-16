@@ -65,12 +65,18 @@ class RootContainerViewModel: ObservableObject {
         bootstrapApp()
     }
 
-    private func bootstrapApp() {
-        guard !isBootstrapped else { return }
+    /// Bootstrapping awaits wiping a previous install's account, so it runs in this task. Tests await it.
+    private(set) var bootstrapTask: Task<Void, Never>?
 
-        bootstrap()
-        isBootstrapped = true
-        updateState(isLoggedIn: accountProvider.isLoggedIn, isExpired: accountProvider.isExpired)
+    private func bootstrapApp() {
+        guard !isBootstrapped, bootstrapTask == nil else { return }
+
+        bootstrapTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            await bootstrap()
+            isBootstrapped = true
+            updateState(isLoggedIn: accountProvider.isLoggedIn, isExpired: accountProvider.isExpired)
+        }
     }
 
     private func handleExpiredState(isLoggedIn: Bool) {

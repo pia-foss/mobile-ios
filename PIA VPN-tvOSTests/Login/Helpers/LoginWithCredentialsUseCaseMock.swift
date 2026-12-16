@@ -18,7 +18,7 @@ class LoginWithCredentialsUseCaseMock: LoginWithCredentialsUseCaseType {
         self.result = result
     }
 
-    func execute(username: String, password: String, completion: @escaping (Result<UserAccount, LoginError>) -> Void) {
-        completion(result)
+    func execute(username: String, password: String) async -> Result<UserAccount, LoginError> {
+        result
     }
 }

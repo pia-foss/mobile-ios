@@ -29,6 +29,23 @@ import XCTest
 /// arm on-demand, because a catch-all `NEOnDemandRuleConnect` makes iOS bring the tunnel up on
 /// its own — connecting a user who deliberately stays disconnected.
 final class KapePlatformSDKOnDemandTests: XCTestCase {
+    private var originalAccountProvider: AccountProvider!
+    private var originalVPNProvider: VPNProvider!
+    private var originalServerProvider: ServerProvider!
+
+    override func setUp() {
+        super.setUp()
+        originalAccountProvider = Client.providers.accountProvider
+        originalVPNProvider = Client.providers.vpnProvider
+        originalServerProvider = Client.providers.serverProvider
+    }
+
+    override func tearDown() {
+        Client.providers.accountProvider = originalAccountProvider
+        Client.providers.vpnProvider = originalVPNProvider
+        Client.providers.serverProvider = originalServerProvider
+        super.tearDown()
+    }
 
     private func makeSubject() -> (KapePlatformSDKTunnelProfile, NETunnelProviderManager) {
         Client.database = Client.Database(group: "group.com.privateinternetaccess")

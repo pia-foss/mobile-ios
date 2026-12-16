@@ -68,9 +68,10 @@ public protocol AccountProvider: AnyObject {
          - Sets `currentUser` on success.
          - Posts `Notification.Name.PIAAccountDidLogin` on success.
      - Parameter request: The login request.
-     - Parameter callback: Returns an `UserAccount`.
+     - Returns: The logged-in `UserAccount`.
      */
-    func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>)
+    @MainActor
+    func login(with request: LoginRequest) async throws(ClientError) -> UserAccount
 
     /**
      Logs into system using the purchase receipt. The `isLoggedIn` variable becomes `true` on success.
@@ -79,10 +80,11 @@ public protocol AccountProvider: AnyObject {
      - Postcondition:
         - Sets `currentUser` on success.
         - Posts `Notification.Name.PIAAccountDidLogin` on success.
-     - Parameter request: The login receipt request.
-     - Parameter callback: Returns an `UserAccount`.
+     - Parameter receiptRequest: The login receipt request.
+     - Returns: The logged-in `UserAccount`.
      */
-    func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>)
+    @MainActor
+    func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount
 
     /**
     Logs into system using the login link token directly. The `isLoggedIn` variable becomes `true` on success.
@@ -92,9 +94,10 @@ public protocol AccountProvider: AnyObject {
        - Sets `currentUser` on success.
        - Posts `Notification.Name.PIAAccountDidLogin` on success.
     - Parameter linkToken: A valid token.
-    - Parameter callback: Returns an `UserAccount`.
+    - Returns: The logged-in `UserAccount`.
     */
-    func login(with linkToken: String, _ callback: @escaping ClientCallback<UserAccount>)
+    @MainActor
+    func login(with linkToken: String) async throws(ClientError) -> UserAccount
 
     /**
     Fetches a new QR login token for this device to show as a QR code.
@@ -105,23 +108,28 @@ public protocol AccountProvider: AnyObject {
     func fetchLoginQR() async throws(ClientError) -> LoginQRToken
 
     /**
-    Validates the QR token and generated a new API Token.
+    Validates the QR token and generates a new API token.
 
     - Precondition: `isLoggedIn` is `false`.
     - Parameter qrToken: A valid qr token.
-    - Parameter callback: Returns an `String`.
+    - Returns: The API token.
     */
-    func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?)
+    @MainActor
+    func validateLoginQR(with qrToken: String) async throws -> String
 
     /**
      Refreshes information associated with the account currently logged in.
 
+     Logs out and throws `ClientError.unauthorized` when no account is logged in.
+
      - Precondition: `isLoggedIn` is `true`.
      - Postcondition:
          - Posts `Notification.Name.PIAAccountDidRefresh` on success.
-     - Parameter callback: Returns a refreshed `AccountInfo`.
+     - Returns: The refreshed `AccountInfo`.
      */
-    func refreshAccountInfo(_ callback: LibraryCallback<AccountInfo>?)
+    @MainActor
+    @discardableResult
+    func refreshAccountInfo() async throws(ClientError) -> AccountInfo
 
     /**
      Retrieves information associated with the account currently logged in.
@@ -129,9 +137,10 @@ public protocol AccountProvider: AnyObject {
      - Precondition: `isLoggedIn` is `true`.
      - Postcondition:
      - Posts `Notification.Name.PIAAccountDidRefresh` on success.
-     - Parameter callback: Returns a refreshed `AccountInfo`.
+     - Returns: The refreshed `AccountInfo`.
      */
-    func accountInformation(_ callback: ((AccountInfo?, Error?) -> Void)?)
+    @MainActor
+    func accountInformation() async throws(ClientError) -> AccountInfo
 
     /**
      Updates the account currently logged in.
@@ -142,41 +151,42 @@ public protocol AccountProvider: AnyObject {
      - Parameter request: The account update request.
      - Parameter resetPassword: Boolean to reset the password after update the account.
      - Parameter password: The credentials to perform the operation.
-     - Parameter callback: Returns the updated `AccountInfo`.
+     - Returns: The updated `AccountInfo`, or `nil` when the account had no stored info.
      */
-    func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String, _ callback: LibraryCallback<AccountInfo>?)
+    @MainActor
+    @discardableResult
+    func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String) async throws -> AccountInfo?
 
     /**
      Logs out of the system.
 
      - Precondition: `isLoggedIn` is `true`.
      - Postcondition:
-         - Unsets `currentUser` on success.
-         - Posts `Notification.Name.PIAAccountDidLogout` on success.
-     - Parameter callback: Returns `nil` on success.
+         - Unsets `currentUser`.
+         - Posts `Notification.Name.PIAAccountDidLogout`.
      */
-    func logout(_ callback: SuccessLibraryCallback?)
+    @MainActor
+    func logout() async
 
     /**
      Deletes the user from PIA servers.
 
      - Precondition: `isLoggedIn` is `true`.
-     - Parameter callback: Returns `nil` on success.
      */
-
-    func deleteAccount(_ callback: SuccessLibraryCallback?)
+    @MainActor
+    func deleteAccount() async throws
 
     /**
      Remove all data from the plain and secure internal database
      */
-    func cleanDatabase()
+    @MainActor
+    func cleanDatabase() async
 
     /**
-     Returns the enabled features in the app.
-
-     - Parameter callback: Returns `nil` on success.
+     Fetches the enabled features and applies them to `Client.configuration.featureFlags`.
      */
-    func featureFlags(_ callback: SuccessLibraryCallback?)
+    @MainActor
+    func featureFlags() async throws
 
     #if os(iOS) || os(tvOS)
         /// Lists the available plans with their corresponding product to purchase in order to get them.
@@ -204,9 +214,9 @@ public protocol AccountProvider: AnyObject {
         Send a login link to the email provided as parameter.
 
         - Parameter email: The associated email to the account where the magic link is sent.
-        - Parameter callback: Returns `.success(())` on success.
         */
-        func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback)
+        @MainActor
+        func loginUsingMagicLink(withEmail email: String) async throws(ClientError)
 
         /**
          Signs up with current purchase history.
@@ -216,24 +226,27 @@ public protocol AccountProvider: AnyObject {
              - Sets `currentUser` on success.
              - Posts `Notification.Name.PIAAccountDidSignup` on success.
          - Parameter request: The signup request.
-         - Parameter callback: Returns a newly created `UserAccount`.
+         - Returns: The newly created `UserAccount`.
          */
-        func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?)
+        @MainActor
+        func signup(with request: SignupRequest) async throws -> UserAccount
 
         /**
          Lists plans available for renewal.
 
          - Precondition: `currentUser` has a renewable plan.
-         - Parameter callback: Returns a list of available plans for renewal.
+         - Returns: The plans available for renewal.
          */
-        func listRenewablePlans(_ callback: LibraryCallback<[Plan]>?)
+        @MainActor
+        func listRenewablePlans() async throws -> [Plan]
 
         /**
          Lists plans available from the AppStore and information about the purchase.
 
-         - Parameter callback: Returns a AppStoreInformation object containing the list of available products and information about the status of the trial.
+         - Returns: The available products and the trial status, or `nil` when the server returned none.
          */
-        func subscriptionInformation(_ callback: LibraryCallback<AppStoreInformation>?)
+        @MainActor
+        func subscriptionInformation() async throws -> AppStoreInformation?
 
         /**
          Renews expiring plan with current purchase history.
@@ -242,25 +255,10 @@ public protocol AccountProvider: AnyObject {
          - Postcondition:
              - Posts `Notification.Name.PIAAccountDidRefresh` on success if also able to refresh the account info.
          - Parameter request: The renew request.
-         - Parameter callback: Returns the updated `UserAccount`.
+         - Returns: The updated `UserAccount`.
          - Seealso: `UserAccount.isRenewable`.
          */
-        func renew(with request: RenewRequest, _ callback: LibraryCallback<UserAccount>?)
+        @MainActor
+        func renew(with request: RenewRequest) async throws -> UserAccount
     #endif
-}
-
-public extension AccountProvider {
-    func subscriptionInformation() async -> Result<AppStoreInformation, Error> {
-        return await withCheckedContinuation { continuation in
-            subscriptionInformation { information, error in
-                if let error {
-                    continuation.resume(returning: .failure(error))
-                } else if let information {
-                    continuation.resume(returning: .success(information))
-                } else {
-                    preconditionFailure("callback returned neither error nor result")
-                }
-            }
-        }
-    }
 }

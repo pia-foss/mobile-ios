@@ -24,6 +24,7 @@ import XCTest
 
 @testable import PIALibrary
 
+@MainActor
 class AccountTests: XCTestCase {
     private var observers = [NSObjectProtocol]()
 
@@ -31,15 +32,17 @@ class AccountTests: XCTestCase {
 
     private let live = Client.providers
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
 
         registerNotifications()
 
-        Client.database = Client.Database(group: "group.com.privateinternetaccess").truncate()
+        Client.database = Client.Database(
+            plain: UserDefaultsStore(group: "group.com.privateinternetaccess"),
+            secure: StubSecureStore()
+        ).truncate()
         Client.bootstrap()
-        Client.providers.accountProvider.cleanDatabase()
-
+        await Client.providers.accountProvider.cleanDatabase()
     }
 
     override func tearDown() {
@@ -48,81 +51,53 @@ class AccountTests: XCTestCase {
         unregisterNotifications()
     }
 
-    func testMockLogin() {
-        __testLogin(factory: mock)
+    func testMockLogin() async throws {
+        try await __testLogin(factory: mock)
     }
 
-    func testMockUpdate() {
-        __testLogin(factory: mock)
-        __testUpdate(factory: mock)
+    func testMockUpdate() async throws {
+        try await __testLogin(factory: mock)
+        try await __testUpdate(factory: mock)
     }
 
-    func testMockLogout() {
-        __testLogin(factory: mock)
-        __testLogout(factory: mock)
+    func testMockLogout() async throws {
+        try await __testLogin(factory: mock)
+        await __testLogout(factory: mock)
     }
 
-    func testMock() {
-        __testLogin(factory: mock)
-        __testUpdate(factory: mock)
-        __testLogout(factory: mock)
+    func testMock() async throws {
+        try await __testLogin(factory: mock)
+        try await __testUpdate(factory: mock)
+        await __testLogout(factory: mock)
     }
 
-    private func __testLogin(factory: Client.Providers) {
-        let expLogin = expectation(description: "login")
+    private func __testLogin(factory: Client.Providers) async throws {
         let credentials = Credentials(username: "p0000000", password: "foobarbogus")
 
-        factory.accountProvider.login(with: LoginRequest(credentials: credentials)) { result in
-            switch result {
-            case .failure(let error):
-                print("Login error: \(error)")
-                expLogin.fulfill()
-                XCTAssert(false)
-            case .success:
-                XCTAssert(factory.accountProvider.isLoggedIn)
-                XCTAssertNotNil(factory.accountProvider.currentUser)
-                print("Logged in with: \(factory.accountProvider.currentUser)")
-                expLogin.fulfill()
-            }
-        }
-        waitForExpectations(timeout: 5.0, handler: nil)
+        _ = try await factory.accountProvider.login(with: LoginRequest(credentials: credentials))
+
+        XCTAssert(factory.accountProvider.isLoggedIn)
+        XCTAssertNotNil(factory.accountProvider.currentUser)
     }
 
-    private func __testUpdate(factory: Client.Providers) {
-        let expUpdate = expectation(description: "update")
+    private func __testUpdate(factory: Client.Providers) async throws {
         let newEmail = "foobar+\(arc4random())@example.com"
-        factory.accountProvider.update(with: UpdateAccountRequest(email: newEmail), resetPassword: false, andPassword: "password") { (accountInfo, error) in
-            guard let _ = accountInfo else {
-                print("Update error: \(error!)")
-                expUpdate.fulfill()
-                XCTAssert(false)
-                return
-            }
-            XCTAssert(factory.accountProvider.isLoggedIn)
-            XCTAssertNotNil(factory.accountProvider.currentUser)
-            XCTAssertEqual(factory.accountProvider.currentUser?.info?.email, newEmail)
-            print("Updated account info: \(factory.accountProvider.currentUser!.info!)")
-            expUpdate.fulfill()
-        }
-        waitForExpectations(timeout: 5.0, handler: nil)
+
+        let accountInfo = try await factory.accountProvider.update(
+            with: UpdateAccountRequest(email: newEmail), resetPassword: false, andPassword: "password")
+
+        XCTAssertNotNil(accountInfo)
+        XCTAssert(factory.accountProvider.isLoggedIn)
+        XCTAssertNotNil(factory.accountProvider.currentUser)
+        XCTAssertEqual(factory.accountProvider.currentUser?.info?.email, newEmail)
     }
 
-    private func __testLogout(factory: Client.Providers) {
-        let expLogout = expectation(description: "logout")
-        factory.accountProvider.logout { (error) in
-            if let error = error {
-                print("Logout error: \(error)")
-                expLogout.fulfill()
-                XCTAssert(false)
-                return
-            }
-            XCTAssert(!factory.accountProvider.isLoggedIn)
-            XCTAssertNil(factory.accountProvider.currentUser)
-            XCTAssertNil(factory.accountProvider.currentUser?.info)
-            print("Logged out")
-            expLogout.fulfill()
-        }
-        waitForExpectations(timeout: 5.0, handler: nil)
+    private func __testLogout(factory: Client.Providers) async {
+        await factory.accountProvider.logout()
+
+        XCTAssert(!factory.accountProvider.isLoggedIn)
+        XCTAssertNil(factory.accountProvider.currentUser)
+        XCTAssertNil(factory.accountProvider.currentUser?.info)
     }
 
     private func registerNotifications() {
