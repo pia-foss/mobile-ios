@@ -59,39 +59,32 @@ class ServerTests: XCTestCase {
     //        waitForExpectations(timeout: 5.0, handler: nil)
     //    }
 
-    func testMockDownload() {
-        __testProviderDownload(factory: MockProviders())
+    func testMockDownload() async {
+        await __testProviderDownload(factory: MockProviders())
     }
 
-    func testOfflineServers() {
-        __testProviderDownload(factory: MockProviders())
+    func testOfflineServers() async {
+        await __testProviderDownload(factory: MockProviders())
         XCTAssertTrue(Client.providers.serverProvider.currentServers.filter({ $0.offline == true }).count == 1)
     }
 
-    func testEncodeDecodeServer() throws {
-        __testProviderDownload(factory: MockProviders())
+    func testEncodeDecodeServer() async throws {
+        await __testProviderDownload(factory: MockProviders())
         let server = Client.providers.serverProvider.currentServers.first!
         let json = try JSONEncoder().encode(server)
         let decoded = try JSONDecoder().decode(Server.self, from: json)
         XCTAssertEqual(server, decoded)
     }
 
-    private func __testProviderDownload(factory: Client.Providers) {
-        let exp = expectation(description: "download")
-
-        factory.serverProvider.download { (servers, error) in
-            guard let _ = servers else {
-                self.log.error("Download error: \(error!)")
-                XCTAssert(error as? ClientError != .badServersSignature, "Bad signature")
-                XCTAssert(false)
-                exp.fulfill()
-                return
-            }
-            XCTAssertNotNil(servers)
-            self.log.debug("Downloaded servers: \(servers!)")
-            XCTAssertEqual(servers?.count, factory.serverProvider.currentServers.count)  // soft
-            exp.fulfill()
+    private func __testProviderDownload(factory: Client.Providers) async {
+        do {
+            let servers = try await factory.serverProvider.download()
+            log.debug("Downloaded servers: \(servers)")
+            XCTAssertEqual(servers.count, factory.serverProvider.currentServers.count)  // soft
+        } catch {
+            log.error("Download error: \(error)")
+            XCTAssertNotEqual(error, .badServersSignature, "Bad signature")
+            XCTFail("Download failed: \(error)")
         }
-        waitForExpectations(timeout: 5.0, handler: nil)
     }
 }

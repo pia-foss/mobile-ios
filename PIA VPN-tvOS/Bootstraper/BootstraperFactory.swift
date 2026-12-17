@@ -114,7 +114,9 @@ class BootstraperFactory {
     private static func renewalDIPToken() {
         // Check the DIP token for renewal
         if AppPreferences.shared.checksDipExpirationRequest, let dipToken = Client.providers.serverProvider.dipTokens?.first {
-            Client.providers.serverProvider.handleDIPTokenExpiration(dipToken: dipToken, nil)
+            Task {
+                try? await Client.providers.serverProvider.handleDIPTokenExpiration(dipToken: dipToken)
+            }
         }
     }
 

@@ -23,7 +23,7 @@
 import Foundation
 
 /// Business interface related to VPN servers.
-public protocol ServerProvider: AnyObject {
+public protocol ServerProvider: AnyObject, Sendable {
 
     /// The `ServersBundle.Configuration` associated with this provider.
     ///
@@ -55,9 +55,9 @@ public protocol ServerProvider: AnyObject {
 
      - Postcondition:
         - Updates `currentServers` and `currentServersConfiguration`.
-     - Parameter callback: Returns the new list of `Server` objects.
+     - Returns: The new list of `Server` objects.
      */
-    func download(_ callback: LibraryCallback<[Server]>?)
+    func download() async throws(ClientError) -> [Server]
 
     /**
      Looks for a server via its `Server.identifier`.
@@ -82,10 +82,10 @@ public protocol ServerProvider: AnyObject {
      Activates the dedicated IP token.
 
      - Precondition: `isLoggedIn` is `true`.
-     - Parameter tokens: The `String`  DIP token to activate.
-     - Parameter callback: Returns the status of the DIP region `Server`.
+     - Parameter token: The `String` DIP token to activate.
+     - Returns: The DIP region `Server`, with its status.
      */
-    func activateDIPToken(_ token: String, _ callback: @escaping ClientCallback<Server>)
+    func activateDIPToken(_ token: String) async throws(ClientError) -> Server
 
     /**
      Removes the dedicated IP region.
@@ -100,9 +100,8 @@ public protocol ServerProvider: AnyObject {
 
      - Precondition: `isLoggedIn` is `true`.
      - Parameter dipToken: The `String` DIP token to check.
-     - Parameter callback: Returns the response from the server
      */
-    func handleDIPTokenExpiration(dipToken: String, _ callback: SuccessLibraryCallback?)
+    func handleDIPTokenExpiration(dipToken: String) async throws(ClientError)
 
 }
 

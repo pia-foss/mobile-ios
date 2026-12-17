@@ -33,10 +33,6 @@ extension Client {
     /// Callers throttle how often they call this themselves; the result is cached across connects via
     /// `PIATunnelSharedState.ServersCache.serversFetchedAt`, not here.
     public static func downloadServerList() async -> [Server]? {
-        await withCheckedContinuation { continuation in
-            webServices.downloadServers { bundle, _ in
-                continuation.resume(returning: bundle?.servers)
-            }
-        }
+        try? await webServices.downloadServers().servers
     }
 }
