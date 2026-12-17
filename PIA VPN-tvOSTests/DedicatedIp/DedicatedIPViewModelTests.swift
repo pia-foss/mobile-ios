@@ -48,7 +48,7 @@ final class DedicatedIPViewModelTests: XCTestCase {
         // GIVEN
         let server = ServerTypeStub.makeValidServerTypeStub()
         let expectedStats = [
-            DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.dedicatedip, description: "dipStatusString"),
+            DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.dedicatedip, description: L10n.Settings.Dedicatedip.Status.active),
             DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.ip, description: "dedicatedIP"),
             DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.location, description: "name (country)")
         ]
@@ -92,7 +92,7 @@ final class DedicatedIPViewModelTests: XCTestCase {
         // GIVEN
         let server = ServerTypeStub.makeValidServerTypeStub()
         let expectedStats = [
-            DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.dedicatedip, description: "dipStatusString"),
+            DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.dedicatedip, description: L10n.Settings.Dedicatedip.Status.active),
             DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.ip, description: "dedicatedIP"),
             DedicatedIpData(title: L10n.Settings.Dedicatedip.Stats.location, description: "name (country)")
         ]
@@ -164,7 +164,7 @@ struct ServerTypeStub: ServerType {
     var isAutomatic: Bool
     var dipToken: String?
     var dedicatedIP: String?
-    var dipStatusString: String?
+    var dipStatus: DedicatedIPStatus?
 
     func hasEndpoints(for vpnType: String) -> Bool {
         true
@@ -181,7 +181,7 @@ struct ServerTypeStub: ServerType {
             isAutomatic: true,
             dipToken: "dipToken",
             dedicatedIP: "dedicatedIP",
-            dipStatusString: "dipStatusString")
+            dipStatus: .active)
     }
 
     static func makeNonValidServerTypeStub() -> ServerType {
@@ -195,7 +195,7 @@ struct ServerTypeStub: ServerType {
             isAutomatic: true,
             dipToken: "dipToken",
             dedicatedIP: nil,
-            dipStatusString: nil)
+            dipStatus: nil)
     }
 }
 

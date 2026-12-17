@@ -34,7 +34,7 @@ extension Server: Codable {
         case latitude
         case longitude
         case regionIdentifier = "id"
-        case isAutomatic = "auto_region"
+        case isAutoRegion = "auto_region"
         case pingAddress = "ping"
         case servers
 
@@ -71,7 +71,7 @@ extension Server: Codable {
         let dipStatus = try? container.decode(DedicatedIPStatus.self, forKey: .dipStatus)
         let dipExpire = (try? container.decode(Double.self, forKey: .dipExpire)).map(Date.init(timeIntervalSince1970:))
         let pingAddress = try? container.decode(Address.self, forKey: .pingAddress)
-        let isAutomatic = (try? container.decode(Bool.self, forKey: .isAutomatic)) ?? false
+        let isAutoRegion = (try? container.decode(Bool.self, forKey: .isAutoRegion)) ?? false
 
         var meta: ServerAddressIP?
         var ovpnTCP: [ServerAddressIP]?
@@ -107,7 +107,7 @@ extension Server: Codable {
             dipStatus: dipStatus,
             dipUsername: dipUsername,
             regionIdentifier: regionIdentifier,
-            isAutomatic: isAutomatic
+            isAutoRegion: isAutoRegion
         )
     }
 
@@ -123,7 +123,7 @@ extension Server: Codable {
         try container.encodeIfPresent(latitude, forKey: .latitude)
         try container.encodeIfPresent(longitude, forKey: .longitude)
         try container.encode(regionIdentifier, forKey: .regionIdentifier)
-        try container.encode(isAutomatic, forKey: .isAutomatic)
+        try container.encode(isAutoRegion, forKey: .isAutoRegion)
         try container.encodeIfPresent(pingAddress?.description, forKey: .pingAddress)
         try container.encodeIfPresent(dipToken, forKey: .dipToken)
         try container.encodeIfPresent(dipUsername, forKey: .dipUsername)

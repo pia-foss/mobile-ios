@@ -168,7 +168,8 @@ public final class Server: Sendable {
 
     public let dipUsername: String?
 
-    let isAutomatic: Bool
+    /// Whether automatic selection may pick this server (the `auto_region` flag).
+    let isAutoRegion: Bool
 
     /// :nodoc:
     public init(
@@ -191,7 +192,7 @@ public final class Server: Sendable {
         dipStatus: DedicatedIPStatus? = nil,
         dipUsername: String? = nil,
         regionIdentifier: String,
-        isAutomatic: Bool = false,
+        isAutoRegion: Bool = false,
     ) {
 
         self.serial = serial
@@ -218,7 +219,7 @@ public final class Server: Sendable {
         self.dipStatus = dipStatus
         self.dipUsername = dipUsername
 
-        self.isAutomatic = isAutomatic
+        self.isAutoRegion = isAutoRegion
     }
 }
 

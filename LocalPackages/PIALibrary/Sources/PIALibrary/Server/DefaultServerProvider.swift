@@ -28,10 +28,18 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
 
     private let customWebServices: WebServices?
     private let dedicatedIPServerMapper: DedicatedIPServerMapperType
+    /// `Client.Database` isn't `Sendable` yet, and the shared `Client.database` this stands in for is
+    /// read from any thread the same way. Making the stores thread-safe is KM-20436.
+    nonisolated(unsafe) private let database: Client.Database?
 
-    init(webServices: WebServices? = nil, dedicatedIPServerMapper: DedicatedIPServerMapperType) {
+    init(webServices: WebServices? = nil, dedicatedIPServerMapper: DedicatedIPServerMapperType, database: Client.Database? = nil) {
         customWebServices = webServices
         self.dedicatedIPServerMapper = dedicatedIPServerMapper
+        self.database = database
+    }
+
+    var accessedDatabase: Client.Database {
+        database ?? Client.database
     }
 
     // MARK: ServerProvider
@@ -102,7 +110,7 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             //                    continue
             //                }
             //            }
-            guard server.isAutomatic else {
+            guard server.isAutoRegion else {
                 continue
             }
 
@@ -172,107 +180,69 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
         }
     }
 
-    private func handleDownloadDIPsResponse(_ response: Result<[Server], ClientError>, bundle: ServersBundle, callback: (([Server]?, Error?) -> Void)?) {
-        switch response {
-        case .success(let servers):
-            var allServers = bundle.servers
+    public func download() async throws(ClientError) -> [Server] {
+        let bundle = try await webServices.downloadServers()
+        if let configuration = bundle.configuration {
+            accessedDatabase.transient.serversConfiguration = configuration
+        }
 
-            for server in servers where !bundle.servers.contains(where: { $0.dipToken == server.dipToken }) {
-                allServers.append(server)
+        guard let tokens = accessedDatabase.secure.dipTokens(), !tokens.isEmpty else {
+            // No readable tokens can just mean a locked keychain, and the bundle never carries
+            // DIP servers, so keep the cached ones. `removeDIPToken` prunes the released ones.
+            updateCurrentServers { servers in
+                servers = bundle.servers + servers.filter { $0.dipToken != nil }
+                return true
             }
-
-            currentServers = allServers
             PIATunnelSharedState.updateServers(currentServers)
-            DispatchQueue.main.async { [self] in
-                callback?(currentServers, nil)
-            }
-
-        case .failure(let clientError):
-            DispatchQueue.main.async { [self] in
-                callback?(currentServers, clientError)
-            }
+            return currentServers
         }
+
+        let dedicatedIPs: [DedicatedIPInformation]
+        do throws(ClientError) {
+            dedicatedIPs = try await webServices.dedicatedIPs(tokens: tokens)
+        } catch {
+            if error == .unauthorized {
+                await logOutAfterUnauthorizedDedicatedIPs()
+            }
+            throw error
+        }
+
+        let dedicatedIPServers = try dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs).get()
+        var allServers = bundle.servers
+        for server in dedicatedIPServers where !bundle.servers.contains(where: { $0.dipToken == server.dipToken }) {
+            allServers.append(server)
+        }
+
+        currentServers = allServers
+        PIATunnelSharedState.updateServers(currentServers)
+        return currentServers
     }
 
-    public func download(_ callback: (([Server]?, Error?) -> Void)?) {
-        webServices.downloadServers { (bundle, error) in
-            guard let bundle = bundle else {
-                callback?(nil, error)
-                return
-            }
-            if let configuration = bundle.configuration {
-                self.accessedDatabase.transient.serversConfiguration = configuration
-            }
-
-            if let tokens = self.accessedDatabase.secure.dipTokens(), !tokens.isEmpty {
-                Task {
-                    do throws(ClientError) {
-                        let dedicatedIPs = try await self.webServices.dedicatedIPs(tokens: tokens)
-                        let mapperResult = self.dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs)
-                        self.handleDownloadDIPsResponse(mapperResult, bundle: bundle, callback: callback)
-                    } catch {
-                        Task { @MainActor in
-                            if error == .unauthorized {
-                                log.error("Get DIPs failed with unauthorized error. Logging out...")
-                                await Client.providers.accountProvider.logout()
-                                Macros.postNotification(.PIAUnauthorized)
-                            }
-                            callback?(self.currentServers, error)
-                        }
-                    }
-                }
-            } else {
-                // No readable tokens can just mean a locked keychain, and the bundle never carries
-                // DIP servers, so keep the cached ones. `removeDIPToken` prunes the released ones.
-                self.updateCurrentServers { servers in
-                    servers = bundle.servers + servers.filter { $0.dipToken != nil }
-                    return true
-                }
-                PIATunnelSharedState.updateServers(self.currentServers)
-                callback?(self.currentServers, error)
-            }
-        }
+    @MainActor
+    private func logOutAfterUnauthorizedDedicatedIPs() async {
+        log.error("Get DIPs failed with unauthorized error. Logging out...")
+        await Client.providers.accountProvider.logout()
+        Macros.postNotification(.PIAUnauthorized)
     }
 
-    public func activateDIPToken(_ token: String, _ callback: @escaping ClientCallback<Server>) {
+    public func activateDIPToken(_ token: String) async throws(ClientError) -> Server {
         guard Client.providers.accountProvider.isLoggedIn else {
             log.error("Client not logged in when activating DIP token.")
-            callback(.failure(.unauthorized))
-            return
+            throw .unauthorized
         }
 
-        Task {
-            do throws(ClientError) {
-                let dedicatedIPs = try await webServices.dedicatedIPs(tokens: [token])
-                DispatchQueue.main.async {
-                    let result = self.handleDIPServerResponse(self.dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs))
-                    callback(result)
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    callback(.failure(error))
-                }
-            }
-        }
-    }
-
-    private func handleDIPServerResponse(_ response: Result<[Server], ClientError>) -> Result<Server, ClientError> {
-        guard case .success(let servers) = response else {
-            guard case .failure(let error) = response else {
-                return .failure(ClientError.unexpectedReply)
-            }
-            return .failure(error)
-        }
+        let dedicatedIPs = try await webServices.dedicatedIPs(tokens: [token])
+        let servers = try dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs).get()
 
         guard let first = servers.first, let status = first.dipStatus else {
             log.warning("No servers returned or no DIP status")
-            return .failure(.unexpectedReply)
+            throw .unexpectedReply
         }
 
         log.debug("Got DIP server id \(first.identifier) with status: \(status)")
 
         guard status == .active else {
-            return .success(first)
+            return first
         }
 
         updateCurrentServers { currentServers in
@@ -282,7 +252,7 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             return true
         }
 
-        return .success(first)
+        return first
     }
 
     public func removeDIPToken(_ dipToken: String) {
@@ -304,25 +274,17 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
         }
     }
 
-    public func handleDIPTokenExpiration(dipToken: String, _ callback: SuccessLibraryCallback?) {
+    public func handleDIPTokenExpiration(dipToken: String) async throws(ClientError) {
         guard Client.providers.accountProvider.isLoggedIn else {
             log.error("Client not logged in when handling DIP token expiration.")
-            callback?(ClientError.unauthorized)
-            return
+            throw .unauthorized
         }
 
-        Task {
-            do throws(ClientError) {
-                try await webServices.renewDedicatedIP(token: dipToken)
-                DispatchQueue.main.async {
-                    callback?(nil)
-                }
-            } catch {
-                log.error("Renewing DIP token failed: \(error.localizedDescription)")
-                DispatchQueue.main.async {
-                    callback?(error)
-                }
-            }
+        do throws(ClientError) {
+            try await webServices.renewDedicatedIP(token: dipToken)
+        } catch {
+            log.error("Renewing DIP token failed: \(error.localizedDescription)")
+            throw error
         }
     }
 
