@@ -14,8 +14,8 @@ import Testing
 
         for code in codes {
             let error = PIAAccountError.fromHTTPStatus(code)
-            #expect(error.code == code)
-            #expect(error.message == nil)
+            #expect(error.type.code == code)
+            #expect(error.message == HTTPURLResponse.localizedString(forStatusCode: code))
         }
     }
 
@@ -25,7 +25,7 @@ import Testing
 
         for code in codes {
             let error = PIAAccountError.fromHTTPStatus(code)
-            #expect(error.code == code)
+            #expect(error.type.code == code)
             #expect(error.errorDescription != nil)
         }
     }
@@ -36,7 +36,7 @@ import Testing
 
         for code in codes {
             let error = PIAAccountError.fromHTTPStatus(code)
-            #expect(error.code == code)
+            #expect(error.type.code == code)
             #expect(error.errorDescription != nil)
         }
     }
@@ -47,7 +47,7 @@ import Testing
 
         for code in codes {
             let error = PIAAccountError.fromHTTPStatus(code)
-            #expect(error.code == code)
+            #expect(error.type.code == code)
             #expect(error.errorDescription != nil)
         }
     }
@@ -56,7 +56,7 @@ import Testing
     func fromHTTPStatusUnauthorized() {
         let error = PIAAccountError.fromHTTPStatus(401)
 
-        #expect(error.code == 401)
+        #expect(error.type.code == 401)
         #expect(error.errorDescription != nil)
     }
 
@@ -67,7 +67,7 @@ import Testing
 
         let error = PIAAccountError.fromHTTPStatus(400, data: messageData)
 
-        #expect(error.code == 400)
+        #expect(error.type.code == 400)
         #expect(error.message == customMessage)
     }
 
@@ -77,7 +77,7 @@ import Testing
 
         let error = PIAAccountError.fromHTTPStatus(400, data: invalidData)
 
-        #expect(error.code == 400)
+        #expect(error.type.code == 400)
         // Should handle invalid JSON gracefully
     }
 
@@ -86,7 +86,7 @@ import Testing
         let retryAfter: TimeInterval = 60.0
         let error = PIAAccountError.fromHTTPStatus(429, retryAfter: retryAfter)
 
-        #expect(error.code == 429)
+        #expect(error.type.code == 429)
         #expect(error.retryAfterSeconds == retryAfter)
     }
 
@@ -96,7 +96,7 @@ import Testing
     func unauthorized() {
         let error = PIAAccountError.unauthorized()
 
-        #expect(error.code == 401)
+        #expect(error.type.code == 401)
         #expect(error.errorDescription != nil)
         #expect(error.message != nil)
     }
@@ -106,11 +106,9 @@ import Testing
         let underlyingError = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet, userInfo: nil)
         let error = PIAAccountError.networkFailure(underlyingError)
 
-        #expect(error.code == 600)
+        #expect(error.type.code == 600)
         #expect(error.underlyingError != nil)
-        #expect(error.message != nil)
-        // Message contains "Network request failed"
-        #expect(error.message!.contains("Network"))
+        #expect(error.message.contains("Network"))
     }
 
     @Test("Configuration error")
@@ -118,7 +116,7 @@ import Testing
         let message = "Invalid configuration"
         let error = PIAAccountError.configurationError(message)
 
-        #expect(error.code == 603)
+        #expect(error.type.code == 603)
         #expect(error.message == message)
     }
 
@@ -127,7 +125,7 @@ import Testing
         let underlyingError = NSError(domain: "TestDomain", code: 1, userInfo: nil)
         let error = PIAAccountError.encodingFailed(underlyingError)
 
-        #expect(error.code == 602)
+        #expect(error.type.code == 602)
         #expect(error.underlyingError != nil)
     }
 
@@ -136,7 +134,7 @@ import Testing
         let underlyingError = NSError(domain: "TestDomain", code: 2, userInfo: nil)
         let error = PIAAccountError.decodingFailed(underlyingError)
 
-        #expect(error.code == 601)
+        #expect(error.type.code == 601)
         #expect(error.underlyingError != nil)
     }
 
@@ -209,10 +207,11 @@ import Testing
 
         let multipleErrors = PIAMultipleErrors(errors: [error1, error2, error3])
 
+        // 4xx responses rank ahead of 5xx ones
         #expect(multipleErrors.errors.count == 3)
-        #expect(multipleErrors.errors[0].code == 500)
-        #expect(multipleErrors.errors[1].code == 503)
-        #expect(multipleErrors.errors[2].code == 401)
+        #expect(multipleErrors.errors[0].type.code == 401)
+        #expect(multipleErrors.errors[1].type.code == 500)
+        #expect(multipleErrors.errors[2].type.code == 503)
     }
 
     @Test("Multiple errors description")
@@ -235,7 +234,7 @@ import Testing
         let multipleErrors = PIAMultipleErrors(errors: [error1])
 
         #expect(multipleErrors.errors.count == 1)
-        #expect(multipleErrors.errors[0].code == 500)
+        #expect(multipleErrors.errors[0].type.code == 500)
     }
 
     @Test("Multiple errors with empty array")
@@ -252,7 +251,7 @@ import Testing
         let error1 = PIAAccountError.fromHTTPStatus(404)
         let error2 = PIAAccountError.fromHTTPStatus(404)
 
-        #expect(error1.code == error2.code)
+        #expect(error1.type.code == error2.type.code)
     }
 
     @Test("Errors with different code")
@@ -260,7 +259,7 @@ import Testing
         let error1 = PIAAccountError.fromHTTPStatus(404)
         let error2 = PIAAccountError.fromHTTPStatus(500)
 
-        #expect(error1.code != error2.code)
+        #expect(error1.type.code != error2.type.code)
     }
 
     // MARK: - Failure Reason Tests (recoverySuggestion not implemented)
@@ -294,7 +293,7 @@ import Testing
 
     @Sendable
     func sendError(_ error: PIAAccountError) async {
-        #expect(error.code == 500)
+        #expect(error.type.code == 500)
     }
 
     @Test("PIAMultipleErrors is Sendable")
@@ -318,7 +317,7 @@ import Testing
         let unknownCode = 999
         let error = PIAAccountError.fromHTTPStatus(unknownCode)
 
-        #expect(error.code == unknownCode)
+        #expect(error.type.code == unknownCode)
         #expect(error.errorDescription != nil)
     }
 
@@ -327,7 +326,7 @@ import Testing
         let negativeCode = -1
         let error = PIAAccountError.fromHTTPStatus(negativeCode)
 
-        #expect(error.code == negativeCode)
+        #expect(error.type.code == negativeCode)
     }
 
     @Test("Zero retry after")

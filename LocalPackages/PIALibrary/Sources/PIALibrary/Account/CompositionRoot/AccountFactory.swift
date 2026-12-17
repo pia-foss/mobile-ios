@@ -1,39 +1,8 @@
 import Foundation
 
 public enum AccountFactory {
-    public static func makeLoginUseCase() -> LoginUseCaseType {
-        LoginUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), apiTokenProvider: makeAPITokenProvider(), refreshVpnTokenUseCase: makeRefreshVpnTokenUseCase())
-    }
-
     public static func makeGenerateQRLoginUseCase() -> GenerateQRLoginUseCaseType {
         GenerateQRLoginUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient())
-    }
-
-    public static func makeLogoutUseCase() -> LogoutUseCaseType {
-        LogoutUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), apiTokenProvider: makeAPITokenProvider(), vpnTokenProvider: makeVpnTokenProvider(), refreshAuthTokensChecker: makeRefreshAuthTokensChecker())
-    }
-
-    public static func makeAccountDetailsUseCase() -> AccountDetailsUseCaseType {
-
-        AccountDetailsUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), refreshAuthTokensChecker: makeRefreshAuthTokensChecker(), accountInforDecoder: makeAccountInfoDecoder())
-    }
-
-    public static func makeSignupUseCase() -> SignupUseCaseType {
-        SignupUseCase(
-            networkClient: NetworkRequestFactory.maketNetworkRequestClient(),
-            signupInformationDataCoverter: SignupInformationDataCoverter())
-    }
-
-    public static func makeUpdateAccountUseCase() -> UpdateAccountUseCaseType {
-        UpdateAccountUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), refreshAuthTokensChecker: makeRefreshAuthTokensChecker())
-    }
-
-    static func makePaymentUseCase() -> PaymentUseCaseType {
-        PaymentUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), paymentInformationDataConverter: makePaymentInformationDataConverter())
-    }
-
-    static func makeSubscriptionsUseCase() -> SubscriptionsUseCaseType {
-        SubscriptionsUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), refreshAuthTokensChecker: makeRefreshAuthTokensChecker())
     }
 
     static func makeDefaultAccountProvider(with webServices: WebServices? = nil) -> DefaultAccountProvider {
@@ -61,10 +30,6 @@ public enum AccountFactory {
 
     static func makeRefreshAuthTokensChecker() -> RefreshAuthTokensCheckerType {
         refreshAuthTokensCheckerShared
-    }
-
-    static func makeFeatureFlagsUseCase() -> FeatureFlagsUseCaseType {
-        FeatureFlagsUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), refreshAuthTokensChecker: makeRefreshAuthTokensChecker())
     }
 }
 
@@ -94,18 +59,6 @@ private extension AccountFactory {
 
     static func makeAuthTokenSerializer() -> AuthTokenSerializerType {
         AuthTokenSerializer()
-    }
-
-    static func makeAccountInfoDecoder() -> AccountInfoDecoderType {
-        AccountInfoDecoder()
-    }
-
-    static func makePaymentInformationDataConverter() -> PaymentInformationDataConverterType {
-        PaymentInformationDataConverter()
-    }
-
-    static func makeDeleteAccountUseCase() -> DeleteAccountUseCaseType {
-        DeleteAccountUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient(), refreshAuthTokenChecker: makeRefreshAuthTokensChecker(), apiTokenProvider: makeAPITokenProvider(), vpnTokenProvider: makeVpnTokenProvider())
     }
 
 }

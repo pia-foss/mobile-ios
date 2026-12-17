@@ -43,12 +43,24 @@ import Testing
     @Test("VpnSignUpInformation decodes from JSON")
     func vpnSignupDecoding() throws {
         let json = """
-            {"username": "p1234567", "password": "abc123"}
+            {"username": "p1234567", "password": "abc123",
+             "api_token": "token123", "expires_at": "2026-12-31T00:00:00Z"}
             """
         let data = json.data(using: .utf8)!
         let info = try JSONDecoder.piaCodable.decode(VpnSignUpInformation.self, from: data)
         #expect(info.username == "p1234567")
         #expect(info.password == "abc123")
+        #expect(info.apiToken == "token123")
+        #expect(info.expiresAt == "2026-12-31T00:00:00Z")
+    }
+
+    @Test("VpnSignUpInformation decodes without a password")
+    func vpnSignupDecodingWithoutPassword() throws {
+        let json = """
+            {"username": "p1234567", "api_token": "token123", "expires_at": "2026-12-31T00:00:00Z"}
+            """
+        let info = try JSONDecoder.piaCodable.decode(VpnSignUpInformation.self, from: Data(json.utf8))
+        #expect(info.password == nil)
     }
 
     @Test("GetDedicatedIPTokenRequest encodes to JSON correctly")

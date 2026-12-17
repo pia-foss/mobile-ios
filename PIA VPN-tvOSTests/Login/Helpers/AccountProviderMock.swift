@@ -107,7 +107,6 @@ final class AccountProviderMock: AccountProvider {
     func purchase(product: any InAppProduct) async -> Result<any InAppTransaction, ClientError> {
         .failure(.userCancelled)
     }
-    func isAPIEndpointAvailable(_ callback: LibraryCallback<Bool>?) {}
     func restorePurchases() async -> Result<JWS, ClientError> { .success(JWS("jws")!) }
     func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {}
     func listRenewablePlans(_ callback: LibraryCallback<[Plan]>?) {}

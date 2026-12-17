@@ -330,10 +330,6 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
         }
     #endif
 
-    public func isAPIEndpointAvailable(_ callback: LibraryCallback<Bool>?) {
-        callback?(true, nil)
-    }
-
     public func featureFlags(_ callback: SuccessLibraryCallback?) {
         callback?(nil)
     }
