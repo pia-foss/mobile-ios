@@ -79,17 +79,10 @@ public enum Client {
         VPNDaemon.shared.enableUpdates()
     }
 
-    public static func resetServers(completionBlock: @escaping (Error?) -> Void) {
-        Task {
-            await ServersPinger.shared.reset()
-            await ServersDaemon.shared.reset()
-            do {
-                try await ServersDaemon.shared.forceUpdates()
-                completionBlock(nil)
-            } catch {
-                completionBlock(error)
-            }
-        }
+    public static func resetServers() async throws {
+        await ServersPinger.shared.reset()
+        await ServersDaemon.shared.reset()
+        try await ServersDaemon.shared.forceUpdates()
     }
 
     public static func resetWebServices() {

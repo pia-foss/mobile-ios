@@ -352,44 +352,37 @@ final class PIAWebServices: WebServices, ConfigurationAccess {
         }
     #endif
 
-    func downloadServers(_ callback: ((ServersBundle?, Error?) -> Void)?) {
+    func downloadServers() async throws(ClientError) -> ServersBundle {
         if Client.environment == .staging {
             guard let url = Bundle(for: Self.self).url(forResource: "staging", withExtension: "json"),
                 let jsonData = try? Data(contentsOf: url)
             else {
-                callback?(nil, ClientError.noRegions)
-                return
+                throw .noRegions
             }
 
             guard let bundle = ServersBundle.parse(from: jsonData) else {
-                callback?(nil, ClientError.malformedResponseData)
-                return
+                throw .malformedResponseData
             }
 
-            callback?(bundle, nil)
-
-        } else {
-            Task {
-                let (response, _) = await self.regionsAPI.fetchVPNRegions(
-                    locale: Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
-                )
-
-                guard let response else {
-                    callback?(nil, ClientError.noRegions)
-                    return
-                }
-
-                guard
-                    let bundleString = try? RegionsUtils.stringify(response),
-                    let bundle = ServersBundle.parse(from: bundleString)
-                else {
-                    callback?(nil, ClientError.malformedResponseData)
-                    return
-                }
-
-                callback?(bundle, nil)
-            }
+            return bundle
         }
+
+        let (response, _) = await regionsAPI.fetchVPNRegions(
+            locale: Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
+        )
+
+        guard let response else {
+            throw .noRegions
+        }
+
+        guard
+            let bundleString = try? RegionsUtils.stringify(response),
+            let bundle = ServersBundle.parse(from: bundleString)
+        else {
+            throw .malformedResponseData
+        }
+
+        return bundle
     }
 
     // MARK: Store
