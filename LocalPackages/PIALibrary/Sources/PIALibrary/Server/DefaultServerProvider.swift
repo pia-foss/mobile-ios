@@ -211,10 +211,10 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
                         let mapperResult = self.dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs)
                         self.handleDownloadDIPsResponse(mapperResult, bundle: bundle, callback: callback)
                     } catch {
-                        DispatchQueue.main.async {
+                        Task { @MainActor in
                             if error == .unauthorized {
                                 log.error("Get DIPs failed with unauthorized error. Logging out...")
-                                Client.providers.accountProvider.logout(nil)
+                                await Client.providers.accountProvider.logout()
                                 Macros.postNotification(.PIAUnauthorized)
                             }
                             callback?(self.currentServers, error)

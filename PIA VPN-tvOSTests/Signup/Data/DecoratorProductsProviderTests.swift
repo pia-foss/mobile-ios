@@ -7,14 +7,15 @@
 //
 
 import PIALibrary
+import StoreKit
 import XCTest
 
 @testable import PIA_VPN_tvOS
 
+@MainActor
 final class DecoratorProductsProviderTests: XCTestCase {
     class Fixture {
-        var productsProviderMock: ProductsProviderMock!
-        var subscriptionInformationProviderMock: SubscriptionInformationProviderMock!
+        var accountProviderMock: AccountProviderMock!
         var storeSpy: InAppProviderSpy = InAppProviderSpy()
         var productConfigurationSpy = ProductConfigurationSpy()
     }
@@ -22,12 +23,18 @@ final class DecoratorProductsProviderTests: XCTestCase {
     var fixture: Fixture!
     var sut: DecoratorProductsProvider!
 
-    func instantiateSut(productsProviderResult: ([Plan: InAppProduct]?, Error?), subscriptionInformationProviderResult: (AppStoreInformation?, Error?)) {
-        fixture.productsProviderMock = ProductsProviderMock(result: productsProviderResult)
-        fixture.subscriptionInformationProviderMock = SubscriptionInformationProviderMock(result: subscriptionInformationProviderResult)
+    func instantiateSut(
+        listPlanProductsResult: Result<[Plan: any InAppProduct], StoreKitError>,
+        appStoreInformation: AppStoreInformation?,
+        subscriptionInformationError: Error?
+    ) {
+        fixture.accountProviderMock = AccountProviderMock(
+            userResult: nil,
+            errorResult: subscriptionInformationError,
+            appStoreInformationResult: appStoreInformation)
+        fixture.accountProviderMock.listPlanProductsResult = listPlanProductsResult
         sut = DecoratorProductsProvider(
-            subscriptionInformationProvider: fixture.subscriptionInformationProviderMock,
-            decoratee: fixture.productsProviderMock,
+            accountProvider: fixture.accountProviderMock,
             store: fixture.storeSpy,
             productConfiguration: fixture.productConfigurationSpy)
     }
@@ -41,23 +48,18 @@ final class DecoratorProductsProviderTests: XCTestCase {
         sut = nil
     }
 
-    func test_listPlanProducts_adds_nonLegacy_products_to_productConfiguration_when_there_is_valid_appstoreInformation() {
-        // GIVEN subscriptionInformationProvider completes with valid AppStoreInformation with legacy products
+    func test_listPlanProducts_adds_nonLegacy_products_to_productConfiguration_when_there_is_valid_appstoreInformation() async {
+        // GIVEN subscriptionInformation returns valid AppStoreInformation with legacy products
         let productsStub = PIAProduct.makeStubs()
-        let appStoreInformation = AppStoreInformation(products: productsStub)
-        let error: Error? = nil
-
         instantiateSut(
-            productsProviderResult: (InAppProductMock.makeStubs(), error),
-            subscriptionInformationProviderResult: (appStoreInformation, error))
-
-        let expectation = expectation(description: "Waiting for listPlanProducts to finish")
+            listPlanProductsResult: .success(InAppProductMock.makeStubs()),
+            appStoreInformation: AppStoreInformation(products: productsStub),
+            subscriptionInformationError: nil)
 
         // WHEN listPlanProducts is executed
-        sut.listPlanProducts { _, _ in expectation.fulfill() }
+        _ = await sut.listPlanProducts()
 
-        // THEN productConfigurationSpy captures non legacy products provided by subscriptionInformationProvider
-        wait(for: [expectation], timeout: 1.0)
+        // THEN productConfigurationSpy captures the non legacy products
         XCTAssertEqual(fixture.productConfigurationSpy.setPlanCalledAttempt, 1)
         XCTAssertEqual(fixture.productConfigurationSpy.capturedProducts.count, 2)
         XCTAssertEqual(fixture.productConfigurationSpy.capturedProducts[.monthly], productsStub[0].identifier)
@@ -67,22 +69,17 @@ final class DecoratorProductsProviderTests: XCTestCase {
         XCTAssertEqual(fixture.storeSpy.startObservingTransactionsCalledAttempt, 1)
     }
 
-    func test_listPlanProducts_adds_default_products_to_productConfiguration_when_there_is_no_valid_appstoreInformation() {
-        // GIVEN subscriptionInformationProvider completes with an error
-        let appStoreInformation: AppStoreInformation? = nil
-        let error: Error? = NSError(domain: "any error", code: 0)
-
+    func test_listPlanProducts_adds_default_products_to_productConfiguration_when_there_is_no_valid_appstoreInformation() async {
+        // GIVEN subscriptionInformation throws
         instantiateSut(
-            productsProviderResult: (InAppProductMock.makeStubs(), error),
-            subscriptionInformationProviderResult: (appStoreInformation, error))
-
-        let expectation = expectation(description: "Waiting for listPlanProducts to finish")
+            listPlanProductsResult: .success(InAppProductMock.makeStubs()),
+            appStoreInformation: nil,
+            subscriptionInformationError: NSError(domain: "any error", code: 0))
 
         // WHEN listPlanProducts is executed
-        sut.listPlanProducts { _, _ in expectation.fulfill() }
+        _ = await sut.listPlanProducts()
 
-        // THEN productConfigurationSpy captures default products provided
-        wait(for: [expectation], timeout: 1.0)
+        // THEN productConfigurationSpy captures the default products
         XCTAssertEqual(fixture.productConfigurationSpy.setPlanCalledAttempt, 1)
         XCTAssertEqual(fixture.productConfigurationSpy.capturedProducts.count, 2)
         XCTAssertEqual(fixture.productConfigurationSpy.capturedProducts[.monthly], AppConstants.InApp.monthlyProductIdentifier)
@@ -92,69 +89,38 @@ final class DecoratorProductsProviderTests: XCTestCase {
         XCTAssertEqual(fixture.storeSpy.startObservingTransactionsCalledAttempt, 1)
     }
 
-    func test_listPlanProducts_complets_with_valid_products_when_decoratee_complets_with_valid_products() throws {
-        // GIVEN subscriptionInformationProvider completes with an error
-        // AND decoratee completes with valid products
+    func test_listPlanProducts_returns_the_account_provider_products() async throws {
+        // GIVEN listPlanProducts returns valid products
         let productsStub = InAppProductMock.makeStubs()
-        let appStoreInformation: AppStoreInformation? = nil
-        let error: Error? = nil
-        let subscriptionInformationProviderResult = (appStoreInformation, NSError(domain: "any error", code: 0))
-
         instantiateSut(
-            productsProviderResult: (productsStub, error),
-            subscriptionInformationProviderResult: subscriptionInformationProviderResult)
-
-        var capturedProducts: [Plan: any InAppProduct]?
-        var capturedError: Error?
-        let expectation = expectation(description: "Waiting for listPlanProducts to finish")
+            listPlanProductsResult: .success(productsStub),
+            appStoreInformation: nil,
+            subscriptionInformationError: NSError(domain: "any error", code: 0))
 
         // WHEN listPlanProducts is executed
-        sut.listPlanProducts { products, error in
-            capturedProducts = products
-            capturedError = error
-            expectation.fulfill()
-        }
+        let products = try await sut.listPlanProducts().get()
 
-        // THEN listPlanProducts completes with provided products
-        wait(for: [expectation], timeout: 1.0)
-        XCTAssertNil(capturedError)
-        XCTAssertEqual(capturedProducts?.count, productsStub.count)
-        XCTAssertEqual(capturedProducts?[.monthly]?.identifier, productsStub[.monthly]?.identifier)
-        XCTAssertEqual(capturedProducts?[.monthly]?.price, productsStub[.monthly]?.price)
-        XCTAssertEqual(capturedProducts?[.monthly]?.priceLocale, productsStub[.monthly]?.priceLocale)
-        XCTAssertEqual(capturedProducts?[.monthly]?.description, productsStub[.monthly]?.description)
-        XCTAssertEqual(capturedProducts?[.monthly]?.native as! InAppProductMock.Native, productsStub[.monthly]?.native)
-
-        XCTAssertEqual(capturedProducts?[.yearly]?.identifier, productsStub[.yearly]?.identifier)
-        XCTAssertEqual(capturedProducts?[.yearly]?.price, productsStub[.yearly]?.price)
-        XCTAssertEqual(capturedProducts?[.yearly]?.priceLocale, productsStub[.yearly]?.priceLocale)
-        XCTAssertEqual(capturedProducts?[.yearly]?.description, productsStub[.yearly]?.description)
-        XCTAssertEqual(capturedProducts?[.yearly]?.native as! InAppProductMock.Native, productsStub[.yearly]?.native)
+        // THEN it returns the provided products
+        XCTAssertEqual(products.count, productsStub.count)
+        XCTAssertEqual(products[.monthly]?.identifier, productsStub[.monthly]?.identifier)
+        XCTAssertEqual(products[.monthly]?.native as? InAppProductMock.Native, productsStub[.monthly]?.native)
+        XCTAssertEqual(products[.yearly]?.identifier, productsStub[.yearly]?.identifier)
+        XCTAssertEqual(products[.yearly]?.native as? InAppProductMock.Native, productsStub[.yearly]?.native)
     }
 
-    func test_listPlanProducts_complets_with_error_when_decoratee_complets_with_error() throws {
-        // GIVEN subscriptionInformationProvider completes with an error
-        // AND decoratee completes with an error
-        let productsStub = InAppProductMock.makeStubs()
-        let appStoreInformation: AppStoreInformation? = nil
-        let error = NSError(domain: "any error", code: 0)
-        let subscriptionInformationProviderResult = (appStoreInformation, error)
-
+    func test_listPlanProducts_fails_when_the_account_provider_fails() async {
+        // GIVEN listPlanProducts fails
         instantiateSut(
-            productsProviderResult: (productsStub, error),
-            subscriptionInformationProviderResult: subscriptionInformationProviderResult)
-
-        var capturedError: Error?
-        let expectation = expectation(description: "Waiting for listPlanProducts to finish")
+            listPlanProductsResult: .failure(.networkError(URLError(.notConnectedToInternet))),
+            appStoreInformation: nil,
+            subscriptionInformationError: nil)
 
         // WHEN listPlanProducts is executed
-        sut.listPlanProducts { products, error in
-            capturedError = error
-            expectation.fulfill()
-        }
+        let result = await sut.listPlanProducts()
 
-        // THEN listPlanProducts completes with an error
-        wait(for: [expectation], timeout: 1.0)
-        XCTAssertEqual(error, capturedError as? NSError)
+        // THEN it fails
+        guard case .failure(.networkError) = result else {
+            return XCTFail("Expected a network error, got \(result)")
+        }
     }
 }

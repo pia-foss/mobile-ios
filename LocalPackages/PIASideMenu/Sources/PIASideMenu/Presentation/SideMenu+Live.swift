@@ -100,30 +100,23 @@ extension SideMenu.Dependencies {
             return .failed(message: error.localizedDescription)
         case .success(let transaction):
             log.debug("Account: Submitting new payment receipt...")
-            return await withCheckedContinuation { continuation in
-                accountProvider.renew(with: RenewRequest(transaction: transaction)) { user, error in
-                    if user == nil {
-                        log.error("Account: Failed to submit renewal receipt (error: \(String(describing: error)))")
-                        continuation.resume(returning: .failed(message: L10n.Renewal.Failure.message))
-                    } else {
-                        log.debug("Account: Renewal successfully completed")
-                        continuation.resume(returning: .renewed)
-                    }
-                }
+            do {
+                _ = try await accountProvider.renew(with: RenewRequest(transaction: transaction))
+                log.debug("Account: Renewal successfully completed")
+                return .renewed
+            } catch {
+                log.error("Account: Failed to submit renewal receipt (error: \(error))")
+                return .failed(message: L10n.Renewal.Failure.message)
             }
         }
     }
 
     @MainActor
     private static func renewablePlans(_ accountProvider: AccountProvider) async -> Result<[Plan], any Error> {
-        await withCheckedContinuation { continuation in
-            accountProvider.listRenewablePlans { plans, error in
-                if let plans {
-                    continuation.resume(returning: .success(plans))
-                } else {
-                    continuation.resume(returning: .failure(error ?? ClientError.unexpectedReply))
-                }
-            }
+        do {
+            return .success(try await accountProvider.listRenewablePlans())
+        } catch {
+            return .failure(error)
         }
     }
 

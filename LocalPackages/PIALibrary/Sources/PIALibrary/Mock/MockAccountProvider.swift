@@ -210,66 +210,72 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
         }
     }
 
-    public func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {
+    @MainActor
+    public func login(with request: LoginRequest) async throws(ClientError) -> UserAccount {
         guard !mockIsUnauthorized else {
-            callback(.failure(ClientError.unauthorized))
-            return
+            throw .unauthorized
         }
-        delegate.login(with: request, callback)
+        return try await delegate.login(with: request)
     }
 
-    public func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>) {
+    @MainActor
+    public func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount {
         guard !mockIsUnauthorized else {
-            callback(.failure(ClientError.unauthorized))
-            return
+            throw .unauthorized
         }
-        delegate.login(with: receiptRequest, callback)
+        return try await delegate.login(with: receiptRequest)
     }
 
-    public func login(with token: String, _ callback: @escaping ClientCallback<UserAccount>) {
+    @MainActor
+    public func login(with token: String) async throws(ClientError) -> UserAccount {
         guard !mockIsUnauthorized else {
-            callback(.failure(ClientError.unauthorized))
-            return
+            throw .unauthorized
         }
-        delegate.login(with: "12345", callback)
+        return try await delegate.login(with: "12345")
     }
 
     /// :nodoc:
-    public func refreshAccountInfo(_ callback: ((AccountInfo?, Error?) -> Void)?) {
+    @MainActor
+    @discardableResult
+    public func refreshAccountInfo() async throws(ClientError) -> AccountInfo {
         guard !mockIsUnauthorized else {
-            callback?(nil, ClientError.unauthorized)
-            return
+            throw .unauthorized
         }
-        delegate.refreshAccountInfo(callback)
+        return try await delegate.refreshAccountInfo()
     }
 
     /// :nodoc:
-    public func accountInformation(_ callback: ((AccountInfo?, Error?) -> Void)?) {
+    @MainActor
+    public func accountInformation() async throws(ClientError) -> AccountInfo {
         guard !mockIsUnauthorized else {
-            callback?(nil, ClientError.unauthorized)
-            return
+            throw .unauthorized
         }
-        delegate.accountInformation(callback)
+        return try await delegate.accountInformation()
     }
 
     /// :nodoc:
-    public func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String, _ callback: LibraryCallback<AccountInfo>?) {
-        delegate.update(with: request, resetPassword: reset, andPassword: password, callback)
+    @MainActor
+    @discardableResult
+    public func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String) async throws -> AccountInfo? {
+        try await delegate.update(with: request, resetPassword: reset, andPassword: password)
     }
 
     /// :nodoc:
-    public func logout(_ callback: SuccessLibraryCallback?) {
-        delegate.logout(callback)
+    @MainActor
+    public func logout() async {
+        await delegate.logout()
     }
 
     /// :nodoc:
-    public func deleteAccount(_ callback: SuccessLibraryCallback?) {
-        delegate.deleteAccount(callback)
+    @MainActor
+    public func deleteAccount() async throws {
+        try await delegate.deleteAccount()
     }
 
     /// :nodoc:
-    public func cleanDatabase() {
-        delegate.cleanDatabase()
+    @MainActor
+    public func cleanDatabase() async {
+        await delegate.cleanDatabase()
     }
 
     #if os(iOS) || os(tvOS)
@@ -293,46 +299,49 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
             return await delegate.restorePurchases()
         }
 
-        public func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {
-            delegate.loginUsingMagicLink(withEmail: email, callback)
+        @MainActor
+        public func loginUsingMagicLink(withEmail email: String) async throws(ClientError) {
+            try await delegate.loginUsingMagicLink(withEmail: email)
         }
 
         /// :nodoc:
-        public func subscriptionInformation(_ callback: LibraryCallback<AppStoreInformation>?) {
-            delegate.subscriptionInformation(callback)
+        @MainActor
+        public func subscriptionInformation() async throws -> AppStoreInformation? {
+            try await delegate.subscriptionInformation()
         }
 
         /// :nodoc:
-        public func signup(with request: SignupRequest, _ callback: ((UserAccount?, Error?) -> Void)?) {
-            Macros.dispatch(after: .seconds(1)) {
-                switch self.mockSignupOutcome {
-                case .success:
-                    self.delegate.signup(with: request, callback)
+        @MainActor
+        public func signup(with request: SignupRequest) async throws -> UserAccount {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            switch mockSignupOutcome {
+            case .success:
+                return try await delegate.signup(with: request)
 
-                case .failure:
-                    callback?(nil, nil)
+            case .failure:
+                throw ClientError.unexpectedReply
 
-                case .internetUnreachable:
-                    callback?(nil, ClientError.internetUnreachable)
-                }
+            case .internetUnreachable:
+                throw ClientError.internetUnreachable
             }
         }
 
         /// :nodoc:
-        public func listRenewablePlans(_ callback: (([Plan]?, Error?) -> Void)?) {
-            delegate.listRenewablePlans(callback)
+        @MainActor
+        public func listRenewablePlans() async throws -> [Plan] {
+            try await delegate.listRenewablePlans()
         }
 
         /// :nodoc:
-        public func renew(with request: RenewRequest, _ callback: ((UserAccount?, Error?) -> Void)?) {
+        @MainActor
+        public func renew(with request: RenewRequest) async throws -> UserAccount {
             mockExpirationDate += 30 * 24 * 60 * 60  // 1 month
-            delegate.renew(with: request, callback)
+            return try await delegate.renew(with: request)
         }
     #endif
 
-    public func featureFlags(_ callback: SuccessLibraryCallback?) {
-        callback?(nil)
-    }
+    @MainActor
+    public func featureFlags() async throws {}
 
     public var generateLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported)
 
@@ -340,7 +349,11 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
         try generateLoginQRResult.get()
     }
 
-    public func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {
-        callback?(nil, nil)
+    /// Fakes the outcome of `validateLoginQR(with:)`.
+    public var validateLoginQRResult: Result<String, ClientError> = .failure(.unsupported)
+
+    @MainActor
+    public func validateLoginQR(with qrToken: String) async throws -> String {
+        try validateLoginQRResult.get()
     }
 }

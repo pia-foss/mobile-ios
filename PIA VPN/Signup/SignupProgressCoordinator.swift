@@ -63,14 +63,10 @@ final class SignupProgressCoordinator: @MainActor FlowCoordinator {
         let view = SignupProgressView(
             dependencies: .live(
                 signup: {
-                    await withCheckedContinuation { continuation in
-                        accountProvider.signup(with: request) { user, error in
-                            guard let user else {
-                                continuation.resume(returning: .failure(error ?? ClientError.unexpectedReply))
-                                return
-                            }
-                            continuation.resume(returning: .success(user))
-                        }
+                    do {
+                        return .success(try await accountProvider.signup(with: request))
+                    } catch {
+                        return .failure(error)
                     }
                 },
                 emit: { [weak self] in self?.handle($0) }

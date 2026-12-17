@@ -47,7 +47,7 @@ final class DedicatedIPCoordinator: ModalCoordinator<DedicatedIPView> {
         case .didChange:
             break
         case .unauthorized:
-            Client.providers.accountProvider.logout(nil)
+            Task { await Client.providers.accountProvider.logout() }
             Macros.postNotification(.PIAUnauthorized)
         }
     }

@@ -22,10 +22,8 @@ final class LoginIntegrationTests: XCTestCase {
             userResult: userAccount,
             errorResult: nil)
 
-        let loginProvider = LoginProvider(accountProvider: accountProviderMock)
-
         let loginWithCredentialsUseCase = LoginWithCredentialsUseCase(
-            loginProvider: loginProvider,
+            accountProvider: accountProviderMock,
             errorMapper: LoginDomainErrorMapper())
 
         let appRouter = AppRouter()
@@ -96,10 +94,8 @@ final class LoginIntegrationTests: XCTestCase {
             userResult: nil,
             errorResult: ClientError.expired)
 
-        let loginProvider = LoginProvider(accountProvider: accountProviderMock)
-
         let loginWithCredentialsUseCase = LoginWithCredentialsUseCase(
-            loginProvider: loginProvider,
+            accountProvider: accountProviderMock,
             errorMapper: LoginDomainErrorMapper())
 
         let appRouter = AppRouter()

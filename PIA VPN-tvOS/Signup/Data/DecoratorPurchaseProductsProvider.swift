@@ -21,31 +21,19 @@ extension SubscriptionOption {
 }
 
 class DecoratorPurchaseProductsProvider: PurchaseProductsProviderType {
-    private let purchaseProductsProvider: PurchaseProductsAccountProviderType
+    private let accountProvider: AccountProvider
     private let errorMapper: PurchaseProductDomainErrorMapper
     private let store: InAppProvider
 
-    init(purchaseProductsProvider: PurchaseProductsAccountProviderType, errorMapper: PurchaseProductDomainErrorMapper, store: InAppProvider) {
-        self.purchaseProductsProvider = purchaseProductsProvider
+    init(accountProvider: AccountProvider, errorMapper: PurchaseProductDomainErrorMapper, store: InAppProvider) {
+        self.accountProvider = accountProvider
         self.errorMapper = errorMapper
         self.store = store
     }
 
-    func purchase(subscriptionOption: SubscriptionOption, _ callback: @escaping (Result<any InAppTransaction, PurchaseProductsError>) -> Void) {
-        purchaseProductsProvider.purchase(plan: subscriptionOption.toPlan()) { [weak self] transaction, error in
-            guard let self = self else { return }
-
-            guard error == nil else {
-                callback(.failure(errorMapper.map(error: error)))
-                return
-            }
-
-            guard let transaction = transaction else {
-                callback(.failure(errorMapper.map(error: error)))
-                return
-            }
-
-            callback(.success(transaction))
-        }
+    @MainActor
+    func purchase(subscriptionOption: SubscriptionOption) async -> Result<any InAppTransaction, PurchaseProductsError> {
+        await accountProvider.purchase(plan: subscriptionOption.toPlan())
+            .mapError { errorMapper.map(error: $0) }
     }
 }

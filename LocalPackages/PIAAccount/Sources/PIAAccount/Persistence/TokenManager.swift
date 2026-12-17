@@ -29,8 +29,8 @@ actor TokenManager {
         try keychain.set(response, forKey: Self.apiTokenKey)
     }
 
-    // nonisolated so the synchronous token getters can read the Keychain.
-    // Remove it once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read tokens with await.
+    // nonisolated so the synchronous token getters can read the Keychain. Remove it once nothing
+    // reads AccountProvider's apiToken or vpnToken synchronously (the VPN profile in KM-19989, and KPI).
     /// Retrieves the stored API token response
     /// - Returns: The API token response, or nil if not stored
     /// - Throws: PIAAccountError if retrieval fails
@@ -38,8 +38,8 @@ actor TokenManager {
         return try keychain.get(APITokenResponse.self, forKey: Self.apiTokenKey)
     }
 
-    // nonisolated so the synchronous token getters can read the Keychain.
-    // Remove it once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read tokens with await.
+    // nonisolated so the synchronous token getters can read the Keychain. Remove it once nothing
+    // reads AccountProvider's apiToken or vpnToken synchronously (the VPN profile in KM-19989, and KPI).
     /// Gets the raw API token string (synchronous access)
     /// - Returns: The API token string, or nil if not stored
     nonisolated func getAPITokenString() throws -> String? {
@@ -73,8 +73,8 @@ actor TokenManager {
         try keychain.set(response, forKey: Self.vpnTokenKey)
     }
 
-    // nonisolated so the synchronous token getters can read the Keychain.
-    // Remove it once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read tokens with await.
+    // nonisolated so the synchronous token getters can read the Keychain. Remove it once nothing
+    // reads AccountProvider's apiToken or vpnToken synchronously (the VPN profile in KM-19989, and KPI).
     /// Retrieves the stored VPN token response
     /// - Returns: The VPN token response, or nil if not stored
     /// - Throws: PIAAccountError if retrieval fails
@@ -82,8 +82,8 @@ actor TokenManager {
         return try keychain.get(VPNTokenResponse.self, forKey: Self.vpnTokenKey)
     }
 
-    // nonisolated so the synchronous token getters can read the Keychain.
-    // Remove it once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read tokens with await.
+    // nonisolated so the synchronous token getters can read the Keychain. Remove it once nothing
+    // reads AccountProvider's apiToken or vpnToken synchronously (the VPN profile in KM-19989, and KPI).
     /// Gets the formatted VPN token string ("vpn_token_{username}:{password}")
     /// - Returns: The formatted VPN token, or nil if not stored
     /// - Throws: PIAAccountError if retrieval fails
@@ -120,11 +120,9 @@ actor TokenManager {
         return (apiNeedsRefresh, vpnNeedsRefresh)
     }
 
-    // nonisolated so the synchronous cleanDatabase() can clear the tokens.
-    // Remove it once KM-19987 makes AccountProvider, and cleanDatabase(), async.
     /// Clears all stored tokens from the Keychain
     /// - Throws: PIAAccountError if deletion fails
-    nonisolated func clearAllTokens() throws {
+    func clearAllTokens() throws {
         try keychain.delete(forKey: Self.apiTokenKey)
         try keychain.delete(forKey: Self.vpnTokenKey)
     }

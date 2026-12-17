@@ -25,12 +25,7 @@ final class SignupEmailIntegrationTests: XCTestCase {
             errorResult: accountProviderResult.1,
             appStoreInformationResult: nil)
 
-        let signupProvider = SignupProvider(
-            accountProvider: accountProviderMock,
-            store: InAppProviderSpy(),
-            errorMapper: SignupDomainErrorMapper())
-
-        let signupUseCase = SignupUseCase(signupProvider: signupProvider)
+        let signupUseCase = SignupUseCase(accountProvider: accountProviderMock, errorMapper: SignupDomainErrorMapper())
         sut = SignupEmailViewModel(
             signupUseCase: signupUseCase,
             transaction: InAppTransactionMock.makeStub(),

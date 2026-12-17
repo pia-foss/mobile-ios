@@ -89,11 +89,12 @@ class BootstraperFactory {
         defaults.vpnType = KapePlatformSDKVPNType.automatic.rawValue
     }
 
-    private static func cleanCurrentAccount() {
+    @MainActor
+    private static func cleanCurrentAccount() async {
         // Check if should clean the account after delete the app and install again
         if Client.providers.accountProvider.shouldCleanAccount {
             //If first install, we need to ensure we don't have data from previous sessions in the Secure Keychain
-            Client.providers.accountProvider.cleanDatabase()
+            await Client.providers.accountProvider.cleanDatabase()
         }
     }
 
