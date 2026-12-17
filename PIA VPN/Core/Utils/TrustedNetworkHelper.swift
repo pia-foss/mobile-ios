@@ -38,8 +38,8 @@ class TrustedNetworkUtils {
             // The SSID is unavailable on Mac Catalyst, the generic Wi-Fi rule still applies
             isTrusted = genericRules[NMTType.protectedWiFi.rawValue] == alwaysDisconnect
         } else if !hasCellular {
-            // Without cellular (Mac) this is Ethernet, which no rule covers
-            isTrusted = false
+            // Without cellular (Mac) this is Ethernet
+            isTrusted = genericRules[NMTType.ethernet.rawValue] == alwaysDisconnect
         } else {
             isTrusted = genericRules[NMTType.cellular.rawValue] == alwaysDisconnect
         }

@@ -71,7 +71,14 @@ extension NetworkExtensionProfile {
     }
 
     /// Builds and applies the Connect-on-Demand rules for `vpn` from the user's NMT preferences.
-    func applyOnDemandRules(to vpn: NEVPNManager, force: Bool, configuration: VPNConfiguration) {
+    ///
+    /// - Parameter isMac: Whether the app runs on a Mac, where the wired rule replaces the cellular one
+    func applyOnDemandRules(
+        to vpn: NEVPNManager,
+        force: Bool,
+        configuration: VPNConfiguration,
+        isMac: Bool = ProcessInfo.processInfo.isMacCatalystApp
+    ) {
         let trustedNetworks = Client.preferences.nmtTrustedNetworkRules
 
         vpn.onDemandRules = []
@@ -83,7 +90,11 @@ extension NetworkExtensionProfile {
             log.debug("Network Management Rules for Trusted Networks: \(Client.preferences.nmtTrustedNetworkRules)")
             log.debug("Network Management Generic rules: \(Client.preferences.nmtGenericRules)")
             configureOnDemandOnWiFiNetworksFor(trustedNetworks, vpn)
-            configureOnDemandOnCellularNetworks(vpn)
+            if isMac {
+                configureOnDemandOnEthernetNetworks(vpn)
+            } else {
+                configureOnDemandOnCellularNetworks(vpn)
+            }
         } else {
             log.debug("Network Management Tool is not enabled")
             configureDefaultOnDemandRules(force, vpn, configuration)
@@ -256,6 +267,22 @@ extension NetworkExtensionProfile {
         #endif
     }
 
+    /// macOS has no cellular interface type: it drops it from a cellular rule, which then matches
+    /// every network, Ethernet included. Macs get this rule instead.
+    private func configureOnDemandOnEthernetNetworks(_ vpn: NEVPNManager) {
+        // Without a stored rule, keep connecting as the catch-all rule this replaces did
+        let ethernetRule = Client.preferences.nmtGenericRules[NMTType.ethernet.rawValue] ?? NMTRules.alwaysConnect.rawValue
+
+        let rule: NEOnDemandRule
+        switch ethernetRule {
+        case NMTRules.alwaysConnect.rawValue: rule = NEOnDemandRuleConnect()
+        case NMTRules.alwaysDisconnect.rawValue: rule = NEOnDemandRuleDisconnect()
+        default: rule = NEOnDemandRuleIgnore()
+        }
+        rule.interfaceTypeMatch = .ethernetOnMac
+        vpn.onDemandRules?.append(rule)
+    }
+
     private func configureDefaultOnDemandRules(
         _ force: Bool,
         _ vpn: NEVPNManager,
@@ -271,4 +298,10 @@ extension NetworkExtensionProfile {
         }
     }
 
+}
+
+extension NEOnDemandRuleInterfaceType {
+    /// Wired Ethernet. The SDK only declares `.ethernet` for macOS, so a Mac Catalyst build can't
+    /// name it, but macOS evaluates the rule and honours the raw value.
+    static let ethernetOnMac = NEOnDemandRuleInterfaceType(rawValue: 1)!
 }
