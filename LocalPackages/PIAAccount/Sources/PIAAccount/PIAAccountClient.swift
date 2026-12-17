@@ -16,14 +16,15 @@ public actor PIAAccountClient: PIAAccountAPI {
     internal init(
         endpointProvider: PIAAccountEndpointProvider,
         certificate: String?,
-        userAgent: String
+        userAgent: String,
+        tokenManager: TokenManager = TokenManager()
     ) {
         self.endpointManager = EndpointManager(
             endpointProvider: endpointProvider,
             certificate: certificate,
             userAgent: userAgent
         )
-        self.tokenManager = TokenManager()
+        self.tokenManager = tokenManager
         self.userAgent = userAgent
     }
 
@@ -31,7 +32,7 @@ public actor PIAAccountClient: PIAAccountAPI {
 
     public var apiToken: String? {
         get async {
-            let token = try? await tokenManager.getAPITokenString()
+            let token = try? tokenManager.getAPITokenString()
             Self._cachedApiToken = token
             return token
         }
@@ -39,32 +40,40 @@ public actor PIAAccountClient: PIAAccountAPI {
 
     public var vpnToken: String? {
         get async {
-            let token = try? await tokenManager.getVPNToken()
+            let token = try? tokenManager.getVPNToken()
             Self._cachedVpnToken = token
             return token
         }
     }
 
+    // Falls back to the Keychain when the cache is empty, as after a cold launch. Delete this getter
+    // and the static token cache once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read
+    // tokens with await.
     /// Deprecated: Use async apiToken property instead
     @available(*, deprecated, message: "Use async apiToken property instead")
     public nonisolated var syncApiToken: String? {
-        Self._cachedApiToken
+        Self._cachedApiToken ?? (try? tokenManager.getAPITokenString())
     }
 
+    // Falls back to the Keychain when the cache is empty, as after a cold launch. Delete this getter
+    // and the static token cache once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read
+    // tokens with await.
     /// Deprecated: Use async vpnToken property instead
     @available(*, deprecated, message: "Use async vpnToken property instead")
     public nonisolated var syncVpnToken: String? {
-        Self._cachedVpnToken
+        Self._cachedVpnToken ?? (try? tokenManager.getVPNToken())
     }
     private func updateTokenCache() async {
-        let apiToken = try? await tokenManager.getAPITokenString()
-        let vpnToken = try? await tokenManager.getVPNToken()
+        let apiToken = try? tokenManager.getAPITokenString()
+        let vpnToken = try? tokenManager.getVPNToken()
         Self._cachedApiToken = apiToken
         Self._cachedVpnToken = vpnToken
     }
 
+    // nonisolated so the synchronous cleanDatabase() can clear the tokens.
+    // Remove it once KM-19987 makes AccountProvider, and cleanDatabase(), async.
     /// Clears the token cache - called after logout
-    private func clearTokenCache() {
+    private nonisolated func clearTokenCache() {
         Self._cachedApiToken = nil
         Self._cachedVpnToken = nil
     }
@@ -133,11 +142,18 @@ public actor PIAAccountClient: PIAAccountAPI {
         try await refreshVPNToken()
     }
 
+    // nonisolated so the synchronous cleanDatabase() can clear the tokens.
+    // Remove it once KM-19987 makes AccountProvider, and cleanDatabase(), async.
+    public nonisolated func clearTokens() {
+        try? tokenManager.clearAllTokens()
+        clearTokenCache()
+    }
+
     public func logout() async throws {
         // Get API token for logout request
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             // No token to logout - just clear local storage
-            try await tokenManager.clearAllTokens()
+            try tokenManager.clearAllTokens()
             return
         }
 
@@ -151,7 +167,7 @@ public actor PIAAccountClient: PIAAccountAPI {
         )
 
         // Clear tokens regardless of logout request result
-        try await tokenManager.clearAllTokens()
+        try tokenManager.clearAllTokens()
     }
 
     public func generateLoginQR() async throws -> LoginQRTokenInformation {
@@ -183,7 +199,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func bindLoginQR(qrToken: String) async throws {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -207,7 +223,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func accountDetails() async throws -> AccountInformation {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -223,7 +239,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func deleteAccount() async throws {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -236,7 +252,7 @@ public actor PIAAccountClient: PIAAccountAPI {
         )
 
         // Clear tokens after account deletion
-        try await tokenManager.clearAllTokens()
+        try tokenManager.clearAllTokens()
     }
 
     public func geo(requestTimeoutMillis: UInt) async throws -> GeoInformation {
@@ -252,7 +268,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func setEmail(email: String, resetPassword: Bool) async throws -> String? {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -277,7 +293,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func supportedDedicatedIPCountries() async throws -> DipCountriesResponse {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -293,7 +309,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func getDedicatedIP(countryCode: String, regionName: String) async throws -> DedicatedIPTokenDetails {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -312,7 +328,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func redeemDedicatedIPs(dipTokens: [String]) async throws -> [DedicatedIPInformation] {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -331,7 +347,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func renewDedicatedIP(ipToken: String) async throws {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -356,7 +372,7 @@ public actor PIAAccountClient: PIAAccountAPI {
         var bodyType: RequestBuilder.BodyType? = nil
 
         // when logged in, send POST to the endpoint
-        if let apiToken = try await tokenManager.getAPITokenString() {
+        if let apiToken = try tokenManager.getAPITokenString() {
             headers = ["Authorization": "Token \(apiToken)"]
             method = .post
             if let receipt = receipt {
@@ -468,7 +484,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func sendInvite(email: String, name: String) async throws {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -489,7 +505,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func invitesDetails() async throws -> InvitesDetailsInformation {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -522,7 +538,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     public func message(appVersion: String) async throws -> MessageInformation {
         try await refreshTokensIfNeeded()
 
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             throw PIAAccountError.unauthorized()
         }
 
@@ -567,7 +583,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     }
 
     private func refreshAPIToken() async throws {
-        guard let currentAPIToken = try await tokenManager.getAPITokenString() else {
+        guard let currentAPIToken = try tokenManager.getAPITokenString() else {
             return
         }
 
@@ -583,7 +599,7 @@ public actor PIAAccountClient: PIAAccountAPI {
     }
 
     private func refreshVPNToken() async throws {
-        guard let apiToken = try await tokenManager.getAPITokenString() else {
+        guard let apiToken = try tokenManager.getAPITokenString() else {
             return
         }
 
