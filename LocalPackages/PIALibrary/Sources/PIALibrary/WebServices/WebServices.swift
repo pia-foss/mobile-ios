@@ -66,6 +66,12 @@ protocol WebServices: AnyObject, Sendable {
 
     func processPayment(credentials: Credentials, request: Payment) async throws
 
+    // MARK: Dedicated IP
+
+    func dedicatedIPs(tokens: [String]) async throws(ClientError) -> [DedicatedIPInformation]
+
+    func renewDedicatedIP(token: String) async throws(ClientError)
+
     // MARK: Store
 
     func subscriptionInformation(with receipt: JWS?) async throws -> AppStoreInformation?
