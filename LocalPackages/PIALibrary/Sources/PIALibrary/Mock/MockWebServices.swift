@@ -114,10 +114,11 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     func processPayment(credentials: Credentials, request: Payment) async throws {}
 
-    func downloadServers(_ callback: ((ServersBundle?, Error?) -> Void)?) {
-        let result = serversBundle?()
-        let error: ClientError? = (result == nil) ? .unsupported : nil
-        callback?(result, error)
+    func downloadServers() async throws(ClientError) -> ServersBundle {
+        guard let bundle = serversBundle?() else {
+            throw .unsupported
+        }
+        return bundle
     }
 
     func flagURL(for country: String) -> URL {

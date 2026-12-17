@@ -25,7 +25,7 @@ class ServerMock: ServerType {
 
     var dedicatedIP: String?
 
-    var dipStatusString: String?
+    var dipStatus: DedicatedIPStatus?
 
     init(name: String = "", identifier: String = "", regionIdentifier: String = "", country: String = "", geo: Bool = false, pingTime: Int? = nil, isAutomatic: Bool = false) {
         self.name = name
