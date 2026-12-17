@@ -11,21 +11,13 @@ import Foundation
 import PIALibrary
 
 class LoginQRProvider: ValidateLoginQRCodeProviderType {
-    private let httpClient: HTTPClientType
-    private let urlRequestMaker: LoginQRURLRequestMaker
-    private let domainMapper: LoginQRCodeDomainMapper
     private let errorMapper: LoginQRErrorMapper
     private var timer: Publishers.Autoconnect<Timer.TimerPublisher>?
     private var cancellable: Cancellable?
-    private let generateQRLogin: GenerateQRLoginUseCaseType
     private let accountProvider: AccountProvider
 
-    init(httpClient: HTTPClientType, urlRequestMaker: LoginQRURLRequestMaker, domainMapper: LoginQRCodeDomainMapper, errorMapper: LoginQRErrorMapper, generateQRLogin: GenerateQRLoginUseCaseType, accountProvider: AccountProvider) {
-        self.httpClient = httpClient
-        self.urlRequestMaker = urlRequestMaker
-        self.domainMapper = domainMapper
+    init(errorMapper: LoginQRErrorMapper, accountProvider: AccountProvider) {
         self.errorMapper = errorMapper
-        self.generateQRLogin = generateQRLogin
         self.accountProvider = accountProvider
     }
 
@@ -85,28 +77,7 @@ class LoginQRProvider: ValidateLoginQRCodeProviderType {
 
 extension LoginQRProvider: GenerateLoginQRCodeProviderType {
     func generateLoginQRCodeToken() async throws -> LoginQRCode {
-        do {
-            let data = try await withCheckedThrowingContinuation { continuation in
-                generateQRLogin { result in
-                    switch result {
-                    case let .success(data):
-                        continuation.resume(returning: data)
-                    case let .failure(error):
-                        continuation.resume(throwing: error)
-                    }
-                }
-            }
-
-            guard let loginQRTokenDTO = try? JSONDecoder().decode(LoginQRTokenDTO.self, from: data),
-                let loginQRCode = self.domainMapper.map(dto: loginQRTokenDTO)
-            else {
-                throw ClientError.malformedResponseData
-            }
-
-            return loginQRCode
-
-        } catch {
-            throw error
-        }
+        let token = try await accountProvider.generateLoginQR()
+        return LoginQRCode(token: token.token, expiresAt: token.expiresAt)
     }
 }

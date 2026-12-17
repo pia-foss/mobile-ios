@@ -220,6 +220,10 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
         }
     }
 
+    public func generateLoginQR() async throws(ClientError) -> LoginQRToken {
+        try await webServices.generateLoginQR()
+    }
+
     public func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {
         Task { @MainActor in
             do {
