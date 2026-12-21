@@ -168,7 +168,7 @@ final class PIAWebServices: WebServices, ConfigurationAccess {
         switch error.type {
         case .http(400):
             return .invalidParameter
-        case .http(401), .http(403):
+        case .http(401):
             return .unauthorized
         case .http(402):
             return .expired
