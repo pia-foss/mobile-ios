@@ -5,15 +5,15 @@ import Testing
 
 @Suite struct LoginQRAPITests {
 
-    @Test("Login QR token information decodes login_token and expires_at")
-    func loginQRTokenInformationDecoding() throws {
+    @Test("Login QR token decodes login_token and expires_at")
+    func loginQRTokenDecoding() throws {
         let data = Data(
             """
             {"login_token":"f1ecc01aff18fe7","expires_at":"2024-03-15T16:43:24Z"}
             """.utf8)
-        let information = try JSONDecoder.piaCodable.decode(LoginQRTokenInformation.self, from: data)
-        #expect(information.loginToken == "f1ecc01aff18fe7")
-        #expect(information.expiresAt == "2024-03-15T16:43:24Z")
+        let token = try JSONDecoder.piaCodable.decode(API.LoginQRToken.self, from: data)
+        #expect(token.loginToken == "f1ecc01aff18fe7")
+        #expect(token.expiresAt == "2024-03-15T16:43:24Z")
     }
 
     @Test("Generate login token endpoint has the correct path and subdomain")

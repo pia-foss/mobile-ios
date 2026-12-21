@@ -22,13 +22,13 @@ final class LoginQRProviderTests: XCTestCase {
     var sut: LoginQRProvider!
 
     func instantiateSut(
-        generateLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported),
+        fetchLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported),
         apiToken: String? = nil,
         accountProviderErrorResult: Error? = nil
     ) {
         fixture.accountProviderMock = AccountProviderMock(userResult: nil, errorResult: accountProviderErrorResult)
         fixture.accountProviderMock.apiToken = apiToken
-        fixture.accountProviderMock.generateLoginQRResult = generateLoginQRResult
+        fixture.accountProviderMock.fetchLoginQRResult = fetchLoginQRResult
         sut = LoginQRProvider(
             errorMapper: fixture.errorMapper,
             accountProvider: fixture.accountProviderMock)
@@ -47,7 +47,7 @@ final class LoginQRProviderTests: XCTestCase {
         // GIVEN
         let expiresAt = Date.makeISO8601Date(string: "2024-03-15T16:43:24Z")!
         instantiateSut(
-            generateLoginQRResult: .success(LoginQRToken(token: "f1ecc01aff18fe7", expiresAt: expiresAt)))
+            fetchLoginQRResult: .success(LoginQRToken(token: "f1ecc01aff18fe7", expiresAt: expiresAt)))
 
         var loginToken: LoginQRCode?
 
@@ -66,7 +66,7 @@ final class LoginQRProviderTests: XCTestCase {
 
     func test_generateLoginQRCodeToken_fails_when_generating_the_token_fails() async throws {
         // GIVEN
-        instantiateSut(generateLoginQRResult: .failure(.malformedResponseData))
+        instantiateSut(fetchLoginQRResult: .failure(.malformedResponseData))
 
         var loginToken: LoginQRCode?
         var capturedError: Error?

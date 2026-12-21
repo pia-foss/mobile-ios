@@ -43,7 +43,7 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     var renewDedicatedIPError: ClientError?
 
-    var generateLoginQR: (() throws(ClientError) -> LoginQRToken)?
+    var fetchLoginQRHandler: (() throws(ClientError) -> LoginQRToken)?
 
     private(set) var renewedDedicatedIPTokens: [String] = []
 
@@ -137,9 +137,9 @@ final class MockWebServices: WebServices, @unchecked Sendable {
         ["mock-test"]
     }
 
-    func generateLoginQR() async throws(ClientError) -> LoginQRToken {
-        guard let generateLoginQR else { throw .unsupported }
-        return try generateLoginQR()
+    func fetchLoginQR() async throws(ClientError) -> LoginQRToken {
+        guard let fetchLoginQRHandler else { throw .unsupported }
+        return try fetchLoginQRHandler()
     }
 
     func validateLoginQR(qrToken: String) async throws -> String {

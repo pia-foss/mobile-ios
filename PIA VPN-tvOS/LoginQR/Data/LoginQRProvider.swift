@@ -77,7 +77,7 @@ class LoginQRProvider: ValidateLoginQRCodeProviderType {
 
 extension LoginQRProvider: GenerateLoginQRCodeProviderType {
     func generateLoginQRCodeToken() async throws -> LoginQRCode {
-        let token = try await accountProvider.generateLoginQR()
+        let token = try await accountProvider.fetchLoginQR()
         return LoginQRCode(token: token.token, expiresAt: token.expiresAt)
     }
 }

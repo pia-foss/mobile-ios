@@ -97,12 +97,12 @@ public protocol AccountProvider: AnyObject {
     func login(with linkToken: String, _ callback: @escaping ClientCallback<UserAccount>)
 
     /**
-    Generates a QR login token for this device to show as a QR code.
+    Fetches a new QR login token for this device to show as a QR code.
 
     - Precondition: `isLoggedIn` is `false`.
     - Returns: The token and its expiry date.
     */
-    func generateLoginQR() async throws(ClientError) -> LoginQRToken
+    func fetchLoginQR() async throws(ClientError) -> LoginQRToken
 
     /**
     Validates the QR token and generated a new API Token.

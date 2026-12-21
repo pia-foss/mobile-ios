@@ -154,7 +154,7 @@ public actor PIAAccountClient: PIAAccountAPI {
         try await tokenManager.clearAllTokens()
     }
 
-    public func generateLoginQR() async throws -> LoginQRTokenInformation {
+    public func fetchLoginQR() async throws -> API.LoginQRToken {
         try await endpointManager.executeWithFailover(
             path: .generateLoginToken,
             method: .post,

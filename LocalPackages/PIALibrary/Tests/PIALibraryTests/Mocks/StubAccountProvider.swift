@@ -43,7 +43,7 @@ final class StubAccountProvider: AccountProvider {
     func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
     func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
     func login(with linkToken: String, _ callback: @escaping ClientCallback<UserAccount>) {}
-    func generateLoginQR() async throws(ClientError) -> LoginQRToken { throw .unsupported }
+    func fetchLoginQR() async throws(ClientError) -> LoginQRToken { throw .unsupported }
     func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) { callback?(nil, nil) }
     func refreshAccountInfo(_ callback: LibraryCallback<AccountInfo>?) {}
     func accountInformation(_ callback: ((AccountInfo?, Error?) -> Void)?) {}

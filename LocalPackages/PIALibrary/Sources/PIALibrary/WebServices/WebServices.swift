@@ -37,7 +37,7 @@ protocol WebServices: AnyObject, Sendable {
 
     func token(receipt: JWS) async throws(ClientError)
 
-    func generateLoginQR() async throws(ClientError) -> LoginQRToken
+    func fetchLoginQR() async throws(ClientError) -> LoginQRToken
 
     func validateLoginQR(qrToken: String) async throws -> String
 
