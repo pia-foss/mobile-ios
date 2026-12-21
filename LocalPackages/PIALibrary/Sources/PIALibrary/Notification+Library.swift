@@ -62,4 +62,8 @@ extension NotificationKey {
 
     /// A `VPNAction` object.
     public static let vpnAction = NotificationKey("VPNActionKey")
+
+    /// `true` on a `.PIASettingsHaveChanged` whose poster already applied the change to the VPN,
+    /// so observers must not ask to reconnect again.
+    public static let settingsAlreadyApplied = NotificationKey("SettingsAlreadyAppliedKey")
 }

@@ -31,3 +31,9 @@ protocol SettingsDelegate: AnyObject {
     func updateDataEncryption(encryption value: String)
     func updateDNS(key: String)
 }
+
+extension Notification.Name {
+    /// Settings edited `pendingPreferences`, which are only committed when Settings closes.
+    /// Kept apart from `.PIASettingsHaveChanged` so the rest of the app only reacts to committed changes.
+    static let PIAPendingSettingsHaveChanged = Notification.Name("PIAPendingSettingsHaveChanged")
+}

@@ -229,7 +229,10 @@
                     }
                 },
                 settingsChanges: {
-                    NotificationCenter.default.updates(named: .PIAQuickSettingsHaveChanged, .PIASettingsHaveChanged)
+                    // Settings applies its own changes when it closes; asking again would reconnect twice.
+                    NotificationCenter.default.updates(named: .PIAQuickSettingsHaveChanged, .PIASettingsHaveChanged) {
+                        $0.userInfo?[NotificationKey.settingsAlreadyApplied] as? Bool != true
+                    }
                 },
                 statusDidChange: { status in
                     app.statusChanged(status)

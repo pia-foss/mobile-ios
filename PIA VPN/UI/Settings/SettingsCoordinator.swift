@@ -62,7 +62,8 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
         host.onClose = { [weak self] dismiss in
             guard let self else { return dismiss() }
             commitChanges(dismiss: dismiss) {
-                Macros.postNotification(.PIASettingsHaveChanged)
+                // The commit already reconnected, or the user chose to apply it later.
+                Macros.postNotification(.PIASettingsHaveChanged, [.settingsAlreadyApplied: true])
                 dismiss()
             }
         }
@@ -213,7 +214,7 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
         AppPreferences.shared.reset()
         DNSList.shared.resetPlist()
 
-        Macros.postNotification(.PIASettingsHaveChanged)
+        Macros.postNotification(.PIAPendingSettingsHaveChanged)
     }
 
     // MARK: Commit
