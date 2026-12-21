@@ -93,13 +93,15 @@ actor EndpointManager {
     ///   - method: HTTP method
     ///   - bodyType: Request body type (JSON or form-encoded)
     ///   - headers: Additional HTTP headers
+    ///   - timeout: Timeout for each endpoint independently. Measured in seconds.
     /// - Throws: PIAMultipleErrors if all endpoints fail, or PIAAccountError if only one endpoint
     func executeVoidWithFailover(
         path: APIPath,
         method: RequestBuilder.HTTPMethod,
         bodyType: RequestBuilder.BodyType? = nil,
         headers: [String: String] = [:],
-        queryParameters: [String: String]? = nil
+        queryParameters: [String: String]? = nil,
+        timeout: TimeInterval? = nil
     ) async throws {
         let endpoints = endpointProvider.accountEndpoints()
         var errors: [PIAAccountError] = []
@@ -121,7 +123,8 @@ actor EndpointManager {
                     url: url,
                     method: method,
                     bodyType: bodyType,
-                    headers: headers
+                    headers: headers,
+                    timeout: timeout
                 )
 
                 // Execute request

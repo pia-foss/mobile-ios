@@ -316,7 +316,8 @@ public actor PIAAccountClient: PIAAccountAPI {
             path: .dedicatedIP,
             method: .post,
             bodyType: .json(bodyData),
-            headers: headers
+            headers: headers,
+            timeout: 10
         )
     }
 
@@ -334,7 +335,8 @@ public actor PIAAccountClient: PIAAccountAPI {
             path: .renewDedicatedIP,
             method: .post,
             bodyType: .json(bodyData),
-            headers: headers
+            headers: headers,
+            timeout: 10
         )
     }
 
