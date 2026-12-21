@@ -351,6 +351,26 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         XCTAssertEqual(webServices.renewedDedicatedIPTokens, ["dip-token-123"])
     }
 
+    func testHandlingDIPTokenExpirationPassesTheRenewalErrorThrough() {
+        let webServices = MockWebServices()
+        webServices.renewDedicatedIPError = .backendUnavailable
+        let provider = makeLoggedInProvider(webServices: webServices)
+
+        let renewed = expectation(description: "renew")
+        var receivedError: Error?
+        var calledBackOnMainThread = false
+        provider.handleDIPTokenExpiration(dipToken: "dip-token-123") { error in
+            receivedError = error
+            calledBackOnMainThread = Thread.isMainThread
+            renewed.fulfill()
+        }
+        wait(for: [renewed], timeout: 5.0)
+
+        XCTAssertEqual(receivedError as? ClientError, .backendUnavailable)
+        XCTAssertTrue(calledBackOnMainThread)
+        XCTAssertEqual(webServices.renewedDedicatedIPTokens, ["dip-token-123"])
+    }
+
     // MARK: - Helpers
 
     private func makeLoggedInProvider(
