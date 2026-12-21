@@ -39,7 +39,7 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     var serversBundle: (() -> ServersBundle)?
 
-    var dedicatedIPs: (([String]) throws(ClientError) -> [DedicatedIPInformation])?
+    var dedicatedIPsHandler: (([String]) throws(ClientError) -> [DedicatedIPInformation])?
 
     var renewDedicatedIPError: ClientError?
 
@@ -140,7 +140,7 @@ final class MockWebServices: WebServices, @unchecked Sendable {
     }
 
     func dedicatedIPs(tokens: [String]) async throws(ClientError) -> [DedicatedIPInformation] {
-        try dedicatedIPs?(tokens) ?? []
+        try dedicatedIPsHandler?(tokens) ?? []
     }
 
     func renewDedicatedIP(token: String) async throws(ClientError) {

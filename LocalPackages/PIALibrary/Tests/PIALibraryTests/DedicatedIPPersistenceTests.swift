@@ -173,7 +173,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
         var requestedTokens: [String]?
-        webServices.dedicatedIPs = { tokens throws(ClientError) in
+        webServices.dedicatedIPsHandler = { tokens throws(ClientError) in
             requestedTokens = tokens
             return [self.makeDedicatedIPInformation()]
         }
@@ -199,7 +199,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         useDIPTokens(["dip-token-123"])
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
-        webServices.dedicatedIPs = { _ throws(ClientError) in throw .unauthorized }
+        webServices.dedicatedIPsHandler = { _ throws(ClientError) in throw .unauthorized }
         let account = StubAccountProvider()
         let provider = makeLoggedInProvider(webServices: webServices, account: account)
 
@@ -220,7 +220,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         useDIPTokens(["dip-token-123"])
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
-        webServices.dedicatedIPs = { _ throws(ClientError) in throw .malformedResponseData }
+        webServices.dedicatedIPsHandler = { _ throws(ClientError) in throw .malformedResponseData }
         let account = StubAccountProvider()
         let provider = makeLoggedInProvider(webServices: webServices, account: account)
 
@@ -241,7 +241,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
-        webServices.dedicatedIPs = { _ throws(ClientError) in throw .backendUnavailable }
+        webServices.dedicatedIPsHandler = { _ throws(ClientError) in throw .backendUnavailable }
         let provider = makeLoggedInProvider(webServices: webServices)
         provider.currentServers = [dipServer]
 
@@ -263,7 +263,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
-        webServices.dedicatedIPs = { _ throws(ClientError) in [self.makeDedicatedIPInformation()] }
+        webServices.dedicatedIPsHandler = { _ throws(ClientError) in [self.makeDedicatedIPInformation()] }
         let mapper = MockDedicatedIPServerMapper()
         mapper.result = .failure(.malformedResponseData)
         let provider = makeLoggedInProvider(webServices: webServices, mapper: mapper)
@@ -288,7 +288,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
         var requestedTokens: [String]?
-        webServices.dedicatedIPs = { tokens throws(ClientError) in
+        webServices.dedicatedIPsHandler = { tokens throws(ClientError) in
             requestedTokens = tokens
             return [self.makeDedicatedIPInformation()]
         }
@@ -313,7 +313,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
 
     func testActivatingADedicatedIPTokenPassesUnauthorizedThrough() {
         let webServices = MockWebServices()
-        webServices.dedicatedIPs = { _ throws(ClientError) in throw .unauthorized }
+        webServices.dedicatedIPsHandler = { _ throws(ClientError) in throw .unauthorized }
         let provider = makeLoggedInProvider(webServices: webServices)
 
         let activated = expectation(description: "activate")
