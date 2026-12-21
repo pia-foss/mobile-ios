@@ -236,6 +236,52 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         XCTAssertEqual(receivedError as? ClientError, .malformedResponseData)
     }
 
+    func testDownloadAppliesTheBundleWhenFetchingTheDedicatedIPsFails() {
+        useDIPTokens(["dip-token-123"])
+        let dipServer = makeDedicatedIPServer()
+        let webServices = MockWebServices()
+        webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
+        webServices.dedicatedIPs = { _ throws(ClientError) in throw .backendUnavailable }
+        let provider = makeLoggedInProvider(webServices: webServices)
+        provider.currentServers = [dipServer]
+
+        let downloaded = expectation(description: "download")
+        var receivedError: Error?
+        provider.download { _, error in
+            receivedError = error
+            downloaded.fulfill()
+        }
+        wait(for: [downloaded], timeout: 5.0)
+
+        XCTAssertEqual(receivedError as? ClientError, .backendUnavailable)
+        XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
+        XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
+    }
+
+    func testDownloadAppliesTheBundleWhenMappingTheDedicatedIPsFails() {
+        useDIPTokens(["dip-token-123"])
+        let dipServer = makeDedicatedIPServer()
+        let webServices = MockWebServices()
+        webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
+        webServices.dedicatedIPs = { _ throws(ClientError) in [self.makeDedicatedIPInformation()] }
+        let mapper = MockDedicatedIPServerMapper()
+        mapper.result = .failure(.malformedResponseData)
+        let provider = makeLoggedInProvider(webServices: webServices, mapper: mapper)
+        provider.currentServers = [dipServer]
+
+        let downloaded = expectation(description: "download")
+        var receivedError: Error?
+        provider.download { _, error in
+            receivedError = error
+            downloaded.fulfill()
+        }
+        wait(for: [downloaded], timeout: 5.0)
+
+        XCTAssertEqual(receivedError as? ClientError, .malformedResponseData)
+        XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
+        XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
+    }
+
     // MARK: - Activation
 
     func testActivatingADedicatedIPTokenAddsTheActiveServer() throws {

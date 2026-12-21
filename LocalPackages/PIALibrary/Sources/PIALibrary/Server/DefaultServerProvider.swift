@@ -188,10 +188,21 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             }
 
         case .failure(let clientError):
+            applyKeepingCachedDIPServers(bundle)
             DispatchQueue.main.async { [self] in
                 callback?(currentServers, clientError)
             }
         }
+    }
+
+    /// Applies the bundle without the DIP servers, which it never carries, so keep the cached ones.
+    /// `removeDIPToken` prunes the released ones.
+    private func applyKeepingCachedDIPServers(_ bundle: ServersBundle) {
+        updateCurrentServers { servers in
+            servers = bundle.servers + servers.filter { $0.dipToken != nil }
+            return true
+        }
+        PIATunnelSharedState.updateServers(currentServers)
     }
 
     public func download(_ callback: (([Server]?, Error?) -> Void)?) {
@@ -211,6 +222,8 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
                         let mapperResult = self.dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs)
                         self.handleDownloadDIPsResponse(mapperResult, bundle: bundle, callback: callback)
                     } catch {
+                        // A failing DIP request must not hold back the downloaded server list.
+                        self.applyKeepingCachedDIPServers(bundle)
                         DispatchQueue.main.async {
                             if error == .unauthorized {
                                 log.error("Get DIPs failed with unauthorized error. Logging out...")
@@ -222,13 +235,8 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
                     }
                 }
             } else {
-                // No readable tokens can just mean a locked keychain, and the bundle never carries
-                // DIP servers, so keep the cached ones. `removeDIPToken` prunes the released ones.
-                self.updateCurrentServers { servers in
-                    servers = bundle.servers + servers.filter { $0.dipToken != nil }
-                    return true
-                }
-                PIATunnelSharedState.updateServers(self.currentServers)
+                // No readable tokens can just mean a locked keychain.
+                self.applyKeepingCachedDIPServers(bundle)
                 callback?(self.currentServers, error)
             }
         }
