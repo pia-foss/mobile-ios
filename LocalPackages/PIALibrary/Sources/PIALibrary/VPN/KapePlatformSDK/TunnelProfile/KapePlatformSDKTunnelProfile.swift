@@ -62,23 +62,29 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
         return proto
     }
 
-    public func prepare(_ callback: SuccessLibraryCallback?) {
-        find { _, error in
-            callback?(error)
-        }
+    @MainActor
+    public func prepare() async throws {
+        _ = try await find()
     }
 
-    public func save(withConfiguration configuration: VPNConfiguration, force: Bool, _ callback: SuccessLibraryCallback?) {
-        find { (vpn, error) in
-            guard let vpn = vpn else {
-                callback?(error)
-                return
-            }
-            self.doSave(vpn, withConfiguration: configuration, force: force, callback)
-        }
+    @MainActor
+    public func save(withConfiguration configuration: VPNConfiguration, force: Bool) async throws {
+        let vpn = try await find()
+        try await doSave(vpn, withConfiguration: configuration, force: force)
     }
 
-    public func doSave(_ vpn: NEVPNManager, withConfiguration configuration: VPNConfiguration, force: Bool, _ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func doSave(_ vpn: NEVPNManager, withConfiguration configuration: VPNConfiguration, force: Bool) async throws {
+        try configure(vpn, withConfiguration: configuration, force: force)
+        try await vpn.saveToPreferences()
+        // A failed reload leaves the saved configuration in place, so it doesn't fail the save.
+        try? await vpn.loadFromPreferences()
+    }
+
+    /// Applies `configuration` to `vpn` and writes the tunnel's shared state, without saving to
+    /// the system preferences. The synchronous half of `doSave`, so tests can check it without a
+    /// Network Extension to save to.
+    func configure(_ vpn: NEVPNManager, withConfiguration configuration: VPNConfiguration, force: Bool) throws {
         let protocolConfiguration = generatedProtocol(withConfiguration: configuration)
         vpn.protocolConfiguration = protocolConfiguration
 
@@ -88,12 +94,7 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
         let isTunnelLiveOrStarting = Client.providers.vpnProvider.isVPNConnected || force
         vpn.isOnDemandEnabled = isTunnelLiveOrStarting ? configuration.isOnDemand : false
 
-        do {
-            try writeSharedState(withConfiguration: configuration)
-        } catch {
-            callback?(error)
-            return
-        }
+        try writeSharedState(withConfiguration: configuration)
 
         // VPN Kill Switch (Settings → Privacy Features) integration.
         // The toggle is `Client.preferences.isPersistentConnection`, surfaced here as
@@ -119,66 +120,42 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
         #endif
 
         vpn.isEnabled = true
-        vpn.saveToPreferences { (error) in
-            if let error = error {
-                callback?(error)
-                return
-            }
-            vpn.loadFromPreferences { (error) in
-                callback?(nil)
-            }
-        }
     }
 
-    public func connect(withConfiguration configuration: VPNConfiguration, _ callback: SuccessLibraryCallback?) {
-        find { (vpn, error) in
-            guard let vpn = vpn else {
-                callback?(error)
-                return
+    @MainActor
+    public func connect(withConfiguration configuration: VPNConfiguration) async throws {
+        let vpn = try await find()
+
+        let currentStatus = vpn.connection.status
+        log.debug("[PlatformSDK] connect — current status: \(currentStatus.descriptionForLog)")
+
+        // If the tunnel is already active, ask the running extension to switch to the new
+        // server in place (see PIAPacketTunnelProvider.handleAppMessage) instead of stopping
+        // and relaunching the Network Extension process. Only the shared-state write
+        // (`writeSharedState`) is needed for this — the extension resolves its endpoints from
+        // PIATunnelSharedState, not from `protocolConfiguration` — so we deliberately skip
+        // `doSave`'s `vpn.saveToPreferences`/`loadFromPreferences`.
+        switch currentStatus {
+        case .connected, .connecting, .reasserting:
+            try writeSharedState(withConfiguration: configuration)
+            log.debug("[PlatformSDK] connect — switching location on the active tunnel")
+            try sendSwitchLocationMessage(to: vpn)
+            return
+        default:
+            break
+        }
+
+        try await doSave(vpn, withConfiguration: configuration, force: true)
+
+        do {
+            let session = vpn.connection as? NETunnelProviderSession
+            try afterTeardown(of: vpn.connection) {
+                try session?.startTunnel(options: nil)
             }
-
-            let currentStatus = vpn.connection.status
-            log.debug("[PlatformSDK] connect — current status: \(currentStatus.descriptionForLog)")
-
-            // If the tunnel is already active, ask the running extension to switch to the new
-            // server in place (see PIAPacketTunnelProvider.handleAppMessage) instead of stopping
-            // and relaunching the Network Extension process. Only the shared-state write
-            // (`writeSharedState`) is needed for this — the extension resolves its endpoints from
-            // PIATunnelSharedState, not from `protocolConfiguration` — so we deliberately skip
-            // `doSave`'s `vpn.saveToPreferences`/`loadFromPreferences`.
-            switch currentStatus {
-            case .connected, .connecting, .reasserting:
-                do {
-                    try self.writeSharedState(withConfiguration: configuration)
-                } catch {
-                    callback?(error)
-                    return
-                }
-                log.debug("[PlatformSDK] connect — switching location on the active tunnel")
-                self.sendSwitchLocationMessage(to: vpn, callback: callback)
-                return
-            default:
-                break
-            }
-
-            self.doSave(vpn, withConfiguration: configuration, force: true) { (error) in
-                if let error {
-                    callback?(error)
-                    return
-                }
-
-                do {
-                    let session = vpn.connection as? NETunnelProviderSession
-                    try self.afterTeardown(of: vpn.connection) {
-                        try session?.startTunnel(options: nil)
-                    }
-                    log.debug("[PlatformSDK] connect — tunnel start issued, or scheduled behind the teardown")
-                    callback?(nil)
-                } catch {
-                    log.error("[PlatformSDK] connect — startTunnel threw: \(error)")
-                    callback?(error)
-                }
-            }
+            log.debug("[PlatformSDK] connect — tunnel start issued, or scheduled behind the teardown")
+        } catch {
+            log.error("[PlatformSDK] connect — startTunnel threw: \(error)")
+            throw error
         }
     }
 
@@ -235,57 +212,47 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
         )
     }
 
-    private func sendSwitchLocationMessage(to vpn: NETunnelProviderManager, callback: SuccessLibraryCallback?) {
+    /// Fire-and-forget: the extension sends no reply to `switchLocation`.
+    private func sendSwitchLocationMessage(to vpn: NETunnelProviderManager) throws {
         guard let session = vpn.connection as? NETunnelProviderSession else {
-            callback?(nil)
             return
         }
         do {
             let data = try JSONEncoder().encode(PIAPacketTunnelRequest.switchLocation)
             try session.sendProviderMessage(data, responseHandler: nil)
             log.debug("[PlatformSDK] connect — switchLocation message sent")
-            callback?(nil)
         } catch {
             log.error("[PlatformSDK] connect — switchLocation send failed: \(error)")
-            callback?(error)
+            throw error
         }
     }
 
-    public func disconnect(_ callback: SuccessLibraryCallback?) {
-        find { (vpn, error) in
-            guard let vpn = vpn else {
-                callback?(error)
-                return
-            }
+    @MainActor
+    public func disconnect() async throws {
+        let vpn = try await find()
 
-            // prevent reconnection
-            vpn.isOnDemandEnabled = false
+        // prevent reconnection
+        vpn.isOnDemandEnabled = false
 
-            vpn.saveToPreferences { (error) in
-                if let error = error {
-                    vpn.connection.stopVPNTunnel()
-                    callback?(error)
-                    return
-                }
-                vpn.connection.stopVPNTunnel()
-                callback?(nil)
-            }
+        // Stop the tunnel even when the save fails, then report the failure.
+        defer {
+            vpn.connection.stopVPNTunnel()
         }
+        try await vpn.saveToPreferences()
     }
 
-    public func updatePreferences(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func updatePreferences() async throws {
         log.debug("[PlatformSDK] updatePreferences() — skipped (no-op, changes applied by connect)")
-        callback?(nil)
     }
 
-    public func remove(_ callback: SuccessLibraryCallback?) {
-        find { (vpn, error) in
-            guard let vpn = vpn else {
-                callback?(nil)
-                return
-            }
-            vpn.removeFromPreferences(completionHandler: callback)
+    @MainActor
+    public func remove() async throws {
+        // Nothing to remove when the configurations can't be loaded.
+        guard let vpn = try? await find() else {
+            return
         }
+        try await vpn.removeFromPreferences()
     }
 
     // MARK: - Helpers
@@ -358,10 +325,15 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
     /// path that binds here keeps moving that state underneath the connection it is reporting on;
     /// the dashboard polls data usage on every status change, which is enough to strand the app on
     /// a stale status. Such callers use the static lookup below instead.
-    func find(completionHandler: LibraryCallback<NETunnelProviderManager>?) {
-        KapePlatformSDKTunnelProfile.find(withBundleIdentifier: bundleIdentifier) { (vpn, error) in
-            self.native = vpn
-            completionHandler?(vpn, error)
+    @MainActor
+    func find() async throws -> NETunnelProviderManager {
+        do {
+            let vpn = try await KapePlatformSDKTunnelProfile.find(withBundleIdentifier: bundleIdentifier)
+            native = vpn
+            return vpn
+        } catch {
+            native = nil
+            throw error
         }
     }
 
@@ -369,30 +341,24 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
     ///
     /// Internal rather than private so the read-only IPC paths in `+IPC.swift` can use it in place
     /// of ``find``, which would rebind ``native``.
-    static func find(withBundleIdentifier identifier: String?, completionHandler: LibraryCallback<NETunnelProviderManager>?) {
-        NETunnelProviderManager.loadAllFromPreferences { (managers, error) in
-            guard let managers = managers else {
-                completionHandler?(nil, error)
-                return
-            }
+    static func find(withBundleIdentifier identifier: String?) async throws -> NETunnelProviderManager {
+        let managers = try await NETunnelProviderManager.loadAllFromPreferences()
 
-            let platformSDKManagers = managers.filter { manager in
-                (manager.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == identifier
-            }
-
-            // Prefer an already-running manager so we adopt the live tunnel; otherwise take the first.
-            let foundVPN =
-                platformSDKManagers.first { manager in
-                    switch manager.connection.status {
-                    case .connected, .connecting, .reasserting, .disconnecting:
-                        return true
-                    default:
-                        return false
-                    }
-                } ?? platformSDKManagers.first
-
-            let vpn = foundVPN ?? NETunnelProviderManager()
-            completionHandler?(vpn, nil)
+        let platformSDKManagers = managers.filter { manager in
+            (manager.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == identifier
         }
+
+        // Prefer an already-running manager so we adopt the live tunnel; otherwise take the first.
+        let foundVPN =
+            platformSDKManagers.first { manager in
+                switch manager.connection.status {
+                case .connected, .connecting, .reasserting, .disconnecting:
+                    return true
+                default:
+                    return false
+                }
+            } ?? platformSDKManagers.first
+
+        return foundVPN ?? NETunnelProviderManager()
     }
 }

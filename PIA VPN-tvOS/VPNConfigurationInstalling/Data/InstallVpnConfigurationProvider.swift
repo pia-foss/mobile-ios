@@ -19,16 +19,11 @@ class InstallVpnConfigurationProvider: InstallVPNConfigurationUseCaseType {
     }
 
     func callAsFunction() async throws {
-        return try await withCheckedThrowingContinuation { continuation in
-            vpnProvider.install(force: true) { [self] error in
-                if error != nil {
-                    continuation.resume(throwing: InstallVPNConfigurationError.userCanceled)
-                    return
-                }
-
-                vpnConfigurationAvailability.set(value: true)
-                continuation.resume()
-            }
+        do {
+            try await vpnProvider.install(force: true)
+        } catch {
+            throw InstallVPNConfigurationError.userCanceled
         }
+        vpnConfigurationAvailability.set(value: true)
     }
 }

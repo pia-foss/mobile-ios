@@ -134,7 +134,7 @@
             /// Makes `server` the selected one, which connects or reconnects to it.
             public var connectTo: @MainActor (Server) -> Void
             public var disableAutomation: @MainActor () -> Void
-            public var reconnect: @MainActor () -> Void
+            public var reconnect: @MainActor () async -> Void
             /// Saves the VPN profile again, so a changed setting applies on the next connection.
             public var reinstall: @MainActor () async -> Void
             /// Fires when a setting that needs a reconnection changed.
@@ -175,7 +175,7 @@
                 showsChangeLocationAlert: @MainActor @escaping () -> Bool,
                 connectTo: @MainActor @escaping (Server) -> Void,
                 disableAutomation: @MainActor @escaping () -> Void,
-                reconnect: @MainActor @escaping () -> Void,
+                reconnect: @MainActor @escaping () async -> Void,
                 reinstall: @MainActor @escaping () async -> Void,
                 settingsChanges: @MainActor @escaping () -> AsyncStream<Void>,
                 statusDidChange: @MainActor @escaping (VPNStatus) -> Void,

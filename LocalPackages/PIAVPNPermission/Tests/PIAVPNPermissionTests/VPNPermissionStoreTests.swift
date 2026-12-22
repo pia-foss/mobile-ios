@@ -127,12 +127,12 @@ struct VPNPermissionStoreTests {
         #expect(spy.requestCallCount == 0)
     }
 
-    @Test("The live dependency maps the provider callback", arguments: [true, false])
-    func liveMapsCallback(succeeds: Bool) async {
+    @Test("The live dependency maps the provider result", arguments: [true, false])
+    func liveMapsResult(succeeds: Bool) async {
         let dependencies = VPNPermission.Dependencies.live(
-            obtainPermission: { callback in
-                DispatchQueue.global().async {
-                    callback(succeeds ? nil : VPNPermissionTestError())
+            obtainPermission: {
+                if !succeeds {
+                    throw VPNPermissionTestError()
                 }
             },
             canSendMail: { false },

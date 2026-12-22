@@ -48,7 +48,9 @@ final class VPNPermissionCoordinator: NSObject, @MainActor FlowCoordinator {
 
         let view = VPNPermissionView(
             dependencies: .live(
-                obtainPermission: { Client.providers.vpnProvider.obtainVPNPermission($0) },
+                obtainPermission: {
+                    try await Client.providers.vpnProvider.obtainVPNPermission()
+                },
                 canSendMail: { MFMailComposeViewController.canSendMail() },
                 emit: { [weak self] in self?.handle($0) }
             )

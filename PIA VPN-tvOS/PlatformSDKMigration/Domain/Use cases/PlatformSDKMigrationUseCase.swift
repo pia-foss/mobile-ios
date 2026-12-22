@@ -23,7 +23,7 @@ final class PlatformSDKMigrationUseCase: PlatformSDKMigrationUseCaseType, @unche
     private let legacyVPNProfiles: LegacyVPNProfilesType
     private let appPreferences: AppPreferencesType
     private let accountProvider: AccountProvider
-    private let connectVPN: (@escaping (Error?) -> Void) -> Void
+    private let connectVPN: () -> Void
     private let vpnStatusTimeout: DispatchTimeInterval
     private var wasConnectedBeforeMigration = false
 
@@ -31,7 +31,7 @@ final class PlatformSDKMigrationUseCase: PlatformSDKMigrationUseCaseType, @unche
         legacyVPNProfiles: LegacyVPNProfilesType,
         appPreferences: AppPreferencesType,
         accountProvider: AccountProvider,
-        connectVPN: @escaping (@escaping (Error?) -> Void) -> Void,
+        connectVPN: @escaping () -> Void,
         vpnStatusTimeout: DispatchTimeInterval = .seconds(3)
     ) {
         self.legacyVPNProfiles = legacyVPNProfiles
@@ -125,11 +125,7 @@ final class PlatformSDKMigrationUseCase: PlatformSDKMigrationUseCaseType, @unche
                 return
             }
 
-            self.connectVPN { error in
-                if let error {
-                    log.error("cleanupLegacyVPNProfiles: could not reconnect (\(error.localizedDescription))")
-                }
-            }
+            self.connectVPN()
         }
     }
 }

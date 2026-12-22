@@ -119,25 +119,25 @@ final class KapePlatformSDKTunnelSettingsTests {
         preferences.commit()
     }
 
-    /// The error `doSave` reports *synchronously*.
+    /// The error `doSave` aborts with before it saves anything.
     ///
-    /// Every `TunnelSettingsError` is raised before `saveToPreferences`, so the abort path always
-    /// calls back inline; the success path only calls back later, from Network Extension's
-    /// asynchronous save (which a unit-test process cannot complete anyway). A `nil` here therefore
-    /// means "the connect was not aborted over credentials", which is exactly what is under test.
+    /// Every `TunnelSettingsError` is raised by `configure`, before `saveToPreferences`, which a
+    /// unit-test process cannot complete anyway. A `nil` here therefore means "the connect was not
+    /// aborted over credentials", which is exactly what is under test.
     private func synchronousError(
         from profile: KapePlatformSDKTunnelProfile,
         server: Server
     ) -> Error? {
-        var reported: Error?
-        profile.doSave(
-            NETunnelProviderManager(),
-            withConfiguration: makeConfiguration(server: server),
-            force: true
-        ) { error in
-            reported = error
+        do {
+            try profile.configure(
+                NETunnelProviderManager(),
+                withConfiguration: makeConfiguration(server: server),
+                force: true
+            )
+            return nil
+        } catch {
+            return error
         }
-        return reported
     }
 
     // MARK: - OpenVPN settings
