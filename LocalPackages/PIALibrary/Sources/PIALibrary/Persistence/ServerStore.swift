@@ -24,34 +24,32 @@ import Foundation
 private let log = PIALogger.logger(for: ServerStore.self)
 
 /// Serializes reads, writes and read-modify-writes of the cached server list, over an in-memory copy.
-final class ServerStore: @unchecked Sendable {
+final class ServerStore: Sendable {
 
-    private let mutex = Mutex<Void>(())
+    /// The in-memory copy. `load` and `save` run under the same lock, so they stay in step with it.
+    private let cache = Mutex<[Server]?>(nil)
 
-    /// `Server` is not `Sendable`, so the copy lives beside the mutex rather than inside it.
-    private var cache: [Server]?
-
-    private let load: () -> [Server]
-    private let save: ([Server]) -> Void
+    private let load: @Sendable () -> [Server]
+    private let save: @Sendable ([Server]) -> Void
 
     /// `load`/`save` are injected so this is testable without an App Group entitlement.
-    init(load: @escaping () -> [Server], save: @escaping ([Server]) -> Void) {
+    init(load: @escaping @Sendable () -> [Server], save: @escaping @Sendable ([Server]) -> Void) {
         self.load = load
         self.save = save
     }
 
     func read() -> [Server] {
-        return mutex.withLock { _ in
-            let servers = readLocked()
+        return cache.withLock { cache in
+            let servers = readLocked(&cache)
             log.debug("Read \(servers.count) server(s), \(dedicatedIPCount(in: servers)) dedicated")
             return servers
         }
     }
 
     func write(_ servers: [Server]) {
-        mutex.withLock { _ in
+        cache.withLock { cache in
             log.debug("Writing \(servers.count) server(s), \(dedicatedIPCount(in: servers)) dedicated")
-            writeLocked(servers)
+            writeLocked(servers, into: &cache)
         }
     }
 
@@ -59,8 +57,8 @@ final class ServerStore: @unchecked Sendable {
     ///
     /// - Important: the mutex is not recursive, so `body` must not touch this store.
     @discardableResult func mutate(_ body: (inout [Server]) -> Bool) -> Bool {
-        return mutex.withLock { _ in
-            var servers = readLocked()
+        return cache.withLock { cache in
+            var servers = readLocked(&cache)
             let countBefore = servers.count
             guard body(&servers) else {
                 log.debug("Mutation skipped, keeping \(countBefore) server(s)")
@@ -69,14 +67,14 @@ final class ServerStore: @unchecked Sendable {
             log.debug(
                 "Mutating \(countBefore) server(s) into \(servers.count), \(dedicatedIPCount(in: servers)) dedicated"
             )
-            writeLocked(servers)
+            writeLocked(servers, into: &cache)
             return true
         }
     }
 
     /// Drops the copy, for when the persisted list is cleared behind this store's back.
     func invalidate() {
-        mutex.withLock { _ in
+        cache.withLock { cache in
             log.debug("Invalidating the in-memory copy")
             cache = nil
         }
@@ -84,7 +82,7 @@ final class ServerStore: @unchecked Sendable {
 
     // MARK: Locked
 
-    private func readLocked() -> [Server] {
+    private func readLocked(_ cache: inout [Server]?) -> [Server] {
         if let cache { return cache }
         let servers = load()
         log.debug("Loaded \(servers.count) server(s) from persistence")
@@ -92,7 +90,7 @@ final class ServerStore: @unchecked Sendable {
         return servers
     }
 
-    private func writeLocked(_ servers: [Server]) {
+    private func writeLocked(_ servers: [Server], into cache: inout [Server]?) {
         cache = servers
         save(servers)
         log.debug("Persisted \(servers.count) server(s)")

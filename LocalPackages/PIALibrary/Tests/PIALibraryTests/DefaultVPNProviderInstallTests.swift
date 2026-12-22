@@ -99,16 +99,25 @@ private final class SpyVPNProfile: VPNProfile {
     static let vpnType = KapePlatformSDKTunnelProfile.vpnType
     static let isTunnel = true
 
-    var saveCount = 0
+    private let saves = Mutex(0)
+
+    var saveCount: Int {
+        get {
+            return saves.withLock { $0 }
+        }
+        set {
+            saves.withLock { $0 = newValue }
+        }
+    }
 
     let serverAddress: String? = nil
-    let native: Any? = nil
+    var native: Any? { nil }
     let connectionDate: Date? = nil
 
     func prepare() async throws {}
 
     func save(withConfiguration configuration: VPNConfiguration, force: Bool) async throws {
-        saveCount += 1
+        saves.withLock { $0 += 1 }
     }
 
     func connect(withConfiguration configuration: VPNConfiguration) async throws {}

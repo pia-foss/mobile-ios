@@ -24,7 +24,7 @@ import Foundation
 
 private let log = PIALogger.logger(for: UserDefaultsStore.self)
 
-final class UserDefaultsStore: PlainStore, ConfigurationAccess {
+final class UserDefaultsStore: PlainStore, ConfigurationAccess, Sendable {
     fileprivate enum Entry: String, CaseIterable {
         case username = "LoggedUsername"  // legacy
 
@@ -117,23 +117,15 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
 
     private let group: String?
 
-    private var historicalServersCopy: [Server]?
+    private let historicalServersCopy = Mutex<[Server]?>(nil)
 
-    /// The one piece of this store read and written from several threads at once.
+    /// The cached server list, with its read-modify-write kept atomic.
     private let serverStore: ServerStore
 
-    private var visibleTilesCopy: [AvailableTiles]?
-
-    private var orderedTilesCopy: [AvailableTiles]?
-
-    private var serversConfigurationCopy: ServersBundle.Configuration?
-
-    private var pingByServerIdentifier: [String: Int] = [:]
-    private let pingQueue = DispatchQueue(label: "com.pia.userdefaultsstore.ping")
+    private let pingByServerIdentifier = Mutex<[String: Int]>([:])
 
     init(group: String? = nil) {
-        let backend = group.flatMap(UserDefaults.init(suiteName:)) ?? UserDefaults.standard
-        let keyedBackend = UserDefaultsKeyed<Entry>(defaults: backend)
+        let keyedBackend = UserDefaultsKeyed<Entry>(suiteName: group)
         self.backend = keyedBackend
         self.group = group
         // Built from the backend rather than `self`, so it can be a `let`.
@@ -153,9 +145,8 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
     }
 
     private func loadComplexMaps() {
-        pingQueue.sync {
-            pingByServerIdentifier = backend.dictionary(forKey: .pingByServerIdentifier) as? [String: Int] ?? [:]
-        }
+        let pings = backend.dictionary(forKey: .pingByServerIdentifier) as? [String: Int] ?? [:]
+        pingByServerIdentifier.withLock { $0 = pings }
     }
 
     deinit {
@@ -251,9 +242,6 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
 
     var visibleTiles: [AvailableTiles] {
         get {
-            if let copy = visibleTilesCopy {
-                return copy
-            }
             guard let intArray = backend.array(forKey: .visibleTiles) as? [Int] else {
                 return AvailableTiles.defaultTiles()
             }
@@ -276,9 +264,6 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
 
     var orderedTiles: [AvailableTiles] {
         get {
-            if let copy = orderedTilesCopy {
-                return copy
-            }
             guard let intArray = backend.array(forKey: .orderedTiles) as? [Int] else {
                 return AvailableTiles.allTiles()
             }
@@ -310,14 +295,14 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
     // MARK: Server
     var historicalServers: [Server] {
         get {
-            return historicalServersCopy ?? Self.readServers(from: backend, key: .historicalServers)
+            return historicalServersCopy.withLock { $0 } ?? Self.readServers(from: backend, key: .historicalServers)
         }
         set {
             var servers = newValue
             if servers.count > Client.configuration.maxQuickConnectServers {
                 servers.removeFirst()
             }
-            historicalServersCopy = servers
+            historicalServersCopy.withLock { $0 = servers }
             backend.set(try? JSONEncoder().encode(servers), forKey: .historicalServers)
         }
     }
@@ -422,31 +407,30 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
     }
 
     func ping(forServerIdentifier serverIdentifier: String) -> Int? {
-        return pingQueue.sync { pingByServerIdentifier[serverIdentifier] }
+        return pingByServerIdentifier.withLock { $0[serverIdentifier] }
     }
 
     func setPing(_ ping: Int, forServerIdentifier serverIdentifier: String) {
-        pingQueue.sync {
-            if let currentResponseTime = pingByServerIdentifier[serverIdentifier] {
+        pingByServerIdentifier.withLock { pings in
+            if let currentResponseTime = pings[serverIdentifier] {
                 if currentResponseTime > ping {
-                    pingByServerIdentifier[serverIdentifier] = ping
+                    pings[serverIdentifier] = ping
                 }
             } else {
-                pingByServerIdentifier[serverIdentifier] = ping
+                pings[serverIdentifier] = ping
             }
         }
     }
 
     func serializePings() {
-        pingQueue.sync {
-            backend.set(pingByServerIdentifier, forKey: .pingByServerIdentifier)
+        // Written under the lock, so two serializations can't land out of order.
+        pingByServerIdentifier.withLock { pings in
+            backend.set(pings, forKey: .pingByServerIdentifier)
         }
     }
 
     func clearPings() {
-        pingQueue.sync {
-            pingByServerIdentifier.removeAll()
-        }
+        pingByServerIdentifier.withLock { $0.removeAll() }
     }
 
     // MARK: VPN

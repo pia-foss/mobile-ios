@@ -24,49 +24,99 @@ import Foundation
 
 private let log = PIALogger.logger(for: MemoryStore.self)
 
-final class MemoryStore: TransientStore, ConfigurationAccess {
+/// Read and written from any thread: the daemons, the VPN provider and the UI.
+final class MemoryStore: TransientStore, ConfigurationAccess, Sendable {
+
+    private struct State {
+        var serversConfiguration: ServersBundle.Configuration?
+        var vpnStatus: VPNStatus = .disconnected
+        var isNetworkReachable = false
+        var isInternetReachable = true
+        var vpnIP: String?
+        var activeVPNProfile: VPNProfile?
+    }
+
+    private let state = Mutex(State())
 
     // MARK: Server
 
-    private var internalServersConfiguration: ServersBundle.Configuration?
-
     var serversConfiguration: ServersBundle.Configuration {
         get {
-            return internalServersConfiguration ?? accessedConfiguration.defaultServersConfiguration
+            return state.withLock { $0.serversConfiguration } ?? accessedConfiguration.defaultServersConfiguration
         }
         set {
-            internalServersConfiguration = newValue
+            state.withLock { $0.serversConfiguration = newValue }
         }
     }
 
     // MARK: VPN
 
-    var activeVPNProfile: VPNProfile?
+    var activeVPNProfile: VPNProfile? {
+        get {
+            return state.withLock { $0.activeVPNProfile }
+        }
+        set {
+            state.withLock { $0.activeVPNProfile = newValue }
+        }
+    }
 
-    var vpnStatus: VPNStatus = .disconnected {
-        didSet {
-            guard (vpnStatus != oldValue) else {
+    var vpnStatus: VPNStatus {
+        get {
+            return state.withLock { $0.vpnStatus }
+        }
+        set {
+            let oldValue = state.withLock { state in
+                let oldValue = state.vpnStatus
+                state.vpnStatus = newValue
+                return oldValue
+            }
+            guard newValue != oldValue else {
                 return
             }
-            log.debug("VPN status: \(oldValue) -> \(vpnStatus)")
+            // Posted after unlocking, so an observer that reads the store again doesn't deadlock.
+            log.debug("VPN status: \(oldValue) -> \(newValue)")
             Macros.postNotification(
                 .PIADaemonsDidUpdateVPNStatus,
                 [
-                    .vpnStatus: vpnStatus
+                    .vpnStatus: newValue
                 ])
         }
     }
 
     // MARK: Connectivity
 
-    var isNetworkReachable = false
+    var isNetworkReachable: Bool {
+        get {
+            return state.withLock { $0.isNetworkReachable }
+        }
+        set {
+            state.withLock { $0.isNetworkReachable = newValue }
+        }
+    }
 
-    var isInternetReachable = true
+    var isInternetReachable: Bool {
+        get {
+            return state.withLock { $0.isInternetReachable }
+        }
+        set {
+            state.withLock { $0.isInternetReachable = newValue }
+        }
+    }
 
     var vpnIP: String? {
-        didSet {
-            log.debug("Did set \(#function): \(vpnIP ?? "nil")")
+        get {
+            return state.withLock { $0.vpnIP }
+        }
+        set {
+            state.withLock { $0.vpnIP = newValue }
+            log.debug("Did set \(#function): \(newValue ?? "nil")")
             Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
         }
+    }
+
+    // MARK: Reset
+
+    func reset() {
+        state.withLock { $0 = State() }
     }
 }
