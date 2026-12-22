@@ -19,7 +19,6 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import Combine
 import Foundation
 import NetworkExtension
 import PIALibrary
@@ -32,59 +31,49 @@ extension Bootstrapper {
     // MARK: - Constants
 
     private static let liveVPNStatuses: [NEVPNStatus] = [.connected, .connecting, .reasserting]
-    private static let vpnStatusTimeout: DispatchTimeInterval = .seconds(3)
+    private static let vpnStatusTimeout: TimeInterval = 3
     private static let reconnectAfterCleanupLoadingTimeout: DispatchTimeInterval = .seconds(10)
 
     // MARK: - Consent
 
     /// Only ask for migration consent when a legacy tunnel was previously connected.
     /// The user is informed there will be a short connection interruption.
-    func shouldConfirmPlatformSDKMigration(_ completion: @escaping (Bool) -> Void) {
+    @MainActor
+    func shouldConfirmPlatformSDKMigration() async -> Bool {
         guard !AppPreferences.shared.didConfirmPlatformSDKMigration else {
             log.info("shouldConfirmPlatformSDKMigration: not asking, already confirmed")
-            completion(false)
-            return
+            return false
         }
 
         guard !AppPreferences.shared.didCleanupLegacyVPNProfiles, AppPreferences.shared.wasLaunched else {
             log.info("shouldConfirmPlatformSDKMigration: migrating without asking, didCleanup: \(AppPreferences.shared.didCleanupLegacyVPNProfiles), wasLaunched: \(AppPreferences.shared.wasLaunched)")
             AppPreferences.shared.didConfirmPlatformSDKMigration = true
-            completion(false)
-            return
+            return false
         }
 
-        // The caller holds the launch screen until it hears back, and the read below can stall.
+        // The caller holds the launch screen until this answers, and the read below can stall.
         // Timing out answers "no": this launch skips the prune and asks again next time.
-        var didAnswer = false
-
-        let answer: (Bool) -> Void = { shouldConfirm in
-            didAnswer = true
-            completion(shouldConfirm)
+        let reading = Task { @MainActor in
+            await Self.loadIsVPNConnected()
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.vpnStatusTimeout) {
-            guard !didAnswer else { return }
-
+        guard let isConnected = await reading.value(within: Self.vpnStatusTimeout) else {
             log.error("shouldConfirmPlatformSDKMigration: timed out, deferring the legacy cleanup")
-            answer(false)
-        }
-
-        Self.loadIsVPNConnected { isConnected in
-            guard !didAnswer else {
+            Task { @MainActor in
+                let isConnected = await reading.value
                 log.info("shouldConfirmPlatformSDKMigration: status arrived after the timeout, connected: \(isConnected)")
-                return
             }
-
-            guard isConnected else {
-                log.info("shouldConfirmPlatformSDKMigration: no live or on-demand tunnel, cleaning up without asking")
-                AppPreferences.shared.didConfirmPlatformSDKMigration = true
-                answer(false)
-                return
-            }
-
-            log.info("shouldConfirmPlatformSDKMigration: live or on-demand tunnel, asking for consent")
-            answer(true)
+            return false
         }
+
+        guard isConnected else {
+            log.info("shouldConfirmPlatformSDKMigration: no live or on-demand tunnel, cleaning up without asking")
+            AppPreferences.shared.didConfirmPlatformSDKMigration = true
+            return false
+        }
+
+        log.info("shouldConfirmPlatformSDKMigration: live or on-demand tunnel, asking for consent")
+        return true
     }
 
     func confirmPlatformSDKMigration() {
@@ -112,68 +101,65 @@ extension Bootstrapper {
         editable.vpnType = KapePlatformSDKVPNType.automatic.rawValue
         editable.commit()
 
-        Self.loadIsVPNConnected { wasConnected in
-            NETunnelProviderManager.loadAllFromPreferences { managers, error in
-                // Retried on the next launch when the configurations cannot be read.
-                guard let managers else {
-                    log.error("cleanupLegacyVPNProfiles: could not load the VPN configurations (\(error?.localizedDescription ?? "no error")), retrying on the next launch")
-                    return
-                }
-
-                log.info("cleanupLegacyVPNProfiles: removing \(managers.count) VPN configuration(s), connected: \(wasConnected)")
-
-                let group = DispatchGroup()
-                for manager in managers {
-                    group.enter()
-                    manager.connection.stopVPNTunnel()
-                    manager.removeFromPreferences { _ in group.leave() }
-                }
-
-                // The IKEv2 configuration sits in the non-tunnel-provider slot, which the load above
-                // never returns. Shared with tvOS, which has only this half.
-                var didRemoveLegacyIKEv2 = false
-                group.enter()
-                LegacyVPNConfigurationCleanup.remove { didRemove in
-                    didRemoveLegacyIKEv2 = didRemove
-                    group.leave()
-                }
-
-                group.notify(queue: .main) {
-                    // Re-read instead of trusting the removals: bootstrap reinstalls the PlatformSDK
-                    // configuration on this launch, so anything else left is a failed removal.
-                    NETunnelProviderManager.loadAllFromPreferences { managers, _ in
-                        let didRemoveTunnelProviders = managers?.allSatisfy { manager in
-                            (manager.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == AppConstants.Extensions.tunnelPlatformSDKBundleIdentifier
-                        }
-
-                        log.info("cleanupLegacyVPNProfiles: removal verified, tunnel providers: \(didRemoveTunnelProviders == true), IKEv2: \(didRemoveLegacyIKEv2), remaining: \(managers?.count ?? -1)")
-
-                        // The re-read above cannot see the personal VPN slot, so the IKEv2 result has
-                        // to be carried in: without it a failed IKEv2 removal would still be recorded
-                        // as a completed migration and never retried.
-                        AppPreferences.shared.didCleanupLegacyVPNProfiles = (didRemoveTunnelProviders == true) && didRemoveLegacyIKEv2
-                    }
-
-                    // Deleting a live tunnel's configuration disconnects the user.
-                    guard wasConnected, Client.providers.accountProvider.isLoggedIn else {
-                        log.info("cleanupLegacyVPNProfiles: not reconnecting, wasConnected: \(wasConnected), isLoggedIn: \(Client.providers.accountProvider.isLoggedIn)")
-                        return
-                    }
-
-                    // `group.notify(queue: .main)`.
-                    MainActor.assumeIsolated { self.reconnectAfterCleanup() }
-                }
-            }
+        Task { @MainActor in
+            await removeLegacyVPNProfiles()
         }
+    }
+
+    @MainActor
+    private func removeLegacyVPNProfiles() async {
+        let wasConnected = await Self.loadIsVPNConnected()
+
+        let managers: [NETunnelProviderManager]
+        do {
+            managers = try await NETunnelProviderManager.loadAllFromPreferences()
+        } catch {
+            // Retried on the next launch when the configurations cannot be read.
+            log.error("cleanupLegacyVPNProfiles: could not load the VPN configurations (\(error.localizedDescription)), retrying on the next launch")
+            return
+        }
+
+        log.info("cleanupLegacyVPNProfiles: removing \(managers.count) VPN configuration(s), connected: \(wasConnected)")
+
+        // The IKEv2 configuration sits in the non-tunnel-provider slot, which the load above never
+        // returns. Shared with tvOS, which has only this half.
+        async let didRemoveLegacyIKEv2 = LegacyVPNConfigurationCleanup.remove()
+
+        for manager in managers {
+            manager.connection.stopVPNTunnel()
+            try? await manager.removeFromPreferences()
+        }
+
+        // Re-read instead of trusting the removals: bootstrap reinstalls the PlatformSDK
+        // configuration on this launch, so anything else left is a failed removal.
+        let remaining = try? await NETunnelProviderManager.loadAllFromPreferences()
+        let didRemoveTunnelProviders = remaining?.allSatisfy { manager in
+            (manager.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == AppConstants.Extensions.tunnelPlatformSDKBundleIdentifier
+        }
+        let didRemoveIKEv2 = await didRemoveLegacyIKEv2
+
+        log.info("cleanupLegacyVPNProfiles: removal verified, tunnel providers: \(didRemoveTunnelProviders == true), IKEv2: \(didRemoveIKEv2), remaining: \(remaining?.count ?? -1)")
+
+        // The re-read above cannot see the personal VPN slot, so the IKEv2 result has to be carried
+        // in: without it a failed IKEv2 removal would still be recorded as a completed migration and
+        // never retried.
+        AppPreferences.shared.didCleanupLegacyVPNProfiles = (didRemoveTunnelProviders == true) && didRemoveIKEv2
+
+        // Deleting a live tunnel's configuration disconnects the user.
+        guard wasConnected, Client.providers.accountProvider.isLoggedIn else {
+            log.info("cleanupLegacyVPNProfiles: not reconnecting, wasConnected: \(wasConnected), isLoggedIn: \(Client.providers.accountProvider.isLoggedIn)")
+            return
+        }
+
+        await reconnectAfterCleanup()
     }
 
     /// Reconnects once the tunnel can authenticate. A Dedicated IP server cached by a build before
     /// 3.36 keeps its token but not `dipUsername`, the WireGuard credential, until the first server
     /// download maps it again. Connecting before that fails ahead of the VPN permission prompt.
     @MainActor
-    private func reconnectAfterCleanup() {
-        let targetServer = try? Client.providers.serverProvider.targetServer
-        if let targetServer, targetServer.dipToken != nil, targetServer.dipUsername?.isEmpty ?? true {
+    private func reconnectAfterCleanup() async {
+        while Self.targetServerLacksDedicatedIPCredentials() {
             log.info("cleanupLegacyVPNProfiles: waiting for the server list to restore the Dedicated IP credentials")
 
             let dashboard = RootCoordinator.shared.dashboard
@@ -184,32 +170,35 @@ extension Bootstrapper {
                 dashboard?.hideLoadingAnimation()
             }
 
-            reconnectAfterCleanupCancellable = NotificationCenter.default
-                .publisher(for: .PIAServerDidUpdateCurrentServers)
-                .first()
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] _ in
-                    dashboard?.hideLoadingAnimation()
+            for await _ in NotificationCenter.default.notifications(named: .PIAServerDidUpdateCurrentServers) {
+                break
+            }
+            dashboard?.hideLoadingAnimation()
 
-                    // The user may have connected, or logged out, while the list was refreshing.
-                    guard Client.providers.accountProvider.isLoggedIn, Client.providers.vpnProvider.vpnStatus == .disconnected else {
-                        log.info("cleanupLegacyVPNProfiles: server list updated, not reconnecting, isLoggedIn: \(Client.providers.accountProvider.isLoggedIn), vpnStatus: \(Client.providers.vpnProvider.vpnStatus)")
-                        return
-                    }
-
-                    self?.reconnectAfterCleanup()
-                }
-            return
-        }
-
-        log.info("cleanupLegacyVPNProfiles: reconnecting, dedicated IP: \(targetServer?.dipToken != nil)")
-        Task {
-            do {
-                try await Client.providers.vpnProvider.connect()
-            } catch {
-                log.error("cleanupLegacyVPNProfiles: could not reconnect (\(error.localizedDescription))")
+            // The user may have connected, or logged out, while the list was refreshing.
+            guard Client.providers.accountProvider.isLoggedIn, Client.providers.vpnProvider.vpnStatus == .disconnected else {
+                log.info("cleanupLegacyVPNProfiles: server list updated, not reconnecting, isLoggedIn: \(Client.providers.accountProvider.isLoggedIn), vpnStatus: \(Client.providers.vpnProvider.vpnStatus)")
+                return
             }
         }
+
+        let targetServer = try? Client.providers.serverProvider.targetServer
+        log.info("cleanupLegacyVPNProfiles: reconnecting, dedicated IP: \(targetServer?.dipToken != nil)")
+        do {
+            try await Client.providers.vpnProvider.connect()
+        } catch {
+            log.error("cleanupLegacyVPNProfiles: could not reconnect (\(error.localizedDescription))")
+        }
+    }
+
+    /// A Dedicated IP server cached by a build before 3.36 has its token but not yet its credential.
+    @MainActor
+    private static func targetServerLacksDedicatedIPCredentials() -> Bool {
+        guard let targetServer = try? Client.providers.serverProvider.targetServer else {
+            return false
+        }
+
+        return targetServer.dipToken != nil && (targetServer.dipUsername?.isEmpty ?? true)
     }
 
     // MARK: - Helpers
@@ -219,36 +208,33 @@ extension Bootstrapper {
     /// Reads the NE preferences rather than `VPNProvider.isVPNConnected`, so it works before
     /// bootstrap, and covers the IKEv2 slot that `loadAllFromPreferences` never returns.
     /// Counts a configuration armed for on-demand as connected, see `isConnectedOrOnDemand(_:)`.
-    static func loadIsVPNConnected(_ completion: @escaping (Bool) -> Void) {
+    @MainActor
+    static func loadIsVPNConnected() async -> Bool {
         let sharedDefaults = UserDefaults(suiteName: AppConstants.appGroup) ?? .standard
         let wasLastKnownConnected = sharedDefaults.string(forKey: lastKnownVpnStatusKey) == VPNStatus.connected.rawValue
 
         guard !wasLastKnownConnected else {
             log.info("loadIsVPNConnected: last known status is connected")
-            DispatchQueue.main.async { completion(true) }
-            return
+            return true
         }
 
-        NETunnelProviderManager.loadAllFromPreferences { managers, error in
-            if let error {
-                log.error("loadIsVPNConnected: could not load the VPN configurations (\(error.localizedDescription))")
-            }
-            log.info("loadIsVPNConnected: \(managers?.count ?? 0) configuration(s)\((managers ?? []).map { "\n  \(describeForLog($0))" }.joined())")
-
-            let isTunnelProviderConnected = managers?.contains(where: isConnectedOrOnDemand) == true
-
-            guard !isTunnelProviderConnected else {
-                DispatchQueue.main.async { completion(true) }
-                return
-            }
-
-            let ikEv2Manager = NEVPNManager.shared()
-            ikEv2Manager.loadFromPreferences { _ in
-                log.info("loadIsVPNConnected: IKEv2 \(describeForLog(ikEv2Manager))")
-                let isIKEv2Connected = isConnectedOrOnDemand(ikEv2Manager)
-                DispatchQueue.main.async { completion(isIKEv2Connected) }
-            }
+        let managers: [NETunnelProviderManager]
+        do {
+            managers = try await NETunnelProviderManager.loadAllFromPreferences()
+        } catch {
+            log.error("loadIsVPNConnected: could not load the VPN configurations (\(error.localizedDescription))")
+            managers = []
         }
+        log.info("loadIsVPNConnected: \(managers.count) configuration(s)\(managers.map { "\n  \(describeForLog($0))" }.joined())")
+
+        guard !managers.contains(where: isConnectedOrOnDemand) else {
+            return true
+        }
+
+        let ikEv2Manager = NEVPNManager.shared()
+        try? await ikEv2Manager.loadFromPreferences()
+        log.info("loadIsVPNConnected: IKEv2 \(describeForLog(ikEv2Manager))")
+        return isConnectedOrOnDemand(ikEv2Manager)
     }
 
     /// A manual disconnect turns on-demand off, so an enabled configuration still armed for it

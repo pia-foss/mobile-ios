@@ -46,8 +46,12 @@ class RootContainerViewModel: ObservableObject {
         setup()
     }
 
+    /// The migration check that decides between the migration screen and bootstrapping. Tests await it.
+    private(set) var migrationCheckTask: Task<Void, Never>?
+
     private func setup() {
-        platformSDKMigration.shouldConfirmMigration { [weak self] shouldConfirm in
+        migrationCheckTask = Task { @MainActor [weak self, platformSDKMigration] in
+            let shouldConfirm = await platformSDKMigration.shouldConfirmMigration()
             guard let self else { return }
 
             guard shouldConfirm else {

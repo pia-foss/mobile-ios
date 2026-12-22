@@ -18,7 +18,7 @@ final class PaymentProviderMock: PaymentProviderType {
         self.result = result
     }
 
-    func refreshPaymentReceipt(_ completion: @escaping (Result<JWS, Error>) -> Void) {
-        completion(result)
+    func refreshPaymentReceipt() async throws -> JWS {
+        try result.get()
     }
 }
