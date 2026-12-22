@@ -12,27 +12,31 @@ import Foundation
 final class LegacyVPNProfilesMock: LegacyVPNProfilesType, @unchecked Sendable {
 
     var isVPNConnectedResult = false
-    // When set, the completion is stashed instead of called, so a test can drive the timeout.
+    // When set, the read waits for `answerPendingIsVPNConnected(_:)`, so a test can drive the timeout.
     var withholdsIsVPNConnectedAnswer = false
-    private(set) var pendingIsVPNConnectedAnswer: ((Bool) -> Void)?
+    private var pendingIsVPNConnectedAnswer: CheckedContinuation<Bool, Never>?
     private(set) var isVPNConnectedCalledAttempt = 0
 
-    func isVPNConnected(_ completion: @escaping (Bool) -> Void) {
+    func isVPNConnected() async -> Bool {
         isVPNConnectedCalledAttempt += 1
 
         guard !withholdsIsVPNConnectedAnswer else {
-            pendingIsVPNConnectedAnswer = completion
-            return
+            return await withCheckedContinuation { pendingIsVPNConnectedAnswer = $0 }
         }
 
-        completion(isVPNConnectedResult)
+        return isVPNConnectedResult
+    }
+
+    func answerPendingIsVPNConnected(_ isConnected: Bool) {
+        pendingIsVPNConnectedAnswer?.resume(returning: isConnected)
+        pendingIsVPNConnectedAnswer = nil
     }
 
     var removeAllResult = true
     private(set) var removeAllCalledAttempt = 0
 
-    func removeAll(_ completion: @escaping (Bool) -> Void) {
+    func removeAll() async -> Bool {
         removeAllCalledAttempt += 1
-        completion(removeAllResult)
+        return removeAllResult
     }
 }

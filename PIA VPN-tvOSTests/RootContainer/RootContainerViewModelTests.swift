@@ -56,6 +56,10 @@ final class RootContainerViewModelTests: XCTestCase {
             refreshLatencyUseCase: fixture.refreshLatencyUseCaseMock,
             platformSDKMigration: fixture.platformSDKMigrationMock
         )
+        // The migration check starts bootstrapping; a check that never answers is left running.
+        if !fixture.platformSDKMigrationMock.withholdsShouldConfirmMigrationAnswer {
+            await sut.migrationCheckTask?.value
+        }
         sut.isBootstrapped = bootStrapped
         await sut.bootstrapTask?.value
     }

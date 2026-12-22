@@ -11,6 +11,7 @@ import XCTest
 
 @testable import PIA_VPN_tvOS
 
+@MainActor
 final class PlatformSDKMigrationUseCaseTests: XCTestCase {
 
     final class Fixture {
@@ -32,7 +33,7 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
         sut = nil
     }
 
-    private func instantiateSut(vpnStatusTimeout: DispatchTimeInterval = .seconds(3)) {
+    private func instantiateSut(vpnStatusTimeout: TimeInterval = 3) {
         sut = PlatformSDKMigrationUseCase(
             legacyVPNProfiles: fixture.legacyVPNProfilesMock,
             appPreferences: fixture.appPreferencesMock,
@@ -44,21 +45,9 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
 
     // The cleanup uses the VPN reading taken by the consent check, so the real launch sequence has
     // to be replayed: the check first, then bootstrap's cleanup.
-    private func runConsentCheckThenCleanup() {
-        _ = shouldConfirmMigration()
-        sut.cleanupLegacyVPNProfilesIfNeeded()
-    }
-
-    private func shouldConfirmMigration() -> Bool {
-        var result: Bool?
-        sut.shouldConfirmMigration { result = $0 }
-
-        guard let result else {
-            XCTFail("The migration check did not answer")
-            return false
-        }
-
-        return result
+    private func runConsentCheckThenCleanup() async {
+        _ = await sut.shouldConfirmMigration()
+        await sut.cleanupLegacyVPNProfilesIfNeeded()?.value
     }
 
     // MARK: - shouldUsePlatformSDKTunnel
@@ -87,28 +76,30 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
 
     // MARK: - shouldConfirmMigration
 
-    func testShouldConfirmMigration_WhenMigrationWasAlreadyConfirmed() {
+    func testShouldConfirmMigration_WhenMigrationWasAlreadyConfirmed() async {
         // GIVEN a launch whose consent is on record but whose cleanup has still to run
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         instantiateSut()
 
         // WHEN the migration check runs
         // THEN it does not ask the user again
-        XCTAssertFalse(shouldConfirmMigration())
+        let shouldConfirm = await sut.shouldConfirmMigration()
+        XCTAssertFalse(shouldConfirm)
 
         // AND it still reads the VPN status, because this launch is about to tear the legacy
         // tunnel down and the cleanup has no other way to learn there was one to restore
         XCTAssertEqual(fixture.legacyVPNProfilesMock.isVPNConnectedCalledAttempt, 1)
     }
 
-    func testShouldConfirmMigration_WhenTheLegacyProfilesWereAlreadyRemoved() {
+    func testShouldConfirmMigration_WhenTheLegacyProfilesWereAlreadyRemoved() async {
         // GIVEN that the legacy profiles were already removed
         fixture.appPreferencesMock.didCleanupLegacyVPNProfiles = true
         instantiateSut()
 
         // WHEN the migration check runs
         // THEN it does not ask the user
-        XCTAssertFalse(shouldConfirmMigration())
+        let shouldConfirm = await sut.shouldConfirmMigration()
+        XCTAssertFalse(shouldConfirm)
 
         // AND the consent is recorded silently, so the launch migrates
         XCTAssertTrue(fixture.appPreferencesMock.didConfirmPlatformSDKMigration)
@@ -117,7 +108,7 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
         XCTAssertEqual(fixture.legacyVPNProfilesMock.isVPNConnectedCalledAttempt, 0)
     }
 
-    func testShouldConfirmMigration_AsksTheNetworkExtensionRatherThanTheOnboardingFlag() {
+    func testShouldConfirmMigration_AsksTheNetworkExtensionRatherThanTheOnboardingFlag() async {
         // GIVEN a user with a live legacy tunnel who looks un-onboarded, because
         // `VPNConfigurationAvailability` lives in `UserDefaults.standard` (per bundle identifier,
         // cleared on logout) rather than in the app group the migration state uses
@@ -126,75 +117,69 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
 
         // WHEN the migration check runs
         // THEN the live tunnel still earns the confirmation notice
-        XCTAssertTrue(shouldConfirmMigration())
+        let shouldConfirm = await sut.shouldConfirmMigration()
+        XCTAssertTrue(shouldConfirm)
         XCTAssertEqual(fixture.legacyVPNProfilesMock.isVPNConnectedCalledAttempt, 1)
     }
 
-    func testShouldConfirmMigration_WhenTheLegacyTunnelIsNotConnected() {
+    func testShouldConfirmMigration_WhenTheLegacyTunnelIsNotConnected() async {
         // GIVEN a user with a legacy profile that is not connected
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = false
         instantiateSut()
 
         // WHEN the migration check runs
         // THEN it does not ask the user — nothing is interrupted
-        XCTAssertFalse(shouldConfirmMigration())
+        let shouldConfirm = await sut.shouldConfirmMigration()
+        XCTAssertFalse(shouldConfirm)
 
         // AND the consent is recorded silently, so the launch migrates
         XCTAssertTrue(fixture.appPreferencesMock.didConfirmPlatformSDKMigration)
     }
 
-    func testShouldConfirmMigration_WhenTheLegacyTunnelIsConnected() {
+    func testShouldConfirmMigration_WhenTheLegacyTunnelIsConnected() async {
         // GIVEN a user with a live legacy tunnel
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = true
         instantiateSut()
 
         // WHEN the migration check runs
         // THEN the user is asked to confirm
-        XCTAssertTrue(shouldConfirmMigration())
+        let shouldConfirm = await sut.shouldConfirmMigration()
+        XCTAssertTrue(shouldConfirm)
 
         // AND the consent is not recorded until they do
         XCTAssertFalse(fixture.appPreferencesMock.didConfirmPlatformSDKMigration)
     }
 
-    func testShouldConfirmMigration_WhenTheVPNStatusReadStalls() {
+    func testShouldConfirmMigration_WhenTheVPNStatusReadStalls() async {
         // GIVEN a VPN status read that never answers
         fixture.legacyVPNProfilesMock.withholdsIsVPNConnectedAnswer = true
-        instantiateSut(vpnStatusTimeout: .milliseconds(10))
+        instantiateSut(vpnStatusTimeout: 0.01)
 
         // WHEN the migration check runs
-        let expectation = expectation(description: "The migration check times out")
-        var result: Bool?
-        sut.shouldConfirmMigration {
-            result = $0
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1)
+        let result = await sut.shouldConfirmMigration()
 
         // THEN the timeout answers 'no', so this launch stays on the legacy profile
-        XCTAssertEqual(result, false)
+        XCTAssertFalse(result)
 
         // AND the consent is not recorded, so the next launch asks again
         XCTAssertFalse(fixture.appPreferencesMock.didConfirmPlatformSDKMigration)
     }
 
-    func testShouldConfirmMigration_WhenTheVPNStatusArrivesAfterTheTimeout() {
+    func testShouldConfirmMigration_WhenTheVPNStatusArrivesAfterTheTimeout() async {
         // GIVEN a launch that already has consent but has still to clean up, whose VPN status read
         // does not answer in time
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         fixture.legacyVPNProfilesMock.withholdsIsVPNConnectedAnswer = true
         fixture.accountProviderMock.isLoggedIn = true
-        instantiateSut(vpnStatusTimeout: .milliseconds(10))
-
-        let expectation = expectation(description: "The migration check times out")
-        sut.shouldConfirmMigration { _ in expectation.fulfill() }
-        wait(for: [expectation], timeout: 1)
+        instantiateSut(vpnStatusTimeout: 0.01)
+        _ = await sut.shouldConfirmMigration()
 
         // WHEN the reading lands late, reporting a live tunnel
-        fixture.legacyVPNProfilesMock.pendingIsVPNConnectedAnswer?(true)
+        fixture.legacyVPNProfilesMock.answerPendingIsVPNConnected(true)
 
         // THEN the cleanup still restores the connection: this launch migrates regardless of the
         // timeout, so a discarded reading would tear the tunnel down for good
-        sut.cleanupLegacyVPNProfilesIfNeeded()
+        await sut.cleanupLegacyVPNProfilesIfNeeded()?.value
         XCTAssertEqual(fixture.vpnConnectSpy.callAttempt, 1)
     }
 
@@ -215,60 +200,60 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
 
     // MARK: - cleanupLegacyVPNProfilesIfNeeded
 
-    func testCleanupLegacyVPNProfiles_WhenTheMigrationWasNotConfirmed() {
+    func testCleanupLegacyVPNProfiles_WhenTheMigrationWasNotConfirmed() async {
         // GIVEN a launch that has not migrated
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = false
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = true
         instantiateSut()
 
         // WHEN the cleanup runs without the user having confirmed
-        sut.cleanupLegacyVPNProfilesIfNeeded()
+        await sut.cleanupLegacyVPNProfilesIfNeeded()?.value
 
         // THEN nothing is removed
         XCTAssertEqual(fixture.legacyVPNProfilesMock.removeAllCalledAttempt, 0)
     }
 
-    func testCleanupLegacyVPNProfiles_WhenTheProfilesWereAlreadyRemoved() {
+    func testCleanupLegacyVPNProfiles_WhenTheProfilesWereAlreadyRemoved() async {
         // GIVEN a migrated launch whose legacy profiles are already gone
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         fixture.appPreferencesMock.didCleanupLegacyVPNProfiles = true
         instantiateSut()
 
         // WHEN the cleanup runs
-        runConsentCheckThenCleanup()
+        await runConsentCheckThenCleanup()
 
         // THEN it does not run again
         XCTAssertEqual(fixture.legacyVPNProfilesMock.removeAllCalledAttempt, 0)
     }
 
-    func testCleanupLegacyVPNProfiles_WhenTheRemovalSucceeds() {
+    func testCleanupLegacyVPNProfiles_WhenTheRemovalSucceeds() async {
         // GIVEN a migrated launch with a legacy profile still installed
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         fixture.legacyVPNProfilesMock.removeAllResult = true
         instantiateSut()
 
         // WHEN the cleanup runs
-        runConsentCheckThenCleanup()
+        await runConsentCheckThenCleanup()
 
         // THEN the profile is removed and the cleanup is latched
         XCTAssertEqual(fixture.legacyVPNProfilesMock.removeAllCalledAttempt, 1)
         XCTAssertTrue(fixture.appPreferencesMock.didCleanupLegacyVPNProfiles)
     }
 
-    func testCleanupLegacyVPNProfiles_WhenTheRemovalFails() {
+    func testCleanupLegacyVPNProfiles_WhenTheRemovalFails() async {
         // GIVEN a migrated launch where the removal cannot be verified
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         fixture.legacyVPNProfilesMock.removeAllResult = false
         instantiateSut()
 
         // WHEN the cleanup runs
-        runConsentCheckThenCleanup()
+        await runConsentCheckThenCleanup()
 
         // THEN the cleanup is not latched, so the next launch retries
         XCTAssertFalse(fixture.appPreferencesMock.didCleanupLegacyVPNProfiles)
     }
 
-    func testCleanupLegacyVPNProfiles_WhenTheTunnelWasLive() {
+    func testCleanupLegacyVPNProfiles_WhenTheTunnelWasLive() async {
         // GIVEN a migrated launch with a live legacy tunnel and a logged in user
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = true
@@ -276,18 +261,19 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
         instantiateSut()
 
         // WHEN the cleanup runs
-        runConsentCheckThenCleanup()
+        await runConsentCheckThenCleanup()
 
         // THEN removing the configuration is followed by a reconnect
         XCTAssertEqual(fixture.vpnConnectSpy.callAttempt, 1)
     }
 
-    func testCleanupLegacyVPNProfiles_WhenTheTunnelWentDownBeforeTheCleanupRan() {
+    func testCleanupLegacyVPNProfiles_WhenTheTunnelWentDownBeforeTheCleanupRan() async {
         // GIVEN a user who confirmed the migration with a live tunnel
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = true
         fixture.accountProviderMock.isLoggedIn = true
         instantiateSut()
-        XCTAssertTrue(shouldConfirmMigration())
+        let shouldConfirm = await sut.shouldConfirmMigration()
+        XCTAssertTrue(shouldConfirm)
         sut.confirmMigration()
 
         // AND GIVEN the tunnel is already gone by the time the cleanup runs, because registering
@@ -295,26 +281,26 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = false
 
         // WHEN the cleanup runs
-        sut.cleanupLegacyVPNProfilesIfNeeded()
+        await sut.cleanupLegacyVPNProfilesIfNeeded()?.value
 
         // THEN the reconnect still happens: the reading taken before bootstrap is what counts
         XCTAssertEqual(fixture.vpnConnectSpy.callAttempt, 1)
     }
 
-    func testCleanupLegacyVPNProfiles_WhenTheTunnelWasNotLive() {
+    func testCleanupLegacyVPNProfiles_WhenTheTunnelWasNotLive() async {
         // GIVEN a migrated launch with no live tunnel
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = false
         instantiateSut()
 
         // WHEN the cleanup runs
-        runConsentCheckThenCleanup()
+        await runConsentCheckThenCleanup()
 
         // THEN the VPN is not turned on behind the user's back
         XCTAssertFalse(fixture.vpnConnectSpy.wasCalled)
     }
 
-    func testCleanupLegacyVPNProfiles_WhenTheUserIsLoggedOut() {
+    func testCleanupLegacyVPNProfiles_WhenTheUserIsLoggedOut() async {
         // GIVEN a migrated launch with a live tunnel but no logged in user
         fixture.appPreferencesMock.didConfirmPlatformSDKMigration = true
         fixture.legacyVPNProfilesMock.isVPNConnectedResult = true
@@ -322,7 +308,7 @@ final class PlatformSDKMigrationUseCaseTests: XCTestCase {
         instantiateSut()
 
         // WHEN the cleanup runs
-        runConsentCheckThenCleanup()
+        await runConsentCheckThenCleanup()
 
         // THEN no reconnection is attempted
         XCTAssertFalse(fixture.vpnConnectSpy.wasCalled)

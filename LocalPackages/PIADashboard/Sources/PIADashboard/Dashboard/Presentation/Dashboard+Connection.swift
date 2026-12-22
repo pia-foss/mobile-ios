@@ -156,7 +156,7 @@
             /// Puts the widget in its logged-out state.
             public var widgetLoggedOut: @MainActor () -> Void
             public var accountEvents: @MainActor () -> AsyncStream<AccountEvent>
-            public var refreshAccount: @MainActor () -> Void
+            public var refreshAccount: @MainActor () async -> Void
             /// Servers picked outside the dashboard's tiles, such as in the region list, which connect the way a
             /// tile's do.
             public var serverSelections: @MainActor () -> AsyncStream<Server>
@@ -189,7 +189,7 @@
                 endLiveActivity: @MainActor @escaping () async -> Void,
                 widgetLoggedOut: @MainActor @escaping () -> Void,
                 accountEvents: @MainActor @escaping () -> AsyncStream<AccountEvent>,
-                refreshAccount: @MainActor @escaping () -> Void,
+                refreshAccount: @MainActor @escaping () async -> Void,
                 serverSelections: @MainActor @escaping () -> AsyncStream<Server>
             ) {
                 self.isLoggedIn = isLoggedIn

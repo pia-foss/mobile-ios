@@ -17,19 +17,15 @@ final class PaymentProvider: PaymentProviderType {
         self.store = store
     }
 
-    func refreshPaymentReceipt(_ completion: @escaping (Result<JWS, Error>) -> Void) {
-        Task { [weak self] in
-            if let error = await self?.store.synchronizeEntitlements() {
-                completion(.failure(error))
-                return
-            }
-
-            guard let jws = await self?.store.currentSubscriptionReceipt()?.jws else {
-                completion(.failure(ClientError.unexpectedReply))
-                return
-            }
-
-            completion(.success(jws))
+    func refreshPaymentReceipt() async throws -> JWS {
+        if let error = await store.synchronizeEntitlements() {
+            throw error
         }
+
+        guard let jws = await store.currentSubscriptionReceipt()?.jws else {
+            throw ClientError.unexpectedReply
+        }
+
+        return jws
     }
 }

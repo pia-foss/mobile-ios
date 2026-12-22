@@ -10,5 +10,5 @@ import Foundation
 import PIABase
 
 protocol PaymentProviderType {
-    func refreshPaymentReceipt(_ completion: @escaping (Result<JWS, Error>) -> Void)
+    func refreshPaymentReceipt() async throws -> JWS
 }

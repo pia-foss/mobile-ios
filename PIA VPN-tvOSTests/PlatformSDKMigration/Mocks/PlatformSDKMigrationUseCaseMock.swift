@@ -14,21 +14,23 @@ final class PlatformSDKMigrationUseCaseMock: PlatformSDKMigrationUseCaseType, @u
     var shouldUsePlatformSDKTunnel = true
 
     var shouldConfirmMigrationResult = false
-    // When set, the completion is stashed in `pendingConfirmationCheck` instead of being called,
-    // so a test can assert what the app does while the check is still in flight.
+    // When set, the check never answers, so a test can assert what the app does while it is
+    // still in flight.
     var withholdsShouldConfirmMigrationAnswer = false
-    private(set) var pendingConfirmationCheck: ((Bool) -> Void)?
+    private var pendingConfirmationCheck: CheckedContinuation<Void, Never>?
     private(set) var shouldConfirmMigrationCalledAttempt = 0
 
-    func shouldConfirmMigration(_ completion: @escaping (Bool) -> Void) {
+    @MainActor
+    func shouldConfirmMigration() async -> Bool {
         shouldConfirmMigrationCalledAttempt += 1
 
         guard !withholdsShouldConfirmMigrationAnswer else {
-            pendingConfirmationCheck = completion
-            return
+            // Kept rather than dropped, so the runtime does not report a leaked continuation.
+            await withCheckedContinuation { pendingConfirmationCheck = $0 }
+            return false
         }
 
-        completion(shouldConfirmMigrationResult)
+        return shouldConfirmMigrationResult
     }
 
     private(set) var confirmMigrationCalledAttempt = 0
@@ -39,7 +41,9 @@ final class PlatformSDKMigrationUseCaseMock: PlatformSDKMigrationUseCaseType, @u
 
     private(set) var cleanupLegacyVPNProfilesIfNeededCalledAttempt = 0
 
-    func cleanupLegacyVPNProfilesIfNeeded() {
+    @discardableResult
+    func cleanupLegacyVPNProfilesIfNeeded() -> Task<Void, Never>? {
         cleanupLegacyVPNProfilesIfNeededCalledAttempt += 1
+        return nil
     }
 }
