@@ -19,12 +19,16 @@ class VpnConfigurationProviderTypeMock: VpnConfigurationProviderType {
         self.error = error
     }
 
-    func install(force forceInstall: Bool, _ callback: SuccessLibraryCallback?) {
-        callback?(error)
+    func install(force forceInstall: Bool) async throws {
+        if let error {
+            throw error
+        }
     }
 
-    func uninstall(_ callback: SuccessLibraryCallback?) {
-        callback?(error)
+    func uninstall() async throws {
+        if let error {
+            throw error
+        }
     }
 
 }

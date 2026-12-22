@@ -70,18 +70,15 @@ public final class MockVPNProvider: VPNProvider, ConfigurationAccess, DatabaseAc
     }
 
     /// :nodoc:
-    public func install(force forceInstall: Bool, _ callback: SuccessLibraryCallback?) {
-        callback?(nil)
+    public func install(force forceInstall: Bool) async throws {
     }
 
     /// :nodoc:
-    public func obtainVPNPermission(_ callback: SuccessLibraryCallback?) {
-        callback?(nil)
+    public func obtainVPNPermission() async throws {
     }
 
     /// :nodoc:
-    public func uninstall(_ callback: SuccessLibraryCallback?) {
-        callback?(nil)
+    public func uninstall() async throws {
     }
 
     /// :nodoc:
@@ -89,54 +86,48 @@ public final class MockVPNProvider: VPNProvider, ConfigurationAccess, DatabaseAc
     }
 
     /// :nodoc:
-    public func connect(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func connect() async throws {
         vpnStatus = .connected
         Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
-        callback?(nil)
     }
 
     /// :nodoc:
-    public func disconnect(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func disconnect() async throws {
         vpnStatus = .disconnected
         Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
-        callback?(nil)
     }
 
     /// :nodoc:
-    public func updatePreferences(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func updatePreferences() async throws {
         Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
-        callback?(nil)
     }
 
     /// :nodoc:
-    public func reconnect(after delay: Int?, forceDisconnect: Bool = false, _ callback: SuccessLibraryCallback?) {
-        let disconnectionDelay: Int
-        //        if (vpnStatus == .changingServer) {
-        //            disconnectionDelay = 1000
-        //        } else {
+    @MainActor
+    public func reconnect(after delay: Int?, forceDisconnect: Bool = false) async throws {
         vpnStatus = .disconnecting
-        disconnectionDelay = 200
-        //        }
+        try? await Task.sleep(nanoseconds: 200 * 1_000_000)
 
-        Macros.dispatch(after: .milliseconds(disconnectionDelay)) {
-            self.vpnStatus = .disconnected
-            Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
+        vpnStatus = .disconnected
+        Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
 
-            Macros.dispatch(after: .milliseconds(delay ?? self.accessedConfiguration.vpnReconnectionDelay)) {
-                self.vpnStatus = .connected
-                Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
-                callback?(nil)
-            }
-        }
+        let reconnectionDelay = delay ?? accessedConfiguration.vpnReconnectionDelay
+        try? await Task.sleep(nanoseconds: UInt64(reconnectionDelay) * 1_000_000)
+
+        vpnStatus = .connected
+        Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
     }
 
     /// :nodoc:
-    public func dataUsage(_ callback: LibraryCallback<Usage>?) {
-        callback?(nil, ClientError.unsupported)
+    public func dataUsage() async throws -> Usage? {
+        throw ClientError.unsupported
     }
 
     /// :nodoc:
-    public func requestTunnelLog(_ callback: LibraryCallback<String>?) {
-        callback?(nil, ClientError.unsupported)
+    public func requestTunnelLog() async throws -> String? {
+        throw ClientError.unsupported
     }
 }

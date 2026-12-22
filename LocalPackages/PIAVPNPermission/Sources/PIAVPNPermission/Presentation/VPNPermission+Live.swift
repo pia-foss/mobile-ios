@@ -27,24 +27,20 @@ private let log = Logger(label: String(describing: VPNPermission.Dependencies.se
 extension VPNPermission.Dependencies {
 
     /// - Parameters:
-    ///   - obtainPermission: Installs the VPN profile, calling back with `nil` on success. The
-    ///     callback may arrive on any queue.
+    ///   - obtainPermission: Installs the VPN profile, throwing if the permission isn't granted.
     public static func live(
-        obtainPermission: @MainActor @escaping (@escaping @Sendable ((any Error)?) -> Void) -> Void,
+        obtainPermission: @MainActor @escaping () async throws -> Void,
         canSendMail: @MainActor @escaping () -> Bool,
         emit: @MainActor @escaping (VPNPermission.Output) -> Void
     ) -> VPNPermission.Dependencies {
         VPNPermission.Dependencies(
             requestPermission: {
-                await withCheckedContinuation { continuation in
-                    obtainPermission { error in
-                        if let error {
-                            log.error("Failed to obtain VPN permission: \(error)")
-                            continuation.resume(returning: .failure(error))
-                        } else {
-                            continuation.resume(returning: .success(()))
-                        }
-                    }
+                do {
+                    try await obtainPermission()
+                    return .success(())
+                } catch {
+                    log.error("Failed to obtain VPN permission: \(error)")
+                    return .failure(error)
                 }
             },
             canSendMail: canSendMail,

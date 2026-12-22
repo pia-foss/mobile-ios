@@ -239,17 +239,15 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
         let execute: (Bool) -> Void = { [weak self] shouldReconnect in
             let loading = self?.presenter as? AnimatingLoadingDelegate
             loading?.showLoadingAnimation()
-            action.execute { _ in
+            Task { @MainActor in
+                try? await action.execute()
                 if shouldReconnect && !isDisconnected {
-                    Client.providers.vpnProvider.reconnect(after: nil, forceDisconnect: true) { _ in
-                        completion()
-                        loading?.hideLoadingAnimation()
-                    }
+                    try? await Client.providers.vpnProvider.reconnect(after: nil, forceDisconnect: true)
                 } else {
-                    Client.providers.vpnProvider.updatePreferences(nil)
-                    completion()
-                    loading?.hideLoadingAnimation()
+                    try? await Client.providers.vpnProvider.updatePreferences()
                 }
+                completion()
+                loading?.hideLoadingAnimation()
             }
         }
 

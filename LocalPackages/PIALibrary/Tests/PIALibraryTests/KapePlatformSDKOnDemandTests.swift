@@ -98,11 +98,11 @@ final class KapePlatformSDKOnDemandTests: XCTestCase {
 
     /// The reported bug: disconnected + a Settings save (`force == false`, the value
     /// `DefaultVPNProvider.install` passes while the status is not connected/connecting).
-    func testSavingWhileDisconnectedDoesNotArmOnDemand() {
+    func testSavingWhileDisconnectedDoesNotArmOnDemand() throws {
         let (profile, vpn) = makeSubject()
         XCTAssertEqual(Client.providers.vpnProvider.vpnStatus, .disconnected)
 
-        profile.doSave(vpn, withConfiguration: makeConfiguration(), force: false, nil)
+        try profile.configure(vpn, withConfiguration: makeConfiguration(), force: false)
 
         XCTAssertFalse(
             vpn.isOnDemandEnabled,
@@ -114,11 +114,11 @@ final class KapePlatformSDKOnDemandTests: XCTestCase {
 
     /// The behaviour that must survive the fix: a user-initiated connect saves with
     /// `force == true`, and the kill switch has to be armed for that session.
-    func testConnectArmsOnDemandEvenThoughTheTunnelIsNotUpYet() {
+    func testConnectArmsOnDemandEvenThoughTheTunnelIsNotUpYet() throws {
         let (profile, vpn) = makeSubject()
         XCTAssertEqual(Client.providers.vpnProvider.vpnStatus, .disconnected)
 
-        profile.doSave(vpn, withConfiguration: makeConfiguration(), force: true, nil)
+        try profile.configure(vpn, withConfiguration: makeConfiguration(), force: true)
 
         XCTAssertTrue(
             vpn.isOnDemandEnabled,

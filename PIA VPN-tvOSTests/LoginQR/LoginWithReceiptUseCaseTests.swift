@@ -23,7 +23,7 @@ final class LoginWithReceiptUseCaseTests: XCTestCase {
     var fixture: Fixture!
     var sut: LoginWithReceiptUseCase!
 
-    func instantiateSut(paymentProviderResult: Result<JWS, Error>, loginProviderResult: ClientResult<UserAccount>) {
+    func instantiateSut(paymentProviderResult: Result<JWS, Error>, loginProviderResult: Result<UserAccount, ClientError>) {
         fixture.paymentProviderMock = PaymentProviderMock(result: paymentProviderResult)
         switch loginProviderResult {
         case .success(let user):

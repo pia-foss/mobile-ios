@@ -29,12 +29,10 @@
         public static var live: Self {
             Self(
                 traffic: {
-                    await withCheckedContinuation { continuation in
-                        Client.providers.vpnProvider.dataUsage { usage, _ in
-                            let traffic = usage.map { UsageTile.Traffic(downloaded: $0.downloaded, uploaded: $0.uploaded) }
-                            continuation.resume(returning: traffic ?? .zero)
-                        }
-                    }
+                    let usage = try? await Client.providers.vpnProvider.dataUsage()
+                    return usage.map {
+                        UsageTile.Traffic(downloaded: $0.downloaded, uploaded: $0.uploaded)
+                    } ?? .zero
                 },
                 trafficUpdates: {
                     NotificationCenter.default.updates(named: .PIAVPNUsageUpdate)

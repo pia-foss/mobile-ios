@@ -10,9 +10,9 @@ import Foundation
 import PIALibrary
 
 protocol VpnConfigurationProviderType {
-    func install(force forceInstall: Bool, _ callback: SuccessLibraryCallback?)
+    func install(force forceInstall: Bool) async throws
 
-    func uninstall(_ callback: SuccessLibraryCallback?)
+    func uninstall() async throws
 }
 
 class VpnConfigurationProvider: VpnConfigurationProviderType {
@@ -22,11 +22,11 @@ class VpnConfigurationProvider: VpnConfigurationProviderType {
         self.vpnProvider = vpnProvider
     }
 
-    func install(force forceInstall: Bool, _ callback: SuccessLibraryCallback?) {
-        vpnProvider.install(force: forceInstall, callback)
+    func install(force forceInstall: Bool) async throws {
+        try await vpnProvider.install(force: forceInstall)
     }
 
-    func uninstall(_ callback: SuccessLibraryCallback?) {
-        self.vpnProvider.uninstall(callback)
+    func uninstall() async throws {
+        try await vpnProvider.uninstall()
     }
 }

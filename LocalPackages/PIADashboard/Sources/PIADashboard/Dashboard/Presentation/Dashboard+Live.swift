@@ -181,15 +181,16 @@
                 },
                 connect: {
                     app.verifyAccountInfo()
-                    let succeeded = await withCheckedContinuation { continuation in
-                        // Sendable, so not tied to the main actor: the library may call back on any queue.
-                        Client.providers.vpnProvider.connect { @Sendable error in
-                            continuation.resume(returning: error == nil)
-                        }
-                        NotificationCenter.default.post(name: .PIAServerHasBeenUpdated, object: nil)
-                    }
-                    if !succeeded {
-                        log.error("VPN connect failed")
+                    // The tiles listening for this refresh asynchronously, so posting it before the
+                    // connect starts changes nothing for them.
+                    NotificationCenter.default.post(name: .PIAServerHasBeenUpdated, object: nil)
+                    let succeeded: Bool
+                    do {
+                        try await Client.providers.vpnProvider.connect()
+                        succeeded = true
+                    } catch {
+                        log.error("VPN connect failed: \(error.localizedDescription)")
+                        succeeded = false
                     }
                     Client.configuration.connectedManually = true
                     do {
@@ -204,9 +205,7 @@
                 disconnect: {
                     // Stops the VPN from reconnecting on its own.
                     Client.configuration.disconnectedManually = true
-                    await withCheckedContinuation { continuation in
-                        Client.providers.vpnProvider.disconnect { @Sendable _ in continuation.resume() }
-                    }
+                    try? await Client.providers.vpnProvider.disconnect()
                 },
                 displayedServer: app.displayedServer,
                 showsChangeLocationAlert: { Client.preferences.showReconnectNotifications },
@@ -221,12 +220,10 @@
                     NotificationCenter.default.post(name: .PIAQuickSettingsHaveChanged, object: nil)
                 },
                 reconnect: {
-                    Client.providers.vpnProvider.reconnect(after: nil, forceDisconnect: true, nil)
+                    try? await Client.providers.vpnProvider.reconnect(after: nil, forceDisconnect: true)
                 },
                 reinstall: {
-                    await withCheckedContinuation { continuation in
-                        Client.providers.vpnProvider.install(force: false) { @Sendable _ in continuation.resume() }
-                    }
+                    try? await Client.providers.vpnProvider.install(force: false)
                 },
                 settingsChanges: {
                     // Settings applies its own changes when it closes; asking again would reconnect twice.

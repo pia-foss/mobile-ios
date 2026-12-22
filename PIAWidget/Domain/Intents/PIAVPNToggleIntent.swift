@@ -15,23 +15,22 @@ struct PIAVPNToggleIntent: AppIntent {
     static var supportedModes: IntentModes { .foreground }
 
     func perform() async throws -> some IntentResult {
-        let error: Error? = await withCheckedContinuation { continuation in
-            let callback = { error in
-                continuation.resume(returning: error)
-            }
-            // Runs in the main thread after some delay, allowing the app to fully open from a cold start if needed.
-            Macros.dispatch(after: .milliseconds(200)) {
-                if Client.providers.vpnProvider.isVPNConnected {
-                    Client.providers.vpnProvider.disconnect(callback)
-                } else {
-                    Client.providers.vpnProvider.connect(callback)
-                }
-            }
-        }
-
-        if let error {
+        // Waits a little, allowing the app to fully open from a cold start if needed.
+        try? await Task.sleep(nanoseconds: 200 * 1_000_000)
+        do {
+            try await Self.toggle()
+        } catch {
             log.error("Failed to toggle VPN: \(error)")
         }
         return .result()
+    }
+
+    @MainActor
+    private static func toggle() async throws {
+        if Client.providers.vpnProvider.isVPNConnected {
+            try await Client.providers.vpnProvider.disconnect()
+        } else {
+            try await Client.providers.vpnProvider.connect()
+        }
     }
 }
