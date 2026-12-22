@@ -22,11 +22,18 @@
 
 import Foundation
 
-final class UserDefaultsKeyed<Key> where Key: RawRepresentable, Key.RawValue == String {
-    private let defaults: UserDefaults
+struct UserDefaultsKeyed<Key>: Sendable where Key: RawRepresentable, Key.RawValue == String {
+    private let suiteName: String?
 
-    init(defaults: UserDefaults) {
-        self.defaults = defaults
+    /// `nil` uses the standard defaults, as does a suite that can't be opened.
+    init(suiteName: String?) {
+        self.suiteName = suiteName
+    }
+
+    /// Resolved on each access rather than stored: `UserDefaults` isn't `Sendable`, and instances
+    /// of one suite share the same preferences cache.
+    private var defaults: UserDefaults {
+        return suiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
     }
 
     func array(forKey key: Key) -> [Any]? {

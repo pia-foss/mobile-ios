@@ -29,7 +29,11 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
 
     /// App-group UserDefaults, the source of all user-set connection config read by this profile.
     /// Internal (not private) so the per-protocol extensions in `+WireGuard`/`+OpenVPN` can read it.
-    lazy var sharedDefaults = UserDefaults(suiteName: AppConstants.appGroup) ?? .standard
+    /// Resolved on each read rather than stored: `UserDefaults` isn't `Sendable`, and instances of
+    /// one suite share the same preferences cache.
+    var sharedDefaults: UserDefaults {
+        return UserDefaults(suiteName: AppConstants.appGroup) ?? .standard
+    }
 
     public static let vpnType: String = "PlatformSDK"
 
@@ -41,7 +45,16 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
         return bundleIdentifier
     }
 
-    public var native: Any?
+    private let nativeManager = Mutex<NETunnelProviderManager?>(nil)
+
+    public var native: Any? {
+        get {
+            return nativeManager.withLock { $0 }
+        }
+        set {
+            nativeManager.withLock { $0 = newValue as? NETunnelProviderManager }
+        }
+    }
 
     public var connectionDate: Date? {
         guard let native = native as? NETunnelProviderManager else { return nil }

@@ -22,7 +22,7 @@
 
 import Foundation
 
-protocol PlainStore: AnyObject {
+protocol PlainStore: AnyObject, Sendable {
 
     // MARK: Account
 
