@@ -1,5 +1,7 @@
 import Foundation
 
+@testable import PIALibrary
+
 final class MockDedicatedIPServerMapper: DedicatedIPServerMapperType, @unchecked Sendable {
     var result: Result<[Server], ClientError> = .success([])
 

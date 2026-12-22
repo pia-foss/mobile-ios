@@ -221,12 +221,6 @@ final class Bootstrapper {
             Client.configuration.enablesConnectivityUpdates = false
             Client.useMockVPNProvider()
         }
-        if Flags.shared.usesMockInApp {
-            Client.useMockInAppProvider()
-        }
-        if Flags.shared.usesMockAccount {
-            Client.useMockAccountProvider(AppConfiguration.Mock.accountProvider)
-        }
 
         Client.bootstrap()
         Server.migrateLegacyDIPFavorites()
