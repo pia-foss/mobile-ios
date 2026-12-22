@@ -24,6 +24,8 @@ import Foundation
 import PIABase
 import StoreKit
 
+@testable import PIALibrary
+
 #if os(iOS) || os(tvOS)
     struct MockProduct: InAppProduct {
         enum Native { case none }

@@ -23,6 +23,8 @@
 import Foundation
 import PIABase
 
+@testable import PIALibrary
+
 final class MockWebServices: WebServices, @unchecked Sendable {
 
     var messageType: InAppMessageType = .view

@@ -30,10 +30,6 @@ class Flags: NSObject {
 
     @objc private(set) var customizesWelcomePreset = false
 
-    @objc private(set) var usesMockAccount = false
-
-    @objc private(set) var usesMockInApp = false
-
     @objc private(set) var usesMockVPN = false
 
     @objc private(set) var enablesEncryptionSettings = true
