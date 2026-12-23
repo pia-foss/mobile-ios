@@ -15,27 +15,20 @@ final class LegacyVPNProfiles: LegacyVPNProfilesType {
 
     private static let liveVPNStatuses: [NEVPNStatus] = [.connected, .connecting, .reasserting]
 
-    func isVPNConnected(_ completion: @escaping (Bool) -> Void) {
-        NETunnelProviderManager.loadAllFromPreferences { managers, _ in
-            let isTunnelProviderConnected =
-                managers?.contains { manager in
-                    !Self.isPlatformSDKTunnel(manager) && Self.liveVPNStatuses.contains(manager.connection.status)
-                } == true
+    func isVPNConnected() async -> Bool {
+        let managers = try? await NETunnelProviderManager.loadAllFromPreferences()
+        let isTunnelProviderConnected =
+            managers?.contains { manager in
+                !Self.isPlatformSDKTunnel(manager) && Self.liveVPNStatuses.contains(manager.connection.status)
+            } == true
 
-            guard !isTunnelProviderConnected else {
-                DispatchQueue.main.async {
-                    completion(true)
-                }
-
-                return
-            }
-
-            let ikEv2Manager = NEVPNManager.shared()
-            ikEv2Manager.loadFromPreferences { _ in
-                let isIKEv2Connected = Self.liveVPNStatuses.contains(ikEv2Manager.connection.status)
-                DispatchQueue.main.async { completion(isIKEv2Connected) }
-            }
+        guard !isTunnelProviderConnected else {
+            return true
         }
+
+        let ikEv2Manager = NEVPNManager.shared()
+        try? await ikEv2Manager.loadFromPreferences()
+        return Self.liveVPNStatuses.contains(ikEv2Manager.connection.status)
     }
 
     /// Removes the legacy IKEv2 configuration from the personal-VPN slot.
@@ -45,10 +38,8 @@ final class LegacyVPNProfiles: LegacyVPNProfilesType {
     /// removal as one half of its wider prune. That helper already treats "no configuration
     /// installed" as success and never writes the app's VPN status, so the missing-configuration and
     /// re-read fallbacks this method used to need are handled inside it.
-    func removeAll(_ completion: @escaping (Bool) -> Void) {
-        LegacyVPNConfigurationCleanup.remove { didRemove in
-            DispatchQueue.main.async { completion(didRemove) }
-        }
+    func removeAll() async -> Bool {
+        await LegacyVPNConfigurationCleanup.remove()
     }
 
     private static func isPlatformSDKTunnel(_ manager: NETunnelProviderManager) -> Bool {

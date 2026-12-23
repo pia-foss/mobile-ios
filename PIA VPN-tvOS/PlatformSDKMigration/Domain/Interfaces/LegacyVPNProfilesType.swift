@@ -8,6 +8,6 @@
 import Foundation
 
 protocol LegacyVPNProfilesType: Sendable {
-    func isVPNConnected(_ completion: @escaping (Bool) -> Void)
-    func removeAll(_ completion: @escaping (Bool) -> Void)
+    func isVPNConnected() async -> Bool
+    func removeAll() async -> Bool
 }

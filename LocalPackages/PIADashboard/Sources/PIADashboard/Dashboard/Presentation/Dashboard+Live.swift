@@ -92,7 +92,7 @@
             /// Selects `server`, which connects or reconnects to it (setting `Client.preferences.displayedServer`).
             public var selectServer: @MainActor (Server) -> Void
             /// Checks, now and then, that the account's information can still be fetched.
-            public var verifyAccountInfo: @MainActor () -> Void
+            public var verifyAccountInfo: @MainActor () async -> Void
             /// Counts a failed connection towards the "connection issues" prompt (`RatingManager`).
             public var handleConnectionError: @MainActor () -> Void
             /// Follows each status update in the app target: the status bar style
@@ -107,7 +107,7 @@
                 isTrustedNetwork: @MainActor @escaping () -> Bool,
                 displayedServer: @MainActor @escaping () -> Server,
                 selectServer: @MainActor @escaping (Server) -> Void,
-                verifyAccountInfo: @MainActor @escaping () -> Void,
+                verifyAccountInfo: @MainActor @escaping () async -> Void,
                 handleConnectionError: @MainActor @escaping () -> Void,
                 statusChanged: @MainActor @escaping (VPNStatus) -> Void,
                 serverSelections: @MainActor @escaping () -> AsyncStream<Server>
@@ -180,7 +180,10 @@
                     }
                 },
                 connect: {
-                    app.verifyAccountInfo()
+                    // Not awaited: the connect must not wait for an account request.
+                    Task {
+                        await app.verifyAccountInfo()
+                    }
                     // The tiles listening for this refresh asynchronously, so posting it before the
                     // connect starts changes nothing for them.
                     NotificationCenter.default.post(name: .PIAServerHasBeenUpdated, object: nil)
@@ -256,9 +259,7 @@
                 accountEvents: accountEvents,
                 refreshAccount: {
                     guard Client.providers.accountProvider.isLoggedIn else { return }
-                    Task { @MainActor in
-                        try? await Client.providers.accountProvider.refreshAccountInfo()
-                    }
+                    try? await Client.providers.accountProvider.refreshAccountInfo()
                 },
                 serverSelections: app.serverSelections
             )

@@ -18,12 +18,10 @@ enum PlatformSDKMigrationFactory {
             appPreferences: AppPreferences.shared,
             accountProvider: SettingsFactory.makeDefaultAccountProvider(),
             connectVPN: {
-                Task {
-                    do {
-                        try await Client.providers.vpnProvider.connect()
-                    } catch {
-                        log.error("cleanupLegacyVPNProfiles: could not reconnect (\(error.localizedDescription))")
-                    }
+                do {
+                    try await Client.providers.vpnProvider.connect()
+                } catch {
+                    log.error("cleanupLegacyVPNProfiles: could not reconnect (\(error.localizedDescription))")
                 }
             }
         )

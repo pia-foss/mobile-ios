@@ -181,7 +181,9 @@
                 )
 
             case .account(.becameActive):
-                return .fireAndForget { [connection] in connection.refreshAccount() }
+                return .fireAndForget { [connection] in
+                    await connection.refreshAccount()
+                }
 
             default:
                 return nil
@@ -258,9 +260,11 @@
         /// Also refreshes the account right away, so the subscription and email checks follow a connection change.
         private func refreshUsage(after delay: TimeInterval) -> Effect<Dashboard.Action> {
             .fireAndForget { [connection] in
-                connection.refreshAccount()
+                // The usage refresh keeps its own delay, without waiting for the account request.
+                async let account: Void = connection.refreshAccount()
                 await connection.wait(delay)
                 connection.refreshUsage()
+                await account
             }
         }
     }

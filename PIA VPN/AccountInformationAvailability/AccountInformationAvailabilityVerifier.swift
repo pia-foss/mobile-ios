@@ -10,9 +10,6 @@ import Foundation
 import PIALibrary
 
 protocol AccountInformationAvailabilityVerifierType {
-    typealias Completion = (() -> Void)?
-    @MainActor
-    func verifyAccountInformationAvailabity(after deadline: TimeInterval?, completion: Completion)
     @MainActor
     func verifyAccountInformationAvailabity(after deadline: TimeInterval?) async
 
@@ -43,14 +40,6 @@ class AccountInformationAvailabilityVerifier:
 
         return verifiedSecondsAgo >= deadline
 
-    }
-
-    @MainActor
-    func verifyAccountInformationAvailabity(after deadline: TimeInterval?, completion: Completion) {
-        Task { @MainActor in
-            await verifyAccountInformationAvailabity(after: deadline)
-            completion?()
-        }
     }
 
     @MainActor

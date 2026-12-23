@@ -293,8 +293,8 @@ extension DashboardCoordinator {
                     selectServer: { Client.preferences.displayedServer = $0 },
                     verifyAccountInfo: {
                         let threeHours: TimeInterval = 10800
-                        AccountInformationAvailabilityFactory.makeAccountInformationAvailabilityVerifier()
-                            .verifyAccountInformationAvailabity(after: threeHours, completion: nil)
+                        await AccountInformationAvailabilityFactory.makeAccountInformationAvailabilityVerifier()
+                            .verifyAccountInformationAvailabity(after: threeHours)
                     },
                     handleConnectionError: { RatingManager.shared.handleConnectionError() },
                     statusChanged: { status in

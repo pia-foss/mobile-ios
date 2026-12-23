@@ -314,16 +314,9 @@ public final class ServiceQualityManager: NSObject {
         }
     }
 
-    public func availableData(completion: @escaping (([String]) -> Void)) {
-        guard let kpiManager else {
-            completion([])
-            return
-        }
-
-        Task {
-            let events = await kpiManager.recentEvents()
-            completion(events)
-        }
+    /// The KPI events recorded recently, for the Help screen that lists them.
+    public func availableData() async -> [String] {
+        await kpiManager?.recentEvents() ?? []
     }
 
     private func isPreRelease() -> Bool {
