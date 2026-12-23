@@ -55,7 +55,7 @@ final class NetworkSettingsCoordinator: @MainActor FlowCoordinator {
             dependencies: .init(
                 loadPreferences: { [weak self] in self?.preferences() ?? .init(presets: [], customServers: [], dns: .preset("")) },
                 isEditable: { Flags.shared.enablesDNSSettings },
-                preferencesChanges: { NotificationCenter.default.signals(named: .PIASettingsHaveChanged) },
+                preferencesChanges: { NotificationCenter.default.signals(named: .PIAPendingSettingsHaveChanged) },
                 setDNS: { [weak self] dns in
                     guard let self else { return }
                     switch dns {
@@ -103,7 +103,7 @@ final class NetworkSettingsCoordinator: @MainActor FlowCoordinator {
     @MainActor
     private func applyDNS(key: String) {
         settingsDelegate?.updateDNS(key: key)
-        Macros.postNotification(.PIASettingsHaveChanged)
+        Macros.postNotification(.PIAPendingSettingsHaveChanged)
     }
 
     @MainActor
