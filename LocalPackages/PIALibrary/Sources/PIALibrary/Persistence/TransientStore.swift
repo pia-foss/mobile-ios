@@ -22,7 +22,7 @@
 
 import Foundation
 
-protocol TransientStore: AnyObject {
+protocol TransientStore: AnyObject, Sendable {
 
     // MARK: Server
 
@@ -43,4 +43,7 @@ protocol TransientStore: AnyObject {
     /// Currently connected VPN IP, if any.
     /// Implementors should post ``Notification.Name.PIADaemonsDidUpdateConnectivity``
     var vpnIP: String? { get set }
+
+    /// Back to the values of a fresh launch.
+    func reset()
 }

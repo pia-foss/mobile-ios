@@ -28,12 +28,12 @@ extension Client {
      The persistence layer of the client, stores consumer preferences via
      underlying `UserDefaults` and keychain stores.
      */
-    public final class Database {
+    public final class Database: Sendable {
         let plain: PlainStore
 
         let secure: SecureStore
 
-        private(set) var transient: TransientStore = MemoryStore()
+        let transient: TransientStore = MemoryStore()
 
         /**
          Default initializer, uses `UserDefaults.standard` and the main keychain.
@@ -78,7 +78,7 @@ extension Client {
          */
         @discardableResult public func truncate() -> Self {
             plain.clear()
-            transient = MemoryStore()
+            transient.reset()
             return self
         }
     }
