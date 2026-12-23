@@ -26,6 +26,8 @@ import PIASettings
 import UIKit
 
 final class NetworkSettingsCoordinator: @MainActor FlowCoordinator {
+    private let customKey = DNSList.CUSTOM_DNS_KEY
+
     private weak var parent: UINavigationController?
     private weak var host: UIViewController?
     private weak var pendingPreferences: Client.Preferences.Editable?
@@ -107,28 +109,12 @@ final class NetworkSettingsCoordinator: @MainActor FlowCoordinator {
     }
 
     @MainActor
-    private var customKey: String {
-        pendingPreferences?.vpnType == KapePlatformSDKVPNType.openVPN.rawValue
-            ? DNSList.CUSTOM_OPENVPN_DNS_KEY
-            : DNSList.CUSTOM_WIREGUARD_DNS_KEY
-    }
-
-    @MainActor
-    private var currentServers: [String] {
-        guard let pendingPreferences else { return [] }
-        return pendingPreferences.vpnType == KapePlatformSDKVPNType.wireGuard.rawValue
-            ? pendingPreferences.wireGuardDnsServers
-            : pendingPreferences.openVPNDnsServers
-    }
-
-    @MainActor
     private func preferences() -> NetworkSettings.Preferences {
-        let customKeys = [DNSList.CUSTOM_OPENVPN_DNS_KEY, DNSList.CUSTOM_WIREGUARD_DNS_KEY]
         let presets = (DNSList.shared.dnsList ?? [])
             .flatMap { $0 }
-            .filter { !customKeys.contains($0.key) }
+            .filter { $0.key != customKey }
         let customServers = DNSList.shared.valueForKey(customKey)
-        let servers = currentServers
+        let servers = pendingPreferences?.dnsServers ?? []
 
         let dns: NetworkSettings.DNS =
             if !customServers.isEmpty, servers == customServers {

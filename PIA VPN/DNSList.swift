@@ -29,8 +29,7 @@ private let log = PIALogger.logger(for: DNSList.self)
 class DNSList: NSObject {
 
     static let shared = DNSList()
-    static let CUSTOM_OPENVPN_DNS_KEY: String = "Custom"
-    static let CUSTOM_WIREGUARD_DNS_KEY: String = "Custom_Wireguard"
+    static let CUSTOM_DNS_KEY: String = "Custom"
 
     private(set) var dnsList: [[String: [String]]]!
     private var plistPathInDocument: String!
@@ -169,8 +168,8 @@ class DNSList: NSObject {
         return L10n.Settings.Dns.custom
     }
 
-    /// Return if a custom DNS is set for given protocol and its configured DNS servers
-    func hasCustomDNS(for vpnType: String, in dnsServers: [String]) -> Bool {
+    /// Return if the given DNS servers are a custom DNS
+    func hasCustomDNS(in dnsServers: [String]) -> Bool {
         guard !dnsServers.isEmpty else {
             return false
         }
