@@ -643,6 +643,8 @@ extension Client.Preferences {
         /**
          Returns the action required to make the pending changes effective for the current VPN profile.
 
+         `availableNetworks` is left out: network scans update it at any time, and the VPN profile doesn't use it.
+
          - Returns: A `VPNAction` or `nil` if no action is required.
          */
         public func requiredVPNAction() -> VPNAction? {
@@ -653,9 +655,6 @@ extension Client.Preferences {
             var queue: [VPNAction] = []
             if (isPersistentConnection != target.isPersistentConnection) {
                 queue.append(VPNActionReinstall())
-            }
-            if (availableNetworks != target.availableNetworks) {
-                queue.append(VPNActionDisconnectAndReinstall())
             }
             if (nmtTrustedNetworkRules != target.nmtTrustedNetworkRules) {
                 queue.append(VPNActionDisconnectAndReinstall())
