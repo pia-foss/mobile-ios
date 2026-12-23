@@ -25,33 +25,19 @@ public enum DedicatedIPFactory {
     #endif
 
     static func makeGetDedicatedIpUseCase() -> GetDedicatedIpUseCaseType {
-        GetDedicatedIpUseCase(
-            serverProvider: makeDefaultServerProvider(),
-            dedicatedIpProvider: makeDedicatedIPProvider())
+        GetDedicatedIpUseCase(serverProvider: Client.providers.serverProvider)
     }
 
     static func makeActivateDIPTokenUseCase() -> ActivateDIPTokenUseCaseType {
-        ActivateDIPTokenUseCase(dipServerProvider: makeDedicatedIPProvider())
+        ActivateDIPTokenUseCase(serverProvider: Client.providers.serverProvider)
     }
 
     static func makeRemoveDIPUseCase() -> RemoveDIPUseCaseType {
         RemoveDIPUseCase(
-            dedicatedIpProvider: makeDedicatedIPProvider(),
+            serverProvider: Client.providers.serverProvider,
             favoriteRegionsUseCase: RegionsSelectionFactory.makeFavoriteRegionUseCase,
             getDedicatedIP: makeGetDedicatedIpUseCase(),
             vpnConnectionUseCase: VpnConnectionFactory.makeVpnConnectionUseCase,
             selectedServer: RegionsSelectionFactory.makeClientPreferences)
-    }
-
-    private static func makeDedicatedIPProvider() -> DedicatedIPProviderType {
-        DedicatedIPProvider(serverProvider: makeDefaultServerProvider(), makeServerType: { $0 })
-    }
-
-    private static func makeDefaultServerProvider() -> DefaultServerProvider {
-        guard let defaultServerProvider = Client.providers.serverProvider as? DefaultServerProvider else {
-            fatalError("Incorrect server provider type")
-        }
-
-        return defaultServerProvider
     }
 }

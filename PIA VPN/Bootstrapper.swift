@@ -126,7 +126,6 @@ final class Bootstrapper {
             Client.preferences.defaults.vpnType = KapePlatformSDKVPNType.automatic.rawValue
         #endif
 
-        AppPreferences.shared.migrate()
         AppPreferences.shared.migrateNMT()
 
         // PIALibrary
@@ -273,7 +272,9 @@ final class Bootstrapper {
 
         // Check the DIP token for renewal
         if AppPreferences.shared.checksDipExpirationRequest, let dipToken = Client.providers.serverProvider.dipTokens?.first {
-            Client.providers.serverProvider.handleDIPTokenExpiration(dipToken: dipToken, nil)
+            Task {
+                try? await Client.providers.serverProvider.handleDIPTokenExpiration(dipToken: dipToken)
+            }
         }
 
         setupExceptionHandler()

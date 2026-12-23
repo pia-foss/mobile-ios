@@ -144,7 +144,7 @@ final class DedicatedIPPersistenceTests: XCTestCase {
 
     // MARK: - Refresh
 
-    func testDownloadKeepsCachedDedicatedIPServersWhenNoTokensAreReadable() throws {
+    func testDownloadKeepsCachedDedicatedIPServersWhenNoTokensAreReadable() async throws {
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
@@ -159,15 +159,13 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         // No readable DIP tokens, as when the keychain is locked.
         XCTAssertTrue(Client.database.secure.dipTokens()?.isEmpty ?? true)
 
-        let downloaded = expectation(description: "download")
-        provider.download { _, _ in downloaded.fulfill() }
-        wait(for: [downloaded], timeout: 5.0)
+        _ = try await provider.download()
 
         XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
         XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
     }
 
-    func testDownloadMergesTheDedicatedIPServersIntoTheBundle() {
+    func testDownloadMergesTheDedicatedIPServersIntoTheBundle() async throws {
         useDIPTokens(["dip-token-123"])
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
@@ -181,21 +179,15 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         mapper.result = .success([dipServer])
         let provider = makeLoggedInProvider(webServices: webServices, mapper: mapper)
 
-        let downloaded = expectation(description: "download")
-        var receivedError: Error?
-        provider.download { _, error in
-            receivedError = error
-            downloaded.fulfill()
-        }
-        wait(for: [downloaded], timeout: 5.0)
+        let servers = try await provider.download()
 
-        XCTAssertNil(receivedError)
         XCTAssertEqual(requestedTokens, ["dip-token-123"])
+        XCTAssertEqual(servers.map(\.identifier), provider.currentServers.map(\.identifier))
         XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
         XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
     }
 
-    func testDownloadLogsOutWhenFetchingTheDedicatedIPsIsUnauthorized() {
+    func testDownloadLogsOutWhenFetchingTheDedicatedIPsIsUnauthorized() async {
         useDIPTokens(["dip-token-123"])
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
@@ -204,19 +196,14 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let provider = makeLoggedInProvider(webServices: webServices, account: account)
 
         let unauthorized = expectation(forNotification: .PIAUnauthorized, object: nil)
-        let downloaded = expectation(description: "download")
-        var receivedError: Error?
-        provider.download { _, error in
-            receivedError = error
-            downloaded.fulfill()
-        }
-        wait(for: [unauthorized, downloaded], timeout: 5.0)
+        let error = await downloadError(provider)
+        await fulfillment(of: [unauthorized], timeout: 5.0)
 
         XCTAssertEqual(account.logoutCount, 1)
-        XCTAssertEqual(receivedError as? ClientError, .unauthorized)
+        XCTAssertEqual(error, .unauthorized)
     }
 
-    func testDownloadStaysLoggedInWhenFetchingTheDedicatedIPsFailsOtherwise() {
+    func testDownloadStaysLoggedInWhenFetchingTheDedicatedIPsFailsOtherwise() async {
         useDIPTokens(["dip-token-123"])
         let webServices = MockWebServices()
         webServices.serversBundle = { ServersBundle(servers: [self.makeRegularServer()], configuration: nil) }
@@ -224,19 +211,13 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let account = StubAccountProvider()
         let provider = makeLoggedInProvider(webServices: webServices, account: account)
 
-        let downloaded = expectation(description: "download")
-        var receivedError: Error?
-        provider.download { _, error in
-            receivedError = error
-            downloaded.fulfill()
-        }
-        wait(for: [downloaded], timeout: 5.0)
+        let error = await downloadError(provider)
 
         XCTAssertEqual(account.logoutCount, 0)
-        XCTAssertEqual(receivedError as? ClientError, .malformedResponseData)
+        XCTAssertEqual(error, .malformedResponseData)
     }
 
-    func testDownloadAppliesTheBundleWhenFetchingTheDedicatedIPsFails() {
+    func testDownloadAppliesTheBundleWhenFetchingTheDedicatedIPsFails() async {
         useDIPTokens(["dip-token-123"])
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
@@ -245,20 +226,14 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let provider = makeLoggedInProvider(webServices: webServices)
         provider.currentServers = [dipServer]
 
-        let downloaded = expectation(description: "download")
-        var receivedError: Error?
-        provider.download { _, error in
-            receivedError = error
-            downloaded.fulfill()
-        }
-        wait(for: [downloaded], timeout: 5.0)
+        let error = await downloadError(provider)
 
-        XCTAssertEqual(receivedError as? ClientError, .backendUnavailable)
+        XCTAssertEqual(error, .backendUnavailable)
         XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
         XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
     }
 
-    func testDownloadAppliesTheBundleWhenMappingTheDedicatedIPsFails() {
+    func testDownloadAppliesTheBundleWhenMappingTheDedicatedIPsFails() async {
         useDIPTokens(["dip-token-123"])
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
@@ -269,22 +244,16 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let provider = makeLoggedInProvider(webServices: webServices, mapper: mapper)
         provider.currentServers = [dipServer]
 
-        let downloaded = expectation(description: "download")
-        var receivedError: Error?
-        provider.download { _, error in
-            receivedError = error
-            downloaded.fulfill()
-        }
-        wait(for: [downloaded], timeout: 5.0)
+        let error = await downloadError(provider)
 
-        XCTAssertEqual(receivedError as? ClientError, .malformedResponseData)
+        XCTAssertEqual(error, .malformedResponseData)
         XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
         XCTAssertTrue(provider.currentServers.contains { $0.identifier == "regular-server" })
     }
 
     // MARK: - Activation
 
-    func testActivatingADedicatedIPTokenAddsTheActiveServer() throws {
+    func testActivatingADedicatedIPTokenAddsTheActiveServer() async throws {
         let dipServer = makeDedicatedIPServer()
         let webServices = MockWebServices()
         var requestedTokens: [String]?
@@ -297,81 +266,62 @@ final class DedicatedIPPersistenceTests: XCTestCase {
         let provider = makeLoggedInProvider(webServices: webServices, mapper: mapper)
         provider.currentServers = [makeRegularServer()]
 
-        let activated = expectation(description: "activate")
-        var result: Result<Server, ClientError>?
-        provider.activateDIPToken("dip-token-123") {
-            result = $0
-            activated.fulfill()
-        }
-        wait(for: [activated], timeout: 5.0)
+        let server = try await provider.activateDIPToken("dip-token-123")
 
         XCTAssertEqual(requestedTokens, ["dip-token-123"])
         XCTAssertEqual(mapper.mappedDedicatedIPs.map(\.dipToken), ["dip-token-123"])
-        XCTAssertEqual(try result?.get().dipToken, dipServer.dipToken)
+        XCTAssertEqual(server.dipToken, dipServer.dipToken)
         XCTAssertTrue(provider.currentServers.contains { $0.dipToken == dipServer.dipToken })
     }
 
-    func testActivatingADedicatedIPTokenPassesUnauthorizedThrough() {
+    func testActivatingADedicatedIPTokenPassesUnauthorizedThrough() async {
         let webServices = MockWebServices()
         webServices.dedicatedIPsHandler = { _ throws(ClientError) in throw .unauthorized }
         let provider = makeLoggedInProvider(webServices: webServices)
 
-        let activated = expectation(description: "activate")
-        var result: Result<Server, ClientError>?
-        provider.activateDIPToken("dip-token-123") {
-            result = $0
-            activated.fulfill()
+        do {
+            let server = try await provider.activateDIPToken("dip-token-123")
+            XCTFail("Expected a failure, got \(server)")
+        } catch {
+            XCTAssertEqual(error, .unauthorized)
         }
-        wait(for: [activated], timeout: 5.0)
-
-        guard case .failure(let error) = result else {
-            return XCTFail("Expected a failure, got \(String(describing: result))")
-        }
-        XCTAssertEqual(error, .unauthorized)
     }
 
     // MARK: - Renewal
 
-    func testHandlingDIPTokenExpirationRenewsTheToken() {
+    func testHandlingDIPTokenExpirationRenewsTheToken() async throws {
         let webServices = MockWebServices()
         let provider = makeLoggedInProvider(webServices: webServices)
 
-        let renewed = expectation(description: "renew")
-        var receivedError: Error?
-        var calledBackOnMainThread = false
-        provider.handleDIPTokenExpiration(dipToken: "dip-token-123") { error in
-            receivedError = error
-            calledBackOnMainThread = Thread.isMainThread
-            renewed.fulfill()
-        }
-        wait(for: [renewed], timeout: 5.0)
+        try await provider.handleDIPTokenExpiration(dipToken: "dip-token-123")
 
-        XCTAssertNil(receivedError)
-        XCTAssertTrue(calledBackOnMainThread)
         XCTAssertEqual(webServices.renewedDedicatedIPTokens, ["dip-token-123"])
     }
 
-    func testHandlingDIPTokenExpirationPassesTheRenewalErrorThrough() {
+    func testHandlingDIPTokenExpirationPassesTheRenewalErrorThrough() async {
         let webServices = MockWebServices()
         webServices.renewDedicatedIPError = .backendUnavailable
         let provider = makeLoggedInProvider(webServices: webServices)
 
-        let renewed = expectation(description: "renew")
-        var receivedError: Error?
-        var calledBackOnMainThread = false
-        provider.handleDIPTokenExpiration(dipToken: "dip-token-123") { error in
-            receivedError = error
-            calledBackOnMainThread = Thread.isMainThread
-            renewed.fulfill()
+        do {
+            try await provider.handleDIPTokenExpiration(dipToken: "dip-token-123")
+            XCTFail("Expected the renewal to fail")
+        } catch {
+            XCTAssertEqual(error, .backendUnavailable)
         }
-        wait(for: [renewed], timeout: 5.0)
-
-        XCTAssertEqual(receivedError as? ClientError, .backendUnavailable)
-        XCTAssertTrue(calledBackOnMainThread)
         XCTAssertEqual(webServices.renewedDedicatedIPTokens, ["dip-token-123"])
     }
 
     // MARK: - Helpers
+
+    private func downloadError(_ provider: DefaultServerProvider) async -> ClientError? {
+        do {
+            _ = try await provider.download()
+            return nil
+        } catch {
+            return error
+        }
+    }
 
     private func makeLoggedInProvider(
         webServices: MockWebServices? = nil,

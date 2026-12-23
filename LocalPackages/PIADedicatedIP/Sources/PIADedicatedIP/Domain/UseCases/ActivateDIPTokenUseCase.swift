@@ -15,25 +15,55 @@ public protocol ActivateDIPTokenUseCaseType: Sendable {
     func callAsFunction(token: String) async -> Result<ServerType, DedicatedIPError>
 }
 
+/// Activates a Dedicated IP token. An account holds one Dedicated IP at a time, and a token the server
+/// reports as expired or invalid fails with that reason.
 public final class ActivateDIPTokenUseCase: ActivateDIPTokenUseCaseType {
-    private let dipServerProvider: DedicatedIPProviderType
+    private let serverProvider: ServerProvider
 
-    public init(dipServerProvider: DedicatedIPProviderType) {
-        self.dipServerProvider = dipServerProvider
+    public init(serverProvider: ServerProvider) {
+        self.serverProvider = serverProvider
     }
 
     public func callAsFunction(token: String) async -> Result<ServerType, DedicatedIPError> {
         log.info("Activating DIP token")
-        return await withCheckedContinuation { continuation in
-            dipServerProvider.activateDIPToken(token) { result in
-                switch result {
-                case .success:
-                    log.info("DIP token activated successfully")
-                case .failure(let error):
-                    log.error("DIP token activation failed: \(error)")
-                }
-                continuation.resume(returning: result)
-            }
+        let result = await activate(token: token)
+        switch result {
+        case .success:
+            log.info("DIP token activated successfully")
+        case .failure(let error):
+            log.error("DIP token activation failed: \(error)")
+        }
+        return result
+    }
+
+    private func activate(token: String) async -> Result<ServerType, DedicatedIPError> {
+        guard serverProvider.dipTokens?.isEmpty ?? true else {
+            return .failure(.alreadyHasOne)
+        }
+
+        let server: Server
+        do {
+            server = try await serverProvider.activateDIPToken(token)
+        } catch {
+            return .failure(.generic(error))
+        }
+
+        guard server.dipStatus == .active else {
+            return .failure((server.dipStatus ?? .error).toDedicatedIPError())
+        }
+        return .success(server)
+    }
+}
+
+extension DedicatedIPStatus {
+    fileprivate func toDedicatedIPError() -> DedicatedIPError {
+        switch self {
+        case .expired:
+            return .expired
+        case .invalid:
+            return .invalid
+        default:
+            return .generic(nil)
         }
     }
 }
