@@ -48,7 +48,7 @@ public protocol PIAAccountAPI: Sendable {
     /// - Returns: The formatted VPN token string, or `nil` if not logged in
     var vpnToken: String? { get async }
 
-    /// Returns the cached API token synchronously.
+    /// Returns the cached API token synchronously, reading it from the Keychain when nothing is cached yet.
     ///
     /// DEPRECATED: Use `apiToken` async property instead. This method exists
     /// for backwards compatibility and will be removed in a future version.
@@ -57,7 +57,7 @@ public protocol PIAAccountAPI: Sendable {
     @available(*, deprecated, message: "Use async apiToken property instead")
     var syncApiToken: String? { get }
 
-    /// Returns the cached VPN token synchronously.
+    /// Returns the cached VPN token synchronously, reading it from the Keychain when nothing is cached yet.
     ///
     /// DEPRECATED: Use `vpnToken` async property instead. This method exists
     /// for backwards compatibility and will be removed in a future version.
@@ -120,6 +120,11 @@ public protocol PIAAccountAPI: Sendable {
     /// - Throws: Typically does not throw - errors are swallowed since cleanup
     ///           always proceeds regardless of server response
     func logout() async throws
+
+    /// Clears the stored tokens without contacting the server.
+    ///
+    /// Use it when local data must go, such as on a fresh install that finds tokens left in the Keychain.
+    func clearTokens()
 
     /// Fetches a new QR login token for a signed-out device (tvOS) to show as a QR code.
     ///

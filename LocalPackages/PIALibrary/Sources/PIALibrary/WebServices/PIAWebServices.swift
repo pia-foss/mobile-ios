@@ -244,6 +244,10 @@ final class PIAWebServices: WebServices, ConfigurationAccess {
         try await nativeAccountAPI.logout()
     }
 
+    func clearTokens() {
+        nativeAccountAPI.clearTokens()
+    }
+
     func deleteAccount() async throws {
         try await nativeAccountAPI.deleteAccount()
     }
