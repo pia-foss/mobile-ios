@@ -11,54 +11,59 @@ import XCTest
 
 @testable import PIA_VPN_tvOS
 
+@MainActor
 final class SignupUseCaseTests: XCTestCase {
-    class Fixture {
-        var signupProviderMock: SignupProviderMock!
-    }
-
-    var fixture: Fixture!
+    var accountProviderMock: AccountProviderMock!
     var sut: SignupUseCase!
-    var capturedResult: Result<UserAccount, SignupError>?
 
-    func instantiateSut(signupProviderResult: Result<UserAccount, SignupError>) {
-        fixture.signupProviderMock = SignupProviderMock(result: signupProviderResult)
-        sut = SignupUseCase(signupProvider: fixture.signupProviderMock)
-    }
-
-    override func setUp() {
-        fixture = Fixture()
+    func instantiateSut(userResult: UserAccount?, errorResult: Error?) {
+        accountProviderMock = AccountProviderMock(userResult: userResult, errorResult: errorResult)
+        sut = SignupUseCase(accountProvider: accountProviderMock, errorMapper: SignupDomainErrorMapper())
     }
 
     override func tearDown() {
-        fixture = nil
+        accountProviderMock = nil
         sut = nil
-        capturedResult = nil
     }
 
-    func test_signup_returns_an_userAccount_when_signupProvider_completes_with_an_userAccount() async throws {
-        // GIVEN signupProvider completes with an userAccount
+    func test_signup_returns_the_account_provider_userAccount() async throws {
+        // GIVEN the account provider signs up successfully
         let stub = UserAccount.makeStub()
-        instantiateSut(signupProviderResult: .success(stub))
+        instantiateSut(userResult: stub, errorResult: nil)
 
         // WHEN signup is executed
         let result = try await sut(email: "anEmail", transaction: nil)
 
         // THEN signup returns the provided userAccount
         XCTAssertEqual(result, stub)
+        XCTAssertEqual(accountProviderMock.signupRequests.map(\.email), ["anEmail"])
     }
 
-    func test_signup_throws_an_error_when_signupProvider_completes_with_an_error() async throws {
-        // GIVEN productsProvider completes with an generic error
-        instantiateSut(signupProviderResult: .failure(.generic))
+    func test_signup_throws_noReceipt_when_the_account_provider_finds_no_receipt() async {
+        // GIVEN the account provider finds no receipt
+        instantiateSut(userResult: nil, errorResult: ClientError.noReceipt)
 
         do {
             // WHEN signup is executed
             _ = try await sut(email: "anEmail", transaction: nil)
             XCTFail("Expected to throw an error")
         } catch {
-            // THEN signup throws an generic error
-            let signupError = try XCTUnwrap(error as? SignupError)
-            XCTAssertEqual(signupError, .generic)
+            // THEN signup throws noReceipt
+            XCTAssertEqual(error as? SignupError, .noReceipt)
+        }
+    }
+
+    func test_signup_throws_a_generic_error_when_the_account_provider_fails() async {
+        // GIVEN the account provider fails
+        instantiateSut(userResult: nil, errorResult: ClientError.unexpectedReply)
+
+        do {
+            // WHEN signup is executed
+            _ = try await sut(email: "anEmail", transaction: nil)
+            XCTFail("Expected to throw an error")
+        } catch {
+            // THEN signup throws a generic error
+            XCTAssertEqual(error as? SignupError, .generic)
         }
     }
 }

@@ -9,7 +9,9 @@
 import Foundation
 
 protocol GetAvailableProductsUseCaseType {
+    @MainActor
     func getAllProducts() async throws -> [SubscriptionProduct]
+    @MainActor
     func getProduct(productId: String) async throws -> SubscriptionProduct?
 }
 
@@ -20,32 +22,27 @@ class GetAvailableProductsUseCase: GetAvailableProductsUseCaseType {
         self.productsProvider = productsProvider
     }
 
+    @MainActor
     func getAllProducts() async throws -> [SubscriptionProduct] {
-        return try await withCheckedThrowingContinuation { continuation in
-            productsProvider.listPlanProducts { products, error in
+        guard case .success(let products) = await productsProvider.listPlanProducts() else {
+            throw SubscriptionProductsError.generic
+        }
 
-                guard let products = products else {
-                    continuation.resume(throwing: error == nil ? SubscriptionProductsError.noProducts : SubscriptionProductsError.generic)
-                    return
-                }
-
-                var subscriptionProducts = [SubscriptionProduct]()
-                products.forEach { product in
-                    switch product.key {
-                    case .monthly:
-                        subscriptionProducts.append(SubscriptionProduct(product: product.value, type: .monthly))
-                    case .yearly:
-                        subscriptionProducts.append(SubscriptionProduct(product: product.value, type: .yearly))
-                    default:
-                        break
-                    }
-                }
-
-                continuation.resume(returning: subscriptionProducts)
+        var subscriptionProducts = [SubscriptionProduct]()
+        products.forEach { product in
+            switch product.key {
+            case .monthly:
+                subscriptionProducts.append(SubscriptionProduct(product: product.value, type: .monthly))
+            case .yearly:
+                subscriptionProducts.append(SubscriptionProduct(product: product.value, type: .yearly))
+            default:
+                break
             }
         }
+        return subscriptionProducts
     }
 
+    @MainActor
     func getProduct(productId: String) async throws -> SubscriptionProduct? {
         let products = try await getAllProducts()
         return products.first { $0.product.identifier == productId }

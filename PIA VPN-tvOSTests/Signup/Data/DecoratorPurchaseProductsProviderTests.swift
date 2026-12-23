@@ -11,20 +11,20 @@ import XCTest
 
 @testable import PIA_VPN_tvOS
 
+@MainActor
 final class DecoratorPurchaseProductsProviderTests: XCTestCase {
     class Fixture {
         var storeSpy: InAppProviderSpy = InAppProviderSpy()
-        var purchaseProductsAccountProviderMock: PurchaseProductsAccountProviderMock!
+        var accountProviderMock = AccountProviderMock(userResult: nil, errorResult: nil)
     }
 
     var fixture: Fixture!
     var sut: DecoratorPurchaseProductsProvider!
-    var capturedResult: Result<InAppTransaction, PurchaseProductsError>!
 
-    func instantiateSut(purchaseProductsAccountProviderResult: (InAppTransaction?, Error?)) {
-        fixture.purchaseProductsAccountProviderMock = PurchaseProductsAccountProviderMock(result: purchaseProductsAccountProviderResult)
+    func instantiateSut(purchaseResult: Result<any InAppTransaction, ClientError>) {
+        fixture.accountProviderMock.purchaseResult = purchaseResult
         sut = DecoratorPurchaseProductsProvider(
-            purchaseProductsProvider: fixture.purchaseProductsAccountProviderMock,
+            accountProvider: fixture.accountProviderMock,
             errorMapper: PurchaseProductDomainErrorMapper(),
             store: fixture.storeSpy)
     }
@@ -36,103 +36,63 @@ final class DecoratorPurchaseProductsProviderTests: XCTestCase {
     override func tearDown() {
         fixture = nil
         sut = nil
-        capturedResult = nil
     }
 
-    func test_purchase_succeeds_when_provider_returns_transaction_without_error() throws {
-        // GIVEN purchaseProvider completes with transaction and no error
+    func test_purchase_succeeds_when_the_account_provider_returns_a_transaction() async throws {
+        // GIVEN the account provider purchases successfully
         let transactionStub = InAppTransactionMock.makeStub()
-        let error: Error? = nil
-
-        instantiateSut(purchaseProductsAccountProviderResult: (transactionStub, error))
-        let expectation = expectation(description: "Waiting for purchase to finish")
+        instantiateSut(purchaseResult: .success(transactionStub))
 
         // WHEN purchase is executed
-        sut.purchase(subscriptionOption: .monthly) { [weak self] result in
-            self?.capturedResult = result
-            expectation.fulfill()
-        }
+        let transaction = try await sut.purchase(subscriptionOption: .yearly).get()
 
-        // THEN completes with a transaction
-        wait(for: [expectation], timeout: 1.0)
-        guard case .success(let capturedTransaction) = capturedResult else {
-            XCTFail("Expected success, got failure")
-            return
-        }
-
-        XCTAssertEqual(capturedTransaction.identifier, transactionStub.identifier)
-        XCTAssertEqual(capturedTransaction.description, transactionStub.description)
+        // THEN it returns the transaction for the matching plan
+        XCTAssertEqual(transaction.identifier, transactionStub.identifier)
+        XCTAssertEqual(transaction.description, transactionStub.description)
+        XCTAssertEqual(fixture.accountProviderMock.purchasedPlans, [.yearly])
     }
 
-    func test_purchase_fails_with_generic_error_when_provider_returns_error_without_transaction() throws {
-        // GIVEN purchaseProvider completes with no transaction an error
-        let transactionStub: InAppTransactionMock? = nil
-        let error = NSError(domain: "anError", code: 0)
-
-        instantiateSut(purchaseProductsAccountProviderResult: (transactionStub, error))
-        let expectation = expectation(description: "Waiting for purchase to finish")
+    func test_purchase_fails_with_productNotFound_when_the_product_is_unavailable() async {
+        // GIVEN the account provider has no product for the plan
+        instantiateSut(purchaseResult: .failure(.productUnavailable))
 
         // WHEN purchase is executed
-        sut.purchase(subscriptionOption: .monthly) { [weak self] result in
-            self?.capturedResult = result
-            expectation.fulfill()
-        }
+        let result = await sut.purchase(subscriptionOption: .monthly)
 
-        // THEN completes with a generic error
-        wait(for: [expectation], timeout: 1.0)
-        guard case .failure(let capturedError) = capturedResult else {
-            XCTFail("Expected failure, got success")
-            return
+        // THEN it fails with productNotFound
+        guard case .failure(let error) = result else {
+            return XCTFail("Expected failure, got success")
         }
-
-        XCTAssertEqual(capturedError, .generic)
+        XCTAssertEqual(error, .productNotFound)
     }
 
-    func test_purchase_fails_with_generic_error_when_provider_returns_neither_transaction_nor_error() throws {
-        // GIVEN purchaseProvider completes with no transaction and no error
-        let transactionStub: InAppTransactionMock? = nil
-        let error: Error? = nil
-
-        instantiateSut(purchaseProductsAccountProviderResult: (transactionStub, error))
-        let expectation = expectation(description: "Waiting for purchase to finish")
+    func test_purchase_fails_with_generic_error_when_the_account_provider_fails() async {
+        // GIVEN the account provider fails
+        instantiateSut(purchaseResult: .failure(.unexpectedReply))
 
         // WHEN purchase is executed
-        sut.purchase(subscriptionOption: .monthly) { [weak self] result in
-            self?.capturedResult = result
-            expectation.fulfill()
-        }
+        let result = await sut.purchase(subscriptionOption: .monthly)
 
-        // THEN completes with a generic error
-        wait(for: [expectation], timeout: 1.0)
-        guard case .failure(let capturedError) = capturedResult else {
-            XCTFail("Expected failure, got success")
-            return
+        // THEN it fails with a generic error
+        guard case .failure(let error) = result else {
+            return XCTFail("Expected failure, got success")
         }
-
-        XCTAssertEqual(capturedError, .generic)
+        XCTAssertEqual(error, .generic)
     }
+}
 
-    func test_purchase_fails_with_generic_error_when_provider_returns_both_transaction_and_error() throws {
-        // GIVEN purchaseProvider completes with a transaction and an error
-        let transactionStub = InAppTransactionMock.makeStub()
-        let error = NSError(domain: "anError", code: 0)
-
-        instantiateSut(purchaseProductsAccountProviderResult: (transactionStub, error))
-        let expectation = expectation(description: "Waiting for purchase to finish")
+extension DecoratorPurchaseProductsProviderTests {
+    func test_purchase_fails_with_paymentCancelled_when_the_user_cancels() async {
+        // GIVEN the user cancels the App Store purchase
+        instantiateSut(purchaseResult: .failure(.userCancelled))
 
         // WHEN purchase is executed
-        sut.purchase(subscriptionOption: .monthly) { [weak self] result in
-            self?.capturedResult = result
-            expectation.fulfill()
-        }
+        let result = await sut.purchase(subscriptionOption: .monthly)
 
-        // THEN completes with a generic error
-        wait(for: [expectation], timeout: 1.0)
-        guard case .failure(let capturedError) = capturedResult else {
-            XCTFail("Expected failure, got success")
-            return
+        // THEN it fails with paymentCancelled
+        guard case .failure(let error) = result else {
+            return XCTFail("Expected failure, got success")
         }
-
-        XCTAssertEqual(capturedError, .generic)
+        XCTAssertEqual(error, .paymentCancelled)
     }
 }

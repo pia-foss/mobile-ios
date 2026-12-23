@@ -9,14 +9,15 @@
 import Foundation
 
 protocol BootstraperType {
-    func callAsFunction()
+    @MainActor
+    func callAsFunction() async
 }
 
 final class Bootstrapper: BootstraperType {
     let setupEnvironment: (() -> Void)
     let setupDebuggingConsole: (() -> Void)
     let loadDataBase: (() -> Void)
-    let cleanCurrentAccount: (() -> Void)
+    let cleanCurrentAccount: (@MainActor () async -> Void)
     let migrateNMT: (() -> Void)
     let setupLatestRegionList: (() -> Void)
     let setupConfiguration: (() -> Void)
@@ -32,7 +33,7 @@ final class Bootstrapper: BootstraperType {
         setupEnvironment: @escaping () -> Void,
         setupDebuggingConsole: @escaping () -> Void,
         loadDataBase: @escaping () -> Void,
-        cleanCurrentAccount: @escaping () -> Void,
+        cleanCurrentAccount: @escaping @MainActor () async -> Void,
         migrateNMT: @escaping () -> Void,
         setupLatestRegionList: @escaping () -> Void,
         setupConfiguration: @escaping () -> Void,
@@ -60,11 +61,12 @@ final class Bootstrapper: BootstraperType {
         self.startCachingLicenses = startCachingLicenses
     }
 
-    func callAsFunction() {
+    @MainActor
+    func callAsFunction() async {
         setupEnvironment()
         setupDebuggingConsole()
         loadDataBase()
-        cleanCurrentAccount()
+        await cleanCurrentAccount()
         migrateNMT()
         setupLatestRegionList()
         setupConfiguration()

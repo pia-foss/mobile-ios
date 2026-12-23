@@ -10,6 +10,7 @@ import Foundation
 import PIALibrary
 
 protocol ValidateLoginQRCodeUseCaseType {
+    @MainActor
     func callAsFunction(qrCodeToken: LoginQRCode) async throws
 }
 
@@ -22,17 +23,9 @@ class ValidateLoginQRCodeUseCase: ValidateLoginQRCodeUseCaseType {
         self.validateLoginQRCodeProvider = validateLoginQRCodeProvider
     }
 
+    @MainActor
     func callAsFunction(qrCodeToken: LoginQRCode) async throws {
         let apiToken = try await validateLoginQRCodeProvider.validateLoginQRCodeToken(qrCodeToken)
-
-        return try await withCheckedThrowingContinuation { continuation in
-            accountProviderType.login(with: apiToken) { result in
-                if case let .failure(error) = result {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                continuation.resume(returning: ())
-            }
-        }
+        _ = try await accountProviderType.login(with: apiToken)
     }
 }

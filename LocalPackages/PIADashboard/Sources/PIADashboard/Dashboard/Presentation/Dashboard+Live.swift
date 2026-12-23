@@ -255,9 +255,10 @@
                 widgetLoggedOut: widgets.loggedOut,
                 accountEvents: accountEvents,
                 refreshAccount: {
-                    let accountProvider = Client.providers.accountProvider
-                    guard accountProvider.isLoggedIn else { return }
-                    accountProvider.refreshAccountInfo(nil)
+                    guard Client.providers.accountProvider.isLoggedIn else { return }
+                    Task { @MainActor in
+                        try? await Client.providers.accountProvider.refreshAccountInfo()
+                    }
                 },
                 serverSelections: app.serverSelections
             )

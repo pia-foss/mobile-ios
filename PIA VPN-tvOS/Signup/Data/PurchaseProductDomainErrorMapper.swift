@@ -28,6 +28,11 @@ class PurchaseProductDomainErrorMapper {
             return .productNotFound
         }
 
+        // How the App Store reports a cancelled purchase through `AccountProvider.purchase(plan:)`.
+        if error as? ClientError == ClientError.userCancelled {
+            return .paymentCancelled
+        }
+
         return .generic
     }
 }
