@@ -52,7 +52,11 @@ final class StubAccountProvider: AccountProvider {
         andPassword password: String,
         _ callback: LibraryCallback<AccountInfo>?
     ) {}
-    func logout(_ callback: SuccessLibraryCallback?) {}
+    private(set) var logoutCount = 0
+
+    func logout(_ callback: SuccessLibraryCallback?) {
+        logoutCount += 1
+    }
     func deleteAccount(_ callback: SuccessLibraryCallback?) {}
     func cleanDatabase() {}
     func featureFlags(_ callback: SuccessLibraryCallback?) { callback?(nil) }

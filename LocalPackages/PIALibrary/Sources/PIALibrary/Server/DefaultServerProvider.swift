@@ -27,19 +27,10 @@ private let log = PIALogger.logger(for: DefaultServerProvider.self)
 public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, DatabaseAccess, PreferencesAccess, WebServicesAccess, WebServicesConsumer {
 
     private let customWebServices: WebServices?
-    private let renewDedicatedIP: RenewDedicatedIPUseCaseType
-    private let getDedicatedIPs: GetDedicatedIPsUseCaseType
     private let dedicatedIPServerMapper: DedicatedIPServerMapperType
 
-    init(webServices: WebServices? = nil, renewDedicatedIP: RenewDedicatedIPUseCaseType, getDedicatedIPs: GetDedicatedIPsUseCaseType, dedicatedIPServerMapper: DedicatedIPServerMapperType) {
-        if let webServices = webServices {
-            customWebServices = webServices
-        } else {
-            customWebServices = nil
-        }
-
-        self.renewDedicatedIP = renewDedicatedIP
-        self.getDedicatedIPs = getDedicatedIPs
+    init(webServices: WebServices? = nil, dedicatedIPServerMapper: DedicatedIPServerMapperType) {
+        customWebServices = webServices
         self.dedicatedIPServerMapper = dedicatedIPServerMapper
     }
 
@@ -197,10 +188,21 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             }
 
         case .failure(let clientError):
+            applyKeepingCachedDIPServers(bundle)
             DispatchQueue.main.async { [self] in
                 callback?(currentServers, clientError)
             }
         }
+    }
+
+    /// Applies the bundle without the DIP servers, which it never carries, so keep the cached ones.
+    /// `removeDIPToken` prunes the released ones.
+    private func applyKeepingCachedDIPServers(_ bundle: ServersBundle) {
+        updateCurrentServers { servers in
+            servers = bundle.servers + servers.filter { $0.dipToken != nil }
+            return true
+        }
+        PIATunnelSharedState.updateServers(currentServers)
     }
 
     public func download(_ callback: (([Server]?, Error?) -> Void)?) {
@@ -214,61 +216,27 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             }
 
             if let tokens = self.accessedDatabase.secure.dipTokens(), !tokens.isEmpty {
-                self.getDedicatedIPs(dipTokens: tokens) { [weak self] result in
-                    guard let self else { return }
-                    switch result {
-                    case .success(let dedicatedIPServers):
-                        let mapperResult = dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPServers)
-                        handleDownloadDIPsResponse(mapperResult, bundle: bundle, callback: callback)
-
-                    case .failure(let error):
-                        let clientError = ClientErrorMapper.map(networkRequestError: error)
-                        if clientError == .unauthorized {
-                            DispatchQueue.main.async {
+                Task {
+                    do throws(ClientError) {
+                        let dedicatedIPs = try await self.webServices.dedicatedIPs(tokens: tokens)
+                        let mapperResult = self.dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs)
+                        self.handleDownloadDIPsResponse(mapperResult, bundle: bundle, callback: callback)
+                    } catch {
+                        // A failing DIP request must not hold back the downloaded server list.
+                        self.applyKeepingCachedDIPServers(bundle)
+                        DispatchQueue.main.async {
+                            if error == .unauthorized {
                                 log.error("Get DIPs failed with unauthorized error. Logging out...")
                                 Client.providers.accountProvider.logout(nil)
                                 Macros.postNotification(.PIAUnauthorized)
-                                callback?(self.currentServers, clientError)
                             }
-                        } else {
-                            DispatchQueue.main.async { [self] in
-                                callback?(self.currentServers, clientError)
-                            }
+                            callback?(self.currentServers, error)
                         }
                     }
                 }
-
-                /*
-
-                self.webServices.activateDIPToken(tokens: tokens) { (servers, error) in
-
-                    if error != nil, error as! ClientError == ClientError.unauthorized {
-                        Client.providers.accountProvider.logout(nil)
-                        Macros.postNotification(.PIAUnauthorized)
-                        return
-                    }
-
-                    var allServers = bundle.servers
-
-                    if let servers = servers {
-                        for server in servers {
-                            if !bundle.servers.contains(where: {$0.dipToken == server.dipToken}) {
-                                allServers.append(server)
-                            }
-                        }
-                    }
-
-                    self.currentServers = allServers
-                    callback?(self.currentServers, error)
-                }*/
             } else {
-                // No readable tokens can just mean a locked keychain, and the bundle never carries
-                // DIP servers, so keep the cached ones. `removeDIPToken` prunes the released ones.
-                self.updateCurrentServers { servers in
-                    servers = bundle.servers + servers.filter { $0.dipToken != nil }
-                    return true
-                }
-                PIATunnelSharedState.updateServers(self.currentServers)
+                // No readable tokens can just mean a locked keychain.
+                self.applyKeepingCachedDIPServers(bundle)
                 callback?(self.currentServers, error)
             }
         }
@@ -281,17 +249,16 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             return
         }
 
-        getDedicatedIPs(dipTokens: [token]) { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success(let servers):
+        Task {
+            do throws(ClientError) {
+                let dedicatedIPs = try await webServices.dedicatedIPs(tokens: [token])
                 DispatchQueue.main.async {
-                    let result = self.handleDIPServerResponse(self.dedicatedIPServerMapper.map(dedicatedIps: servers))
+                    let result = self.handleDIPServerResponse(self.dedicatedIPServerMapper.map(dedicatedIps: dedicatedIPs))
                     callback(result)
                 }
-            case .failure(let error):
+            } catch {
                 DispatchQueue.main.async {
-                    callback(.failure(ClientErrorMapper.map(networkRequestError: error)))
+                    callback(.failure(error))
                 }
             }
         }
@@ -352,7 +319,19 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
             return
         }
 
-        renewDedicatedIP(dipToken: dipToken, completion: { _ in })
+        Task {
+            do throws(ClientError) {
+                try await webServices.renewDedicatedIP(token: dipToken)
+                DispatchQueue.main.async {
+                    callback?(nil)
+                }
+            } catch {
+                log.error("Renewing DIP token failed: \(error.localizedDescription)")
+                DispatchQueue.main.async {
+                    callback?(error)
+                }
+            }
+        }
     }
 
     public func find(where predicate: (Server) -> Bool) -> Server? {

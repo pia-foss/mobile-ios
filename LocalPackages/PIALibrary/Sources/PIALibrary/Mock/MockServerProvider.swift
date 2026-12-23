@@ -82,8 +82,6 @@ public final class MockServerProvider: ServerProvider, DatabaseAccess, WebServic
         let webServices = MockWebServices()
         delegate = DefaultServerProvider(
             webServices: webServices,
-            renewDedicatedIP: MockRenewDedicatedIPUseCase(),
-            getDedicatedIPs: MockGetDedicatedIPsUseCase(),
             dedicatedIPServerMapper: MockDedicatedIPServerMapper())
         self.webServices = webServices
 

@@ -312,17 +312,16 @@ public actor PIAAccountClient: PIAAccountAPI {
         let headers = ["Authorization": "Token \(apiToken)"]
         let bodyData = try JSONEncoder.piaCodable.encode(["tokens": dipTokens])
 
-        let response: DedicatedIPInformationResponse = try await endpointManager.executeWithFailover(
+        return try await endpointManager.executeWithFailover(
             path: .dedicatedIP,
             method: .post,
             bodyType: .json(bodyData),
-            headers: headers
+            headers: headers,
+            timeout: 10
         )
-
-        return response.result
     }
 
-    public func renewDedicatedIP(ipToken: String) async throws -> DedicatedIPInformation {
+    public func renewDedicatedIP(ipToken: String) async throws {
         try await refreshTokensIfNeeded()
 
         guard let apiToken = try await tokenManager.getAPITokenString() else {
@@ -332,11 +331,12 @@ public actor PIAAccountClient: PIAAccountAPI {
         let headers = ["Authorization": "Token \(apiToken)"]
         let bodyData = try JSONEncoder.piaCodable.encode(["token": ipToken])
 
-        return try await endpointManager.executeWithFailover(
+        try await endpointManager.executeVoidWithFailover(
             path: .renewDedicatedIP,
             method: .post,
             bodyType: .json(bodyData),
-            headers: headers
+            headers: headers,
+            timeout: 10
         )
     }
 

@@ -39,6 +39,12 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     var serversBundle: (() -> ServersBundle)?
 
+    var dedicatedIPsHandler: (([String]) throws(ClientError) -> [DedicatedIPInformation])?
+
+    var renewDedicatedIPError: ClientError?
+
+    private(set) var renewedDedicatedIPTokens: [String] = []
+
     var vpnToken: String?
 
     var apiToken: String?
@@ -131,5 +137,16 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     func validateLoginQR(qrToken: String) async throws -> String {
         ""
+    }
+
+    func dedicatedIPs(tokens: [String]) async throws(ClientError) -> [DedicatedIPInformation] {
+        try dedicatedIPsHandler?(tokens) ?? []
+    }
+
+    func renewDedicatedIP(token: String) async throws(ClientError) {
+        renewedDedicatedIPTokens.append(token)
+        if let renewDedicatedIPError {
+            throw renewDedicatedIPError
+        }
     }
 }
