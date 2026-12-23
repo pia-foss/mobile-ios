@@ -33,7 +33,7 @@ struct NetworkManagementRules: Sendable {
         let rule: NMTRules
     }
 
-    /// Macs have no cellular and can't read the Wi-Fi name, so only the Secure Wi-Fi rule applies there
+    /// Macs have no cellular and can't read the Wi-Fi name, so only the Secure Wi-Fi and Ethernet rules apply there
     let isMacCatalyst: Bool
     private let currentWiFiNetwork: @Sendable () -> String?
 
@@ -59,7 +59,9 @@ struct NetworkManagementRules: Sendable {
             .sorted { $0.type.order() < $1.type.order() }
 
         guard !isMacCatalyst else {
-            return genericRules.filter { $0.type == .protectedWiFi }
+            // Installs from before the Ethernet rule have none stored, and connect on Ethernet
+            let ethernet = genericRules.first { $0.type == .ethernet } ?? Rule(type: .ethernet, ssid: nil, rule: .alwaysConnect)
+            return genericRules.filter { $0.type == .protectedWiFi } + [ethernet]
         }
 
         let networkRules = Client.preferences.nmtTrustedNetworkRules
@@ -68,7 +70,7 @@ struct NetworkManagementRules: Sendable {
                 NMTRules(rawValue: value).map { Rule(type: .trustedNetwork, ssid: ssid, rule: $0) }
             }
 
-        return genericRules + networkRules
+        return genericRules.filter { $0.type != .ethernet } + networkRules
     }
 
     /// The Wi-Fi networks seen recently, plus the current one, that don't have a rule yet
@@ -81,7 +83,7 @@ struct NetworkManagementRules: Sendable {
         return networks
     }
 
-    /// Sets the rule for Secure Wi-Fi, Open Wi-Fi or Mobile Data
+    /// Sets the rule for Secure Wi-Fi, Open Wi-Fi, Mobile Data or Ethernet
     func setRule(_ rule: NMTRules, for type: NMTType) {
         guard type != .trustedNetwork else { return }
         let preferences = Client.preferences.editable()

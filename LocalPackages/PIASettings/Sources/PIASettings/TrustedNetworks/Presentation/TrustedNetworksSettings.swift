@@ -25,9 +25,17 @@ public enum TrustedNetworksSettings {}
 
 extension TrustedNetworksSettings {
     public enum Network: Hashable, Sendable {
+        /// WiFi networks protected by a password, offered on iPhone and iPad
         case secureWiFi
+        /// WiFi networks without a password, offered on iPhone and iPad
         case openWiFi
+        /// Every WiFi network, offered on Mac instead of the secure and open ones: macOS can't tell them apart
+        case anyWiFi
+        /// Mobile data, offered on iPhone and iPad
         case mobileData
+        /// Wired networks, offered on Mac only
+        case ethernet
+        /// A WiFi network the user added by name, offered on iPhone and iPad
         case custom(ssid: String)
     }
 

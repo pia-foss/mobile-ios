@@ -31,7 +31,9 @@ extension TrustedNetworksSettings.Network {
         switch self {
         case .secureWiFi: L10n.Network.Management.Tool.Secure.wifi
         case .openWiFi: L10n.Network.Management.Tool.Open.wifi
+        case .anyWiFi: L10n.Network.Management.Tool.wifi
         case .mobileData: L10n.Network.Management.Tool.Mobile.data
+        case .ethernet: L10n.Network.Management.Tool.ethernet
         case .custom(let ssid): ssid
         }
     }
@@ -76,12 +78,15 @@ extension TrustedNetworksSettings.Rule {
             case (.secureWiFi, .alwaysConnect): NMTAsset.iconSecureWifiConnect
             case (.secureWiFi, .alwaysDisconnect): NMTAsset.iconSecureWifiDisconnect
             case (.secureWiFi, .retainState): NMTAsset.iconSecureWifiRetain
-            case (.openWiFi, .alwaysConnect): NMTAsset.iconOpenWifiConnect
-            case (.openWiFi, .alwaysDisconnect): NMTAsset.iconOpenWifiDisconnect
-            case (.openWiFi, .retainState): NMTAsset.iconOpenWifiRetain
+            case (.openWiFi, .alwaysConnect), (.anyWiFi, .alwaysConnect): NMTAsset.iconOpenWifiConnect
+            case (.openWiFi, .alwaysDisconnect), (.anyWiFi, .alwaysDisconnect): NMTAsset.iconOpenWifiDisconnect
+            case (.openWiFi, .retainState), (.anyWiFi, .retainState): NMTAsset.iconOpenWifiRetain
             case (.mobileData, .alwaysConnect): NMTAsset.iconMobileDataConnect
             case (.mobileData, .alwaysDisconnect): NMTAsset.iconMobileDataDisconnect
             case (.mobileData, .retainState): NMTAsset.iconMobileDataRetain
+            case (.ethernet, .alwaysConnect): NMTAsset.iconEthernetConnect
+            case (.ethernet, .alwaysDisconnect): NMTAsset.iconEthernetDisconnect
+            case (.ethernet, .retainState): NMTAsset.iconEthernetRetain
             case (.custom, .alwaysConnect): NMTAsset.iconCustomWifiConnect
             case (.custom, .alwaysDisconnect): NMTAsset.iconCustomWifiDisconnect
             case (.custom, .retainState): NMTAsset.iconCustomWifiRetain
