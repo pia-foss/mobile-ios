@@ -22,14 +22,16 @@
 
 import Foundation
 
-public class MockTileProvider: TileProvider {
+@testable import PIALibrary
 
-    public var visibleTiles: [AvailableTiles] = AvailableTiles.defaultTiles()
+class MockTileProvider: TileProvider {
 
-    public var orderedTiles: [AvailableTiles] = AvailableTiles.defaultOrderedTiles()
+    var visibleTiles: [AvailableTiles] = AvailableTiles.defaultTiles()
+
+    var orderedTiles: [AvailableTiles] = AvailableTiles.defaultOrderedTiles()
 
     /// :nodoc:
-    public init() {
+    init() {
     }
 
 }

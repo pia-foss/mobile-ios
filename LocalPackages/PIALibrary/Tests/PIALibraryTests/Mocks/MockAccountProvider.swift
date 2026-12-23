@@ -24,13 +24,15 @@ import Foundation
 import PIABase
 import StoreKit
 
+@testable import PIALibrary
+
 /// Simulates account-related operations
-public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @unchecked Sendable {
+final class MockAccountProvider: AccountProvider, WebServicesConsumer, @unchecked Sendable {
 
     /// Mocks the outcome of a sign-up operation.
     ///
     /// - Seealso: `AccountProvider.signup(...)`
-    public enum SignupOutcome {
+    enum SignupOutcome {
 
         /// Sign-up succeeded.
         case success
@@ -45,7 +47,7 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     /// Mocks the outcome of a redeem operation.
     ///
     /// - Seealso: `AccountProvider.redeem(...)`
-    public enum RedeemOutcome {
+    enum RedeemOutcome {
 
         /// Redeem succeeded.
         case success
@@ -58,44 +60,44 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     }
 
     /// Fakes authentication outcome.
-    public var mockIsUnauthorized = false
+    var mockIsUnauthorized = false
 
     /// Fakes can invite.
-    public var mockCanInvite = false
+    var mockCanInvite = false
 
     /// Fakes sign-up outcome.
-    public var mockSignupOutcome: SignupOutcome = .success
+    var mockSignupOutcome: SignupOutcome = .success
 
     /// Fakes redeem outcome.
-    public var mockRedeemOutcome: RedeemOutcome = .success
+    var mockRedeemOutcome: RedeemOutcome = .success
 
     /// Fakes `AccountInfo.email`.
-    public var mockEmail: String = "mock@email.com"
+    var mockEmail: String = "mock@email.com"
 
     /// Fakes `AccountInfo.product_id`.
-    public var mockProductId: String = "com.privateinternetaccess.subscription.1month"
+    var mockProductId: String = "com.privateinternetaccess.subscription.1month"
 
     /// Fakes `AccountInfo.plan`.
-    public var mockPlan: Plan = .monthly
+    var mockPlan: Plan = .monthly
 
     /// Fakes `AccountInfo.isRenewable`.
-    public var mockIsRenewable: Bool = false
+    var mockIsRenewable: Bool = false
 
     /// Fakes `AccountInfo.isRecurring`.
-    public var mockIsRecurring: Bool = true
+    var mockIsRecurring: Bool = true
 
     /// Fakes `AccountInfo.expirationDate`.
-    public var mockExpirationDate: Date = Date().addingTimeInterval(7 * 24 * 60 * 60)
+    var mockExpirationDate: Date = Date().addingTimeInterval(7 * 24 * 60 * 60)
 
     /// Fakes `AccountInfo.shouldPresentExpirationAlert`.
-    public var mockIsExpiring: Bool = false
+    var mockIsExpiring: Bool = false
 
     let webServices: WebServices
 
     private let delegate: AccountProvider
 
     /// :nodoc:
-    public init() {
+    init() {
         let webServices = MockWebServices()
         self.webServices = webServices
         delegate = DefaultAccountProvider(webServices: webServices)
@@ -158,50 +160,50 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     // MARK: AccountProvider
 
     /// :nodoc:
-    public var planProducts: [Plan: any InAppProduct]? {
+    var planProducts: [Plan: any InAppProduct]? {
         return delegate.planProducts
     }
 
     /// :nodoc:
-    public var shouldCleanAccount: Bool {
+    var shouldCleanAccount: Bool {
         return false
     }
 
     /// :nodoc:
-    public var isLoggedIn: Bool {
+    var isLoggedIn: Bool {
         return delegate.isLoggedIn
     }
 
-    public var oldToken: String? {
+    var oldToken: String? {
         return "TOKEN"
     }
 
-    public var vpnToken: String? {
+    var vpnToken: String? {
         return "TOKEN"
     }
 
-    public var apiToken: String? {
+    var apiToken: String? {
         return "TOKEN"
     }
 
-    public var vpnTokenUsername: String? {
+    var vpnTokenUsername: String? {
         return "USERNAME"
     }
 
-    public var vpnTokenPassword: String? {
+    var vpnTokenPassword: String? {
         return "PASSWORD"
     }
 
-    public var publicUsername: String? {
+    var publicUsername: String? {
         return "p0000000"
     }
 
-    public var currentPasswordReference: Data? {
+    var currentPasswordReference: Data? {
         return nil
     }
 
     /// :nodoc:
-    public var currentUser: UserAccount? {
+    var currentUser: UserAccount? {
         get {
             return delegate.currentUser
         }
@@ -211,7 +213,7 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     }
 
     @MainActor
-    public func login(with request: LoginRequest) async throws(ClientError) -> UserAccount {
+    func login(with request: LoginRequest) async throws(ClientError) -> UserAccount {
         guard !mockIsUnauthorized else {
             throw .unauthorized
         }
@@ -219,7 +221,7 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     }
 
     @MainActor
-    public func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount {
+    func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount {
         guard !mockIsUnauthorized else {
             throw .unauthorized
         }
@@ -227,7 +229,7 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     }
 
     @MainActor
-    public func login(with token: String) async throws(ClientError) -> UserAccount {
+    func login(with token: String) async throws(ClientError) -> UserAccount {
         guard !mockIsUnauthorized else {
             throw .unauthorized
         }
@@ -237,7 +239,7 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     /// :nodoc:
     @MainActor
     @discardableResult
-    public func refreshAccountInfo() async throws(ClientError) -> AccountInfo {
+    func refreshAccountInfo() async throws(ClientError) -> AccountInfo {
         guard !mockIsUnauthorized else {
             throw .unauthorized
         }
@@ -246,7 +248,7 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
 
     /// :nodoc:
     @MainActor
-    public func accountInformation() async throws(ClientError) -> AccountInfo {
+    func accountInformation() async throws(ClientError) -> AccountInfo {
         guard !mockIsUnauthorized else {
             throw .unauthorized
         }
@@ -256,63 +258,63 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     /// :nodoc:
     @MainActor
     @discardableResult
-    public func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String) async throws -> AccountInfo? {
+    func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String) async throws -> AccountInfo? {
         try await delegate.update(with: request, resetPassword: reset, andPassword: password)
     }
 
     /// :nodoc:
     @MainActor
-    public func logout() async {
+    func logout() async {
         await delegate.logout()
     }
 
     /// :nodoc:
     @MainActor
-    public func deleteAccount() async throws {
+    func deleteAccount() async throws {
         try await delegate.deleteAccount()
     }
 
     /// :nodoc:
     @MainActor
-    public func cleanDatabase() async {
+    func cleanDatabase() async {
         await delegate.cleanDatabase()
     }
 
     #if os(iOS) || os(tvOS)
         /// :nodoc:
-        public func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError> {
+        func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError> {
             return await delegate.listPlanProducts()
         }
 
         /// :nodoc:
-        public func purchase(plan: Plan) async -> Result<any InAppTransaction, ClientError> {
+        func purchase(plan: Plan) async -> Result<any InAppTransaction, ClientError> {
             return await delegate.purchase(plan: plan)
         }
 
         /// :nodoc:
-        public func purchase(product: any InAppProduct) async -> Result<any InAppTransaction, ClientError> {
+        func purchase(product: any InAppProduct) async -> Result<any InAppTransaction, ClientError> {
             return await delegate.purchase(product: product)
         }
 
         /// :nodoc:
-        public func restorePurchases() async -> Result<JWS, ClientError> {
+        func restorePurchases() async -> Result<JWS, ClientError> {
             return await delegate.restorePurchases()
         }
 
         @MainActor
-        public func loginUsingMagicLink(withEmail email: String) async throws(ClientError) {
+        func loginUsingMagicLink(withEmail email: String) async throws(ClientError) {
             try await delegate.loginUsingMagicLink(withEmail: email)
         }
 
         /// :nodoc:
         @MainActor
-        public func subscriptionInformation() async throws -> AppStoreInformation? {
+        func subscriptionInformation() async throws -> AppStoreInformation? {
             try await delegate.subscriptionInformation()
         }
 
         /// :nodoc:
         @MainActor
-        public func signup(with request: SignupRequest) async throws -> UserAccount {
+        func signup(with request: SignupRequest) async throws -> UserAccount {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             switch mockSignupOutcome {
             case .success:
@@ -328,32 +330,32 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
 
         /// :nodoc:
         @MainActor
-        public func listRenewablePlans() async throws -> [Plan] {
+        func listRenewablePlans() async throws -> [Plan] {
             try await delegate.listRenewablePlans()
         }
 
         /// :nodoc:
         @MainActor
-        public func renew(with request: RenewRequest) async throws -> UserAccount {
+        func renew(with request: RenewRequest) async throws -> UserAccount {
             mockExpirationDate += 30 * 24 * 60 * 60  // 1 month
             return try await delegate.renew(with: request)
         }
     #endif
 
     @MainActor
-    public func featureFlags() async throws {}
+    func featureFlags() async throws {}
 
-    public var fetchLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported)
+    var fetchLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported)
 
-    public func fetchLoginQR() async throws(ClientError) -> LoginQRToken {
+    func fetchLoginQR() async throws(ClientError) -> LoginQRToken {
         try fetchLoginQRResult.get()
     }
 
     /// Fakes the outcome of `validateLoginQR(with:)`.
-    public var validateLoginQRResult: Result<String, ClientError> = .failure(.unsupported)
+    var validateLoginQRResult: Result<String, ClientError> = .failure(.unsupported)
 
     @MainActor
-    public func validateLoginQR(with qrToken: String) async throws -> String {
+    func validateLoginQR(with qrToken: String) async throws -> String {
         try validateLoginQRResult.get()
     }
 }

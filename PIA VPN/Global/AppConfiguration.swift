@@ -59,17 +59,4 @@ struct AppConfiguration {
     struct Animations {
         static let duration = 0.3
     }
-
-    struct Mock {
-        static let accountProvider: MockAccountProvider = {
-            let provider = MockAccountProvider()
-            provider.mockIsUnauthorized = false
-            provider.mockSignupOutcome = .success
-            provider.mockRedeemOutcome = .success
-            provider.mockPlan = .trial
-            provider.mockIsExpiring = true
-            provider.mockIsRenewable = true
-            return provider
-        }()
-    }
 }
