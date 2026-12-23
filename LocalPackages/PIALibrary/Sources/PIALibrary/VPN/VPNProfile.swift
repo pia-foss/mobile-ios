@@ -43,64 +43,49 @@ public protocol VPNProfile: AnyObject {
     /// Prepares the profile for use, like synchronizing with the current VPN status
     /// and making sure that the profile is not corrupt.
     ///
-    /// - Parameter callback: Returns `nil` once the profile has finished loading its own
-    /// NetworkExtension configuration, at which point `native` is set and its
-    /// `connection.status` reflects PIA's own VPN. Returns an error if the configuration could
-    /// not be loaded, in which case `native` must not be trusted.
-    func prepare(_ callback: SuccessLibraryCallback?)
+    /// Returns once the profile has finished loading its own NetworkExtension configuration, at
+    /// which point `native` is set and its `connection.status` reflects PIA's own VPN. Throws if
+    /// the configuration could not be loaded, in which case `native` must not be trusted.
+    @MainActor
+    func prepare() async throws
 
     /**
      Saves the profile to the device with a new configuration.
 
      - Parameter configuration: The `VPNConfiguration` to commit.
      - Parameter force: If `true`, it will enforce the save operation.
-     - Parameter callback: Returns `nil` on success.
      */
-    func save(withConfiguration configuration: VPNConfiguration, force: Bool, _ callback: SuccessLibraryCallback?)
+    @MainActor
+    func save(withConfiguration configuration: VPNConfiguration, force: Bool) async throws
 
     /**
      Connects the VPN via this profile with a specified configuration, which is saved right before the connection attempt.
 
      - Parameter configuration: The `VPNConfiguration` to commit.
-     - Parameter callback: Returns `nil` on success.
      - Seealso: `VPNProfile.save(...)`
      */
-    func connect(withConfiguration configuration: VPNConfiguration, _ callback: SuccessLibraryCallback?)
+    @MainActor
+    func connect(withConfiguration configuration: VPNConfiguration) async throws
 
-    /**
-     Disconnects from the VPN.
+    /// Disconnects from the VPN.
+    @MainActor
+    func disconnect() async throws
 
-     - Parameter callback: Returns `nil` on success.
-     */
-    func disconnect(_ callback: SuccessLibraryCallback?)
+    /// Update preferences from the VPN.
+    @MainActor
+    func updatePreferences() async throws
 
-    /**
-     Update preferences from the VPN.
+    /// Removes the profile from the device.
+    @MainActor
+    func remove() async throws
 
-     - Parameter callback: Returns `nil` on success.
-     */
-    func updatePreferences(_ callback: SuccessLibraryCallback?)
+    /// Requests the debug log of the VPN profile, or `nil` when the tunnel has none to give.
+    @MainActor
+    func requestLog() async throws -> String?
 
-    /**
-     Removes the profile from the device.
-
-     - Parameter callback: Returns `nil` on success.
-     */
-    func remove(_ callback: SuccessLibraryCallback?)
-
-    /**
-     Requests the debug log of the VPN profile.
-
-     - Parameter callback: Returns the log content.
-     */
-    func requestLog(_ callback: LibraryCallback<String>?)
-
-    /**
-     Requests the data usage of the VPN profile.
-
-     - Parameter callback: Returns the `Usage`.
-     */
-    func requestDataUsage(_ callback: LibraryCallback<Usage>?)
+    /// Requests the data usage of the VPN profile, or `nil` when the tunnel has none to give.
+    @MainActor
+    func requestDataUsage() async throws -> Usage?
 
 }
 

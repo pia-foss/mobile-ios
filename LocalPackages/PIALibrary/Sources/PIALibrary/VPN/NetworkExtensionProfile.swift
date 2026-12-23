@@ -107,7 +107,7 @@ extension NetworkExtensionProfile {
 
      NetworkExtension silently drops a start request issued while the connection is
      `.disconnecting`, and no further status change follows to trigger a retry. A
-     reconnect hits that window routinely: `disconnect()` calls back as soon as its
+     reconnect hits that window routinely: `disconnect()` returns as soon as its
      preferences round-trip lands, well before the tunnel is actually down. The
      on-demand rules used to hide this by bringing the tunnel back up, but with the
      kill switch off — in particular on the reconnect that follows disabling it —

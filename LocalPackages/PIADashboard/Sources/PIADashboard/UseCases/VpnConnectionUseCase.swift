@@ -41,20 +41,16 @@ public final class VpnConnectionUseCase: VpnConnectionUseCaseType {
         log.info("VPN connect requested")
         connectionIntent.send(.connect)
 
-        return try await withCheckedThrowingContinuation { continuation in
-            // `changeServer` connects when disconnected and switches in place when already connected
-            // (on the PlatformSDK tunnel tvOS runs), so the same call covers first connect and region
-            // change without this use case needing to know the tunnel stack.
-            vpnProvider.changeServer { error in
-                if let error = error {
-                    log.error("VPN connect failed: \(error.localizedDescription)")
-                    self.connectionIntent.send(.none)
-                    continuation.resume(throwing: error)
-                } else {
-                    log.info("VPN connect call succeeded")
-                    continuation.resume(returning: ())
-                }
-            }
+        // `changeServer` connects when disconnected and switches in place when already connected
+        // (on the PlatformSDK tunnel tvOS runs), so the same call covers first connect and region
+        // change without this use case needing to know the tunnel stack.
+        do {
+            try await vpnProvider.changeServer()
+            log.info("VPN connect call succeeded")
+        } catch {
+            log.error("VPN connect failed: \(error.localizedDescription)")
+            connectionIntent.send(.none)
+            throw error
         }
     }
 
@@ -63,17 +59,13 @@ public final class VpnConnectionUseCase: VpnConnectionUseCaseType {
         log.info("VPN disconnect requested")
         connectionIntent.send(.disconnect)
 
-        return try await withCheckedThrowingContinuation { continuation in
-            vpnProvider.disconnect { error in
-                if let error = error {
-                    log.error("VPN disconnect failed: \(error.localizedDescription)")
-                    self.connectionIntent.send(.none)
-                    continuation.resume(throwing: error)
-                } else {
-                    log.info("VPN disconnect call succeeded")
-                    continuation.resume(returning: ())
-                }
-            }
+        do {
+            try await vpnProvider.disconnect()
+            log.info("VPN disconnect call succeeded")
+        } catch {
+            log.error("VPN disconnect failed: \(error.localizedDescription)")
+            connectionIntent.send(.none)
+            throw error
         }
     }
 

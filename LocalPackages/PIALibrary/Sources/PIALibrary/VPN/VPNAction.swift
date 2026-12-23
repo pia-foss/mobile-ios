@@ -34,10 +34,10 @@ public protocol VPNAction {
     /**
      Executes the action and potentially kills the active VPN connection.
 
-     - Parameter callback: Returns `nil` on success.
      - Seealso: `canRetainConnection`
      */
-    func execute(_ callback: SuccessLibraryCallback?)
+    @MainActor
+    func execute() async throws
 }
 
 final class VPNActionReinstall: VPNAction, ProvidersAccess {
@@ -45,28 +45,13 @@ final class VPNActionReinstall: VPNAction, ProvidersAccess {
 
     let canRetainConnection = true
 
-    func execute(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    func execute() async throws {
         let vpn = accessedProviders.vpnProvider
-        let connected = accessedProviders.vpnProvider.isVPNConnected
-
-        if connected {
-            vpn.install(
-                force: true,
-                { (error) in
-                    if let _ = error {
-                        callback?(error)
-                        return
-                    }
-                    callback?(nil)
-                })
+        if vpn.isVPNConnected {
+            try await vpn.install(force: true)
         } else {
-            vpn.updatePreferences { (error) in
-                if let _ = error {
-                    callback?(error)
-                    return
-                }
-                callback?(nil)
-            }
+            try await vpn.updatePreferences()
         }
     }
 }
@@ -76,20 +61,13 @@ final class VPNActionDisconnectAndReinstall: VPNAction, ProvidersAccess {
 
     let canRetainConnection = false
 
-    func execute(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    func execute() async throws {
         let vpn = accessedProviders.vpnProvider
-        vpn.install(
-            force: true,
-            { (error) in
-                if let _ = error {
-                    callback?(error)
-                    return
-                }
-                guard (vpn.vpnStatus != .disconnected) else {
-                    callback?(nil)
-                    return
-                }
-                vpn.connect(callback)
-            })
+        try await vpn.install(force: true)
+        guard vpn.vpnStatus != .disconnected else {
+            return
+        }
+        try await vpn.connect()
     }
 }

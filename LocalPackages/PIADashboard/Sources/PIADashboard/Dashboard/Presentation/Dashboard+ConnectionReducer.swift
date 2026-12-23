@@ -141,7 +141,9 @@
                 case .changeLocation(let server):
                     return .task { [connection] in Self.connect(connection, to: server) }
                 case .reconnectToApply:
-                    return .fireAndForget { [connection] in connection.reconnect() }
+                    return .fireAndForget { [connection] in
+                        await connection.reconnect()
+                    }
                 }
 
             case .alertDismissed:

@@ -32,7 +32,9 @@ extension Client.Preferences {
         }
         set {
             guard newValue != displayedServer else {
-                connectToSelectedServerIfNeeded()
+                Task { @MainActor in
+                    await connectToSelectedServerIfNeeded()
+                }
                 return
             }
             // A user-initiated switch restarts the "Protected" timer; automatic reconnects keep it.
@@ -50,25 +52,24 @@ extension Client.Preferences {
             let action = ed.requiredVPNAction()
             ed.commit()
 
-            action?.execute { [weak self] (error) in
-                self?.connectToSelectedServerIfNeeded(shouldReconnect: true)
+            if let action {
+                Task { @MainActor [weak self] in
+                    try? await action.execute()
+                    await self?.connectToSelectedServerIfNeeded(shouldReconnect: true)
+                }
             }
 
         }
     }
 
-    private func connectToSelectedServerIfNeeded(shouldReconnect: Bool = false) {
+    @MainActor
+    private func connectToSelectedServerIfNeeded(shouldReconnect: Bool = false) async {
         #if os(iOS)
             let vpn = Client.providers.vpnProvider
-
-            switch vpn.vpnStatus {
-            case .disconnected:
-                vpn.changeServer(nil)
-            default:
-                if shouldReconnect {
-                    vpn.changeServer(nil)
-                }
+            guard vpn.vpnStatus == .disconnected || shouldReconnect else {
+                return
             }
+            try? await vpn.changeServer()
         #endif
     }
 }

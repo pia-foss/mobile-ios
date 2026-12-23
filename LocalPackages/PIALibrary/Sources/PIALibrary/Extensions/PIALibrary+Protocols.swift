@@ -51,9 +51,9 @@ public protocol ServerProviderType: Sendable {
 
 public protocol VPNStatusProviderType {
     var vpnStatus: VPNStatus { get }
-    func connect(_ callback: SuccessLibraryCallback?)
-    func disconnect(_ callback: SuccessLibraryCallback?)
-    func changeServer(_ callback: SuccessLibraryCallback?)
+    func connect() async throws
+    func disconnect() async throws
+    func changeServer() async throws
 
 }
 

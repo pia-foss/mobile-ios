@@ -39,30 +39,8 @@ extension VPNProvider {
             return []
         }
 
-        // Whichever of the tunnel reply and the timeout arrives first wins. `AsyncStream` is what
-        // makes that safe: yielding to a finished continuation is a no-op, whereas resuming a
-        // `CheckedContinuation` twice would trap when a slow tunnel replies after the timeout.
-        let results = AsyncStream<[PIAConnectionConfiguration]> { continuation in
-            let timeoutTask = Task {
-                try await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
-                continuation.yield([])
-                continuation.finish()
-            }
-
-            // Installed before the request is sent, so a reply can never finish the stream while the
-            // timer is still sleeping out its full interval for nothing.
-            continuation.onTermination = { _ in timeoutTask.cancel() }
-
-            profile.requestConnectionConfigurations { configurations, _ in
-                continuation.yield(configurations ?? [])
-                continuation.finish()
-            }
+        return await firstResult(within: timeout, orElse: []) {
+            (try? await profile.requestConnectionConfigurations()) ?? []
         }
-
-        for await configurations in results {
-            return configurations
-        }
-
-        return []
     }
 }

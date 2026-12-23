@@ -54,86 +54,69 @@ public protocol VPNProvider: AnyObject {
     /**
      Installs the profile as per `currentVPNType`.
 
-     - Parameter callback: Returns `nil` on success.
+     Returns without saving anything when the VPN is not connected and the install is not
+     forced: the profile is saved on the next `connect()` instead.
+
      - Parameter forceInstall: Force the install of the profile.
      */
-    func install(force forceInstall: Bool, _ callback: SuccessLibraryCallback?)
+    @MainActor
+    func install(force forceInstall: Bool) async throws
 
     /**
      Obtains the one-time OS VPN permission by saving a profile to the system
-     preferences. Unlike `install(force:_:)`, this succeeds even when the server
+     preferences. Unlike `install(force:)`, this succeeds even when the server
      list has not been downloaded yet (a placeholder endpoint is used); the real
-     target server is resolved and re-saved on the next `connect(_:)`.
-
-     - Parameter callback: Returns `nil` on success.
+     target server is resolved and re-saved on the next `connect()`.
      */
-    func obtainVPNPermission(_ callback: SuccessLibraryCallback?)
+    @MainActor
+    func obtainVPNPermission() async throws
 
-    /**
-     Uninstalls the current profile.
-
-     - Parameter callback: Returns `nil` on success.
-     */
-    func uninstall(_ callback: SuccessLibraryCallback?)
+    /// Uninstalls the current profile.
+    @MainActor
+    func uninstall() async throws
 
     /**
      Uninstalls all known profiles.
      */
     func uninstallAll()
 
-    /**
-     Connects to the VPN.
+    /// Connects to the VPN.
+    @MainActor
+    func connect() async throws
 
-     - Parameter callback: Returns `nil` on success.
-     */
-    func connect(_ callback: SuccessLibraryCallback?)
+    /// Disconnects from the VPN.
+    @MainActor
+    func disconnect() async throws
 
-    /**
-     Disconnects from the VPN.
-
-     - Parameter callback: Returns `nil` on success.
-     */
-    func disconnect(_ callback: SuccessLibraryCallback?)
-
-    /**
-     Update preferences from the VPN.
-
-     - Parameter callback: Returns `nil` on success.
-     */
-    func updatePreferences(_ callback: SuccessLibraryCallback?)
+    /// Update preferences from the VPN.
+    @MainActor
+    func updatePreferences() async throws
 
     /**
      Reconnects to the VPN.
 
      - Parameter delay: The delay in milliseconds after which the reconnection is issue.
      - Parameter forceDisconnect: Boolean to indicate if we want to disconnect the VPN before reconnect..
-     - Parameter callback: Returns `nil` on success.
      */
-    func reconnect(after delay: Int?, forceDisconnect: Bool, _ callback: SuccessLibraryCallback?)
+    @MainActor
+    func reconnect(after delay: Int?, forceDisconnect: Bool) async throws
 
-    /**
-     Submits the usage information associated with the current VPN connection.
-
-     - Parameter callback: Returns the `Usage` information on success.
-     */
-    func dataUsage(_ callback: LibraryCallback<Usage>?)
+    /// The usage information associated with the current VPN connection, or `nil` when the
+    /// tunnel has none to give.
+    @MainActor
+    func dataUsage() async throws -> Usage?
 
     /**
      Requests the active tunnel's own debug log (distinct from the app-process log in
-     `PIALogHandler`). Best-effort: returns `nil` when there is no active profile, or when the
-     tunnel can't produce a log (e.g. disconnected, or an unresponsive Network Extension process).
-
-     - Parameter callback: Returns the log content on success.
+     `PIALogHandler`). Best-effort: returns `nil` when the tunnel can't produce a log (e.g.
+     disconnected), and throws when there is no active profile.
      */
-    func requestTunnelLog(_ callback: LibraryCallback<String>?)
+    @MainActor
+    func requestTunnelLog() async throws -> String?
 
 }
 
 public extension VPNProvider {
-    func reconnect(after delay: Int?, forceDisconnect: Bool = false, _ callback: SuccessLibraryCallback?) {
-        return reconnect(after: delay, forceDisconnect: forceDisconnect, callback)
-    }
-
     /// Applies the currently-selected server to the tunnel. When disconnected, `connect()` starts
     /// the tunnel on the selected server; when active, it routes to an in-place `switchLocation`
     /// on the live tunnel — no teardown.
@@ -141,8 +124,9 @@ public extension VPNProvider {
     /// Use this for region changes. It is distinct from `reconnect(forceDisconnect:)`, which callers
     /// should keep using for changes that must reconfigure the NEVPNManager (protocol, Kill Switch,
     /// leak protection) and therefore need a full disconnect + `doSave`.
-    func changeServer(_ callback: SuccessLibraryCallback?) {
-        connect(callback)
+    @MainActor
+    func changeServer() async throws {
+        try await connect()
     }
 
     /// Default: no tunnel-reported value. Providers that run through the PlatformSDK tunnel override.
