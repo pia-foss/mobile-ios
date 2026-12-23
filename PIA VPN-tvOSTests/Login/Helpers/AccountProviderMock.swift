@@ -112,6 +112,12 @@ final class AccountProviderMock: AccountProvider {
     func listRenewablePlans(_ callback: LibraryCallback<[Plan]>?) {}
     func renew(with request: RenewRequest, _ callback: LibraryCallback<UserAccount>?) {}
 
+    var fetchLoginQRResult: Result<LoginQRToken, ClientError> = .failure(.unsupported)
+
+    func fetchLoginQR() async throws(ClientError) -> LoginQRToken {
+        try fetchLoginQRResult.get()
+    }
+
     func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {
         callback?(apiToken, errorResult)
     }

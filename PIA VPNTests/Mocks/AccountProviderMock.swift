@@ -85,6 +85,7 @@ import XCTest
         func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {}
         func listRenewablePlans(_ callback: LibraryCallback<[Plan]>?) {}
         func renew(with request: RenewRequest, _ callback: LibraryCallback<UserAccount>?) {}
+        func fetchLoginQR() async throws(ClientError) -> LoginQRToken { throw .unsupported }
         func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {}
     }
 #endif

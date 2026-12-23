@@ -1,10 +1,6 @@
 import Foundation
 
 public enum AccountFactory {
-    public static func makeGenerateQRLoginUseCase() -> GenerateQRLoginUseCaseType {
-        GenerateQRLoginUseCase(networkClient: NetworkRequestFactory.maketNetworkRequestClient())
-    }
-
     static func makeDefaultAccountProvider(with webServices: WebServices? = nil) -> DefaultAccountProvider {
         DefaultAccountProvider(
             apiTokenProvider: makeAPITokenProvider(),

@@ -205,6 +205,27 @@ public struct InvitesDetailsInformation: Codable, Sendable {
     }
 }
 
+// MARK: - API
+
+/// Namespace for API response models, to tell them apart from the app's models of the same name.
+public enum API {}
+
+// MARK: - Login QR Token
+
+extension API {
+    /// A QR login token for a signed-out device to show as a QR code
+    public struct LoginQRToken: Codable, Sendable {
+        public let loginToken: String
+        /// ISO 8601 expiration date string
+        public let expiresAt: String
+
+        enum CodingKeys: String, CodingKey {
+            case loginToken = "login_token"
+            case expiresAt = "expires_at"
+        }
+    }
+}
+
 // MARK: - Redeem Information
 
 /// Gift card/promo code redemption result
