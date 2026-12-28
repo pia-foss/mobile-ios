@@ -68,6 +68,12 @@ public enum PIATunnelSharedState {
         configStore.read()
     }
 
+    /// Whether the config file exists but can't be opened, as before the first unlock after a reboot,
+    /// when `read()` would hand back defaults ("Automatic", no servers).
+    public static func isConfigUnreadable() -> Bool {
+        configStore.isUnreadable()
+    }
+
     public static func readServersCache() -> ServersCache {
         serversStore.read()
     }
@@ -271,6 +277,21 @@ extension PIATunnelSharedState {
         /// The persisted value, or a default when the file is absent or unreadable.
         func read() -> Value {
             mutex.withLock { _ in readLocked() }
+        }
+
+        /// Whether the file exists but can't be opened (data protection before the first unlock).
+        /// A missing file is not unreadable.
+        func isUnreadable() -> Bool {
+            mutex.withLock { _ in
+                guard let url = fileURL(), FileManager.default.fileExists(atPath: url.path) else {
+                    return false
+                }
+                guard let handle = try? FileHandle(forReadingFrom: url) else {
+                    return true
+                }
+                try? handle.close()
+                return false
+            }
         }
 
         /// Replaces the persisted value wholesale.
