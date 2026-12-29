@@ -358,14 +358,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // MARK: Helpers
 
     private func connectAfter(milliseconds: Int) {
-        Macros.dispatch(after: .milliseconds(milliseconds)) {
-            Client.providers.vpnProvider.connect(nil)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(milliseconds) * 1_000_000)
+            try? await Client.providers.vpnProvider.connect()
         }
     }
 
     private func disconnectAfter(milliseconds: Int) {
-        Macros.dispatch(after: .milliseconds(milliseconds)) {
-            Client.providers.vpnProvider.disconnect(nil)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(milliseconds) * 1_000_000)
+            try? await Client.providers.vpnProvider.disconnect()
         }
     }
 }

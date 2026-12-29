@@ -43,21 +43,16 @@ class LogOutUseCase: LogOutUseCaseType {
     }
 
     private func uninstallVpnConfiguration() async {
-        return await withCheckedContinuation { continuation in
-            guard self.vpnConfigurationAvailability.get() else {
-                self.connectionStatsPermisson.set(value: nil)
-                continuation.resume()
-                return
-            }
-
-            log.info("Uninstalling VPN configuration")
-            vpnConfigurationProvider.uninstall { _ in
-                log.info("VPN configuration uninstalled")
-                self.vpnConfigurationAvailability.set(value: false)
-                self.connectionStatsPermisson.set(value: nil)
-                continuation.resume()
-            }
+        guard vpnConfigurationAvailability.get() else {
+            connectionStatsPermisson.set(value: nil)
+            return
         }
+
+        log.info("Uninstalling VPN configuration")
+        try? await vpnConfigurationProvider.uninstall()
+        log.info("VPN configuration uninstalled")
+        vpnConfigurationAvailability.set(value: false)
+        connectionStatsPermisson.set(value: nil)
     }
 
     @MainActor

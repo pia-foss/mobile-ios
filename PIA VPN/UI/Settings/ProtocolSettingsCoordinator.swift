@@ -50,51 +50,56 @@ final class ProtocolSettingsCoordinator: @MainActor FlowCoordinator {
             return
         }
 
-        let view = ProtocolSettingsView(
-            dependencies: .init(
-                loadPreferences: { [weak self] in
-                    Self.preferences(from: self?.pendingPreferences ?? Client.preferences.editable())
-                },
-                loadOptions: {
-                    let ports = Client.providers.serverProvider.currentServersConfiguration.ovpnPorts
-                    return .init(
-                        udpPorts: ports.udp,
-                        tcpPorts: ports.tcp,
-                        ciphers: AppConstants.OpenVPNCrypto.allCases.map(\.rawValue),
-                        isCipherEditable: Flags.shared.enablesEncryptionSettings
-                    )
-                },
-                preferencesChanges: { NotificationCenter.default.signals(named: .PIASettingsHaveChanged) },
-                setVPNProtocol: { [weak self] in self?.setVPNProtocol($0) },
-                setTransport: { [weak self] transport in
-                    self?.settingsDelegate?.updateSocketType(socketType: transport.socketType?.rawValue)
-                    Macros.postNotification(.PIASettingsHaveChanged)
-                },
-                setRemotePort: { [weak self] port in
-                    self?.settingsDelegate?.updateRemotePort(port: port)
-                    Macros.postNotification(.PIASettingsHaveChanged)
-                },
-                setCipher: { [weak self] cipher in
-                    self?.settingsDelegate?.updateDataEncryption(encryption: cipher)
-                    Macros.postNotification(.PIASettingsHaveChanged)
-                },
-                setUsesSmallPackets: { [weak self] isOn in
-                    self?.pendingPreferences?.useSmallPackets = isOn
-                    self?.settingsDelegate?.savePreferences()
-                },
-            )
-        )
+        let view = ProtocolSettingsView(dependencies: makeDependencies())
         let host = NavigationHostingController(rootView: view) { [subject] in
             subject.send(completion: .finished)
         }
         parent.pushViewController(host, animated: true)
     }
 
+    /// Edits only reach `pendingPreferences`, so they signal `.PIAPendingSettingsHaveChanged`:
+    /// `.PIASettingsHaveChanged` is for committed changes, and the dashboard acts on it.
+    @MainActor
+    func makeDependencies() -> ProtocolSettings.Dependencies {
+        .init(
+            loadPreferences: { [weak self] in
+                Self.preferences(from: self?.pendingPreferences ?? Client.preferences.editable())
+            },
+            loadOptions: {
+                let ports = Client.providers.serverProvider.currentServersConfiguration.ovpnPorts
+                return .init(
+                    udpPorts: ports.udp,
+                    tcpPorts: ports.tcp,
+                    ciphers: AppConstants.OpenVPNCrypto.allCases.map(\.rawValue),
+                    isCipherEditable: Flags.shared.enablesEncryptionSettings
+                )
+            },
+            preferencesChanges: { NotificationCenter.default.signals(named: .PIAPendingSettingsHaveChanged) },
+            setVPNProtocol: { [weak self] in self?.setVPNProtocol($0) },
+            setTransport: { [weak self] transport in
+                self?.settingsDelegate?.updateSocketType(socketType: transport.socketType?.rawValue)
+                Macros.postNotification(.PIAPendingSettingsHaveChanged)
+            },
+            setRemotePort: { [weak self] port in
+                self?.settingsDelegate?.updateRemotePort(port: port)
+                Macros.postNotification(.PIAPendingSettingsHaveChanged)
+            },
+            setCipher: { [weak self] cipher in
+                self?.settingsDelegate?.updateDataEncryption(encryption: cipher)
+                Macros.postNotification(.PIAPendingSettingsHaveChanged)
+            },
+            setUsesSmallPackets: { [weak self] isOn in
+                self?.pendingPreferences?.useSmallPackets = isOn
+                self?.settingsDelegate?.savePreferences()
+            },
+        )
+    }
+
     @MainActor
     private func setVPNProtocol(_ vpnProtocol: ProtocolSettings.VPNProtocol) {
         pendingPreferences?.vpnType = vpnProtocol.vpnType.rawValue
         settingsDelegate?.resetProtocolSettings()
-        Macros.postNotification(.PIASettingsHaveChanged)
+        Macros.postNotification(.PIAPendingSettingsHaveChanged)
     }
 
     private static func preferences(from preferences: Client.Preferences.Editable) -> ProtocolSettings.Preferences {

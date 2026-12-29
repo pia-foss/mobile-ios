@@ -116,8 +116,13 @@ public final class DefaultVPNProvider: VPNProvider, ConfigurationAccess, Databas
             // Reconciling only once the native profile has finished loading also lets it read
             // the live manager's connection status (and, for an already-running tunnel, its
             // `connectedDate`) instead of racing the async load.
-            profile?.prepare { error in
-                if let error {
+            guard let profile else {
+                return
+            }
+            Task { @MainActor in
+                do {
+                    try await profile.prepare()
+                } catch {
                     log.error("prepare: could not load our own VPN configuration (\(error.localizedDescription)); leaving the restored status untouched")
                     return
                 }
@@ -136,28 +141,31 @@ public final class DefaultVPNProvider: VPNProvider, ConfigurationAccess, Databas
         completionBlock()
 
         if self.accessedProviders.accountProvider.isLoggedIn {
-            self.install(force: force, nil)
+            Task { @MainActor in
+                try? await self.install(force: force)
+            }
         }
 
     }
 
-    public func install(force forceInstall: Bool, _ callback: SuccessLibraryCallback?) {
-        install(force: forceInstall, allowServerPlaceholder: false, callback)
+    @MainActor
+    public func install(force forceInstall: Bool) async throws {
+        try await install(force: forceInstall, allowServerPlaceholder: false)
     }
 
-    public func obtainVPNPermission(_ callback: SuccessLibraryCallback?) {
-        install(force: true, allowServerPlaceholder: true, callback)
+    @MainActor
+    public func obtainVPNPermission() async throws {
+        try await install(force: true, allowServerPlaceholder: true)
     }
 
-    private func install(force forceInstall: Bool, allowServerPlaceholder: Bool, _ callback: SuccessLibraryCallback?) {
+    @MainActor
+    private func install(force forceInstall: Bool, allowServerPlaceholder: Bool) async throws {
         guard accessedProviders.accountProvider.isLoggedIn else {
-            callback?(ClientError.unauthorized)
-            return
+            throw ClientError.unauthorized
         }
 
         guard let profile = resolvedActiveProfile() else {
-            callback?(ClientError.vpnProfileUnavailable)
-            return
+            throw ClientError.vpnProfileUnavailable
         }
 
         let newVPNType = profile.vpnType
@@ -167,51 +175,44 @@ public final class DefaultVPNProvider: VPNProvider, ConfigurationAccess, Databas
         }
 
         let forcedStatuses = DefaultVPNProvider.forcedStatuses.contains(accessedDatabase.transient.vpnStatus)
-        let installBlock: SuccessLibraryCallback = { (error) in
-            guard let configuration = self.vpnClientConfiguration(for: profile, allowServerPlaceholder: allowServerPlaceholder) else {
-                callback?(ClientError.vpnProfileUnavailable)
-                return
-            }
-            profile.save(withConfiguration: configuration, force: forcedStatuses) { (error) in
-                if let error = error {
-                    callback?(error)
-                    return
-                }
-                self.activeProfile = profile
 
-                if let previousProfile {
-                    previousProfile.remove({ _ in
-                        callback?(nil)
-                    })
-                } else {
-                    callback?(nil)
-                }
+        if let previousProfile {
+            // Switching profiles: a failed disconnect doesn't stop the new one from installing.
+            try? await previousProfile.disconnect()
+        } else {
+            //only install if new and connected
+            guard newVPNType != activeProfile?.vpnType || !forcedStatuses || forceInstall,
+                Client.providers.vpnProvider.vpnStatus == .connected || forceInstall
+            else {
+                // Nothing to save now: the profile is saved on the next connect.
+                return
             }
         }
 
-        if let previousProfile = previousProfile {
-            previousProfile.disconnect(installBlock)
-        } else {
-            if newVPNType != activeProfile?.vpnType || !forcedStatuses || forceInstall {
-                //only install if new and connected
-                if Client.providers.vpnProvider.vpnStatus == .connected || forceInstall {
-                    installBlock(nil)
-                }
-            }
+        guard let configuration = vpnClientConfiguration(for: profile, allowServerPlaceholder: allowServerPlaceholder) else {
+            throw ClientError.vpnProfileUnavailable
+        }
+        try await profile.save(withConfiguration: configuration, force: forcedStatuses)
+        activeProfile = profile
+
+        if let previousProfile {
+            try? await previousProfile.remove()
         }
     }
 
-    public func uninstall(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func uninstall() async throws {
         guard let activeProfile else {
-            callback?(ClientError.vpnProfileUnavailable)
-            return
+            throw ClientError.vpnProfileUnavailable
         }
-        activeProfile.disconnect(nil)
-        activeProfile.remove { (error) in
+        Task {
+            try? await activeProfile.disconnect()
+        }
+        defer {
             self.activeProfile = nil
-            self.accessedDatabase.transient.vpnStatus = .disconnected
-            callback?(error)
+            accessedDatabase.transient.vpnStatus = .disconnected
         }
+        try await activeProfile.remove()
     }
 
     public func uninstallAll() {
@@ -222,43 +223,39 @@ public final class DefaultVPNProvider: VPNProvider, ConfigurationAccess, Databas
             guard let profile = accessedConfiguration.profile(forVPNType: vpnType) else {
                 continue
             }
-            profile.disconnect(nil)
-            profile.remove(nil)
+            Self.disconnectAndRemove(profile)
         }
     }
 
-    public func connect(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func connect() async throws {
         guard accessedProviders.accountProvider.isLoggedIn else {
-            callback?(ClientError.unauthorized)
-            return
+            throw ClientError.unauthorized
         }
         guard let activeProfile else {
             log.error("connect: No active profile — vpnType=\(accessedPreferences.vpnType), availableTypes=\(availableVPNTypes)")
-            callback?(ClientError.vpnProfileUnavailable)
-            return
+            throw ClientError.vpnProfileUnavailable
         }
         guard let configuration = vpnClientConfiguration() else {
             log.error("connect: vpnClientConfiguration returned nil — activeProfile=\(activeProfile.vpnType)")
-            callback?(ClientError.vpnClientConfigurationUnavailable)
-            return
+            throw ClientError.vpnClientConfigurationUnavailable
         }
 
         // A new connection attempt supersedes any prior manual-disconnect
         // intent; clear the flag so the daemon's retry logic is not suppressed.
         accessedConfiguration.disconnectedManually = false
 
-        activeProfile.connect(withConfiguration: configuration, callback)
+        try await activeProfile.connect(withConfiguration: configuration)
     }
 
-    public func disconnect(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func disconnect() async throws {
         guard accessedProviders.accountProvider.isLoggedIn else {
-            callback?(ClientError.unauthorized)
-            return
+            throw ClientError.unauthorized
         }
 
         guard let activeProfile else {
-            callback?(ClientError.vpnProfileUnavailable)
-            return
+            throw ClientError.vpnProfileUnavailable
         }
 
         // The user is giving up on the attempt, so abandon any reconnect cycle in
@@ -268,82 +265,70 @@ public final class DefaultVPNProvider: VPNProvider, ConfigurationAccess, Databas
             VPNDaemon.shared.abortReconnectCycleIfNeeded()
         }
 
-        activeProfile.disconnect(callback)
+        try await activeProfile.disconnect()
     }
 
-    public func updatePreferences(_ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func updatePreferences() async throws {
         guard accessedProviders.accountProvider.isLoggedIn else {
-            callback?(ClientError.unauthorized)
-            return
+            throw ClientError.unauthorized
         }
         guard let activeProfile else {
-            callback?(ClientError.vpnProfileUnavailable)
-            return
+            throw ClientError.vpnProfileUnavailable
         }
-        activeProfile.updatePreferences(callback)
+        try await activeProfile.updatePreferences()
     }
 
-    public func reconnect(after delay: Int?, forceDisconnect: Bool = false, _ callback: SuccessLibraryCallback?) {
+    @MainActor
+    public func reconnect(after delay: Int?, forceDisconnect: Bool = false) async throws {
         guard accessedProviders.accountProvider.isLoggedIn else {
-            callback?(ClientError.unauthorized)
-            return
+            throw ClientError.unauthorized
         }
 
         guard let activeProfile else {
-            callback?(ClientError.vpnProfileUnavailable)
-            return
+            throw ClientError.vpnProfileUnavailable
         }
 
         // IKEv2 could be reconfigured in place via `updatePreferences`; a tunnel provider cannot, so
         // a reconnect always tears the session down first.
-        activeProfile.disconnect { (error) in
-            if let _ = error {
-                callback?(error)
-                return
-            }
-            // The user may have manually disconnected while this reconnect
-            // cycle was in flight — never override that intent.
-            guard !self.accessedConfiguration.disconnectedManually else {
-                log.debug("reconnect aborted — the user disconnected manually")
-                callback?(nil)
-                return
-            }
-            guard let configuration = self.vpnClientConfiguration() else {
-                callback?(ClientError.vpnProfileUnavailable)
-                return
-            }
-            activeProfile.connect(withConfiguration: configuration, callback)
+        try await activeProfile.disconnect()
+
+        // The user may have manually disconnected while this reconnect
+        // cycle was in flight — never override that intent.
+        guard !accessedConfiguration.disconnectedManually else {
+            log.debug("reconnect aborted — the user disconnected manually")
+            return
         }
+        guard let configuration = vpnClientConfiguration() else {
+            throw ClientError.vpnProfileUnavailable
+        }
+        try await activeProfile.connect(withConfiguration: configuration)
     }
 
-    public func dataUsage(_ callback: LibraryCallback<Usage>?) {
-        guard let activeProfile else {
-            callback?(nil, ClientError.vpnProfileUnavailable)
-            return
+    @MainActor
+    public func dataUsage() async throws -> Usage? {
+        guard let activeProfile, vpnClientConfiguration() != nil else {
+            throw ClientError.vpnProfileUnavailable
         }
-        guard vpnClientConfiguration() != nil else {
-            callback?(nil, ClientError.vpnProfileUnavailable)
-            return
-        }
-        activeProfile.requestDataUsage { (usage, error) in
-            guard let usage = usage else {
-                callback?(nil, error)
-                return
-            }
-            callback?(usage, nil)
-        }
+        return try await activeProfile.requestDataUsage()
     }
 
-    public func requestTunnelLog(_ callback: LibraryCallback<String>?) {
-        guard let activeProfile else {
-            callback?(nil, ClientError.vpnProfileUnavailable)
-            return
+    @MainActor
+    public func requestTunnelLog() async throws -> String? {
+        guard let activeProfile, vpnClientConfiguration() != nil else {
+            throw ClientError.vpnProfileUnavailable
         }
-        guard vpnClientConfiguration() != nil else {
-            callback?(nil, ClientError.vpnProfileUnavailable)
-            return
+        return try await activeProfile.requestLog()
+    }
+
+    /// Disconnects and removes `profile` in the background, ignoring failures: both are cleanup.
+    private static func disconnectAndRemove(_ profile: VPNProfile) {
+        Task { @MainActor in
+            try? await profile.disconnect()
         }
-        activeProfile.requestLog(callback)
+        Task { @MainActor in
+            try? await profile.remove()
+        }
     }
 
     /// The profile that should handle the current connection.
@@ -412,8 +397,7 @@ public final class DefaultVPNProvider: VPNProvider, ConfigurationAccess, Databas
             let profile = accessedConfiguration.profile(forVPNType: vpnType)!
             guard (vpnType == activeProfile?.vpnType) else {
                 if activeProfile != nil {
-                    profile.disconnect(nil)
-                    profile.remove(nil)
+                    Self.disconnectAndRemove(profile)
                 }
                 continue
             }
