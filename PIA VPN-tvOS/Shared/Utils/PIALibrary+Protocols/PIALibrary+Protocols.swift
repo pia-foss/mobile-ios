@@ -10,20 +10,6 @@ extension AccountProvider {
     }
 }
 
-extension Server: @retroactive ServerType {
-    public var id: ObjectIdentifier {
-        return ObjectIdentifier(self)
-    }
-
-    public var dipStatusString: String? {
-        dipStatus?.getStatus()
-    }
-
-    public var dedicatedIP: String? {
-        (wireGuardAddressesForUDP ?? openVPNAddressesForUDP)?.first?.ip
-    }
-}
-
 extension SelectedServerUseCase {
     public static func automaticServer() -> ServerType {
         Server(

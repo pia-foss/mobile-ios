@@ -15,19 +15,16 @@ public protocol GetDedicatedIpUseCaseType: Sendable {
 }
 
 public final class GetDedicatedIpUseCase: GetDedicatedIpUseCaseType {
-    private let serverProvider: ServerProviderType
-    private let dedicatedIpProvider: DedicatedIPProviderType
+    private let serverProvider: ServerProvider
 
-    public init(serverProvider: ServerProviderType, dedicatedIpProvider: DedicatedIPProviderType) {
+    public init(serverProvider: ServerProvider) {
         self.serverProvider = serverProvider
-        self.dedicatedIpProvider = dedicatedIpProvider
     }
 
     public func callAsFunction() -> ServerType? {
-        let dipTokens = dedicatedIpProvider.getDIPTokens()
-        return serverProvider.currentServersType
-            .filter({ $0.dipToken != nil && dipTokens.contains($0.dipToken!) })
-            .first
+        let dipTokens = serverProvider.dipTokens ?? []
+        return serverProvider.currentServers
+            .first { server in server.dipToken.map(dipTokens.contains) ?? false }
     }
 
     public func isDedicatedIp(_ server: ServerType) -> Bool {
