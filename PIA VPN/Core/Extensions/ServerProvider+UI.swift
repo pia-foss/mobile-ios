@@ -66,7 +66,8 @@ extension Client.Preferences {
     private func connectToSelectedServerIfNeeded(shouldReconnect: Bool = false) async {
         #if os(iOS)
             let vpn = Client.providers.vpnProvider
-            guard vpn.vpnStatus == .disconnected || shouldReconnect else {
+            // While disconnecting, `connect()` waits for the tunnel to go down before starting it.
+            guard shouldReconnect || [.disconnected, .disconnecting].contains(vpn.vpnStatus) else {
                 return
             }
             try? await vpn.changeServer()
