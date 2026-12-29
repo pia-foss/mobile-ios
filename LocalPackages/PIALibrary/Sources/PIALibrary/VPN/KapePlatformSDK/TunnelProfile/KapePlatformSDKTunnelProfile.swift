@@ -47,6 +47,15 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
 
     private let nativeManager = Mutex<NETunnelProviderManager?>(nil)
 
+    /// Counts the calls to `disconnect()`, so a `connect` in progress can tell it was given up on.
+    /// `Client.configuration.disconnectedManually` can't: `VPNDaemon` clears it as soon as the
+    /// tunnel is down, before the waiting `connect` resumes.
+    @MainActor private var disconnectCount = 0
+
+    /// The save of a `connect` in progress. It turns on-demand on, so `disconnect()` has to turn it
+    /// off after it: saved the other way round, iOS brings the tunnel back up on its own.
+    @MainActor private var connectSave: Task<Void, Error>?
+
     public var native: Any? {
         get {
             return nativeManager.withLock { $0 }
@@ -137,6 +146,7 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
 
     @MainActor
     public func connect(withConfiguration configuration: VPNConfiguration) async throws {
+        let initialDisconnectCount = disconnectCount
         let vpn = try await find()
 
         let currentStatus = vpn.connection.status
@@ -158,14 +168,26 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
             break
         }
 
-        try await doSave(vpn, withConfiguration: configuration, force: true)
+        guard disconnectCount == initialDisconnectCount else {
+            log.debug("[PlatformSDK] connect — not saving, a disconnect was requested meanwhile")
+            return
+        }
+        let save = Task { try await doSave(vpn, withConfiguration: configuration, force: true) }
+        connectSave = save
+        try await save.value
+
+        await waitForTeardown(of: vpn.connection)
+
+        // Never bring the tunnel back up against a disconnect that arrived in the meantime.
+        guard disconnectCount == initialDisconnectCount else {
+            log.debug("[PlatformSDK] connect — abandoning the tunnel start, a disconnect was requested meanwhile")
+            return
+        }
 
         do {
             let session = vpn.connection as? NETunnelProviderSession
-            try afterTeardown(of: vpn.connection) {
-                try session?.startTunnel(options: nil)
-            }
-            log.debug("[PlatformSDK] connect — tunnel start issued, or scheduled behind the teardown")
+            try session?.startTunnel(options: nil)
+            log.debug("[PlatformSDK] connect — tunnel start issued")
         } catch {
             log.error("[PlatformSDK] connect — startTunnel threw: \(error)")
             throw error
@@ -242,6 +264,9 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
 
     @MainActor
     public func disconnect() async throws {
+        disconnectCount += 1
+        // Its failure is reported by the `connect` that started it.
+        _ = await connectSave?.result
         let vpn = try await find()
 
         // prevent reconnection
