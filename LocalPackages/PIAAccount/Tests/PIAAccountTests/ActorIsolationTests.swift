@@ -23,7 +23,7 @@ import Testing
         await withTaskGroup(of: String?.self) { group in
             for _ in 0..<100 {
                 group.addTask {
-                    try? await tokenManager.getAPITokenString()
+                    try? tokenManager.getAPITokenString()
                 }
             }
 
@@ -38,7 +38,7 @@ import Testing
         }
 
         // Cleanup
-        try await tokenManager.clearAllTokens()
+        try tokenManager.clearAllTokens()
     }
 
     @Test("TokenManager concurrent writes")
@@ -60,12 +60,12 @@ import Testing
         }
 
         // After all writes complete, there should be exactly one token stored
-        let finalToken = try await tokenManager.getAPITokenString()
+        let finalToken = try tokenManager.getAPITokenString()
         #expect(finalToken != nil)
         #expect(finalToken!.hasPrefix("token-"))
 
         // Cleanup
-        try await tokenManager.clearAllTokens()
+        try tokenManager.clearAllTokens()
     }
 
     @Test("TokenManager mixed concurrent access")
@@ -85,7 +85,7 @@ import Testing
             // 30 reads
             for _ in 0..<30 {
                 group.addTask {
-                    _ = try? await tokenManager.getAPITokenString()
+                    _ = try? tokenManager.getAPITokenString()
                 }
             }
 
@@ -109,11 +109,11 @@ import Testing
         }
 
         // Should not crash and should have valid state
-        let finalToken = try await tokenManager.getAPITokenString()
+        let finalToken = try tokenManager.getAPITokenString()
         #expect(finalToken != nil)
 
         // Cleanup
-        try await tokenManager.clearAllTokens()
+        try tokenManager.clearAllTokens()
     }
 
     // MARK: - Token Cache Concurrency Tests (PIAAccountClient)
@@ -268,7 +268,7 @@ import Testing
             // Concurrent reads
             for _ in 0..<20 {
                 group.addTask {
-                    _ = try? await tokenManager.getAPIToken()
+                    _ = try? tokenManager.getAPIToken()
                 }
             }
 
@@ -282,7 +282,7 @@ import Testing
             // Concurrent clears
             for _ in 0..<5 {
                 group.addTask {
-                    try? await tokenManager.clearAllTokens()
+                    try? tokenManager.clearAllTokens()
                 }
             }
         }
@@ -290,7 +290,7 @@ import Testing
         // Thread Sanitizer will detect any data races
         #expect(true)
 
-        try await tokenManager.clearAllTokens()
+        try tokenManager.clearAllTokens()
     }
 
     // MARK: - Actor Isolation Verification Tests
@@ -302,7 +302,7 @@ import Testing
         let tokenManager = TokenManager(keychainService: "test")
 
         // This should compile - async access to actor
-        _ = try? await tokenManager.getAPIToken()
+        _ = try? tokenManager.getAPIToken()
 
         // This should NOT compile (will fail at compile time):
         // let token = tokenManager.getAPIToken() // ❌ Cannot call actor method synchronously

@@ -22,7 +22,6 @@ let package = Package(
         .package(path: "../PIAAccount"),
         .package(path: "../PIABase"),
         .package(path: "../PIARegions"),
-        .package(url: "https://github.com/pia-foss/mobile-ios-networking.git", exact: "1.3.2"),
         .package(url: "https://github.com/apple/swift-algorithms", exact: "1.2.1"),
         .package(url: "https://github.com/apple/swift-log", exact: "1.16.2"),
         .package(url: "https://github.com/ashleymills/Reachability.swift.git", exact: "5.2.4")
@@ -38,11 +37,7 @@ let package = Package(
                 .product(name: "PIACSI", package: "PIACSI"),
                 .product(name: "PIARegions", package: "PIARegions"),
                 .product(name: "PIAAccount", package: "PIAAccount"),
-                .product(name: "PIABase", package: "PIABase"),
-                .product(name: "NWHttpConnection", package: "mobile-ios-networking")
-            ],
-            resources: [
-                .process("Resources")
+                .product(name: "PIABase", package: "PIABase")
             ]
         ),
         .testTarget(

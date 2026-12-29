@@ -98,7 +98,7 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
     public init() {
         let webServices = MockWebServices()
         self.webServices = webServices
-        delegate = AccountFactory.makeDefaultAccountProvider(with: webServices)
+        delegate = DefaultAccountProvider(webServices: webServices)
 
         webServices.credentials = {
             return Credentials(

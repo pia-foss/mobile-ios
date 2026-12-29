@@ -30,18 +30,9 @@ private let log = PIALogger.logger(for: DefaultAccountProvider.self)
 public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess, DatabaseAccess, WebServicesAccess, InAppAccess, WebServicesConsumer {
 
     private let customWebServices: WebServices?
-    private let apiTokenProvider: APITokenProviderType
-    private let vpnTokenProvider: VpnTokenProviderType
 
-    init(webServices: WebServices? = nil, apiTokenProvider: APITokenProviderType, vpnTokenProvider: VpnTokenProviderType) {
-        if let webServices = webServices {
-            customWebServices = webServices
-        } else {
-            customWebServices = nil
-        }
-
-        self.apiTokenProvider = apiTokenProvider
-        self.vpnTokenProvider = vpnTokenProvider
+    init(webServices: WebServices? = nil) {
+        customWebServices = webServices
     }
 
     // MARK: AccountProvider
@@ -84,17 +75,11 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
     }
 
     public var apiToken: String? {
-        return webServices.apiToken ?? apiTokenProvider.getAPIToken()?.apiToken
+        webServices.apiToken
     }
 
     public var vpnToken: String? {
-        guard let vpnToken = vpnTokenProvider.getVpnToken() else {
-            return webServices.vpnToken
-        }
-
-        let vpnTokenString = "vpn_token_\(vpnToken.vpnUsernameToken):\(vpnToken.vpnPasswordToken)"
-
-        return webServices.vpnToken ?? vpnTokenString
+        webServices.vpnToken
     }
 
     public var vpnTokenUsername: String? {
@@ -720,8 +705,7 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
             accessedDatabase.plain.historicalServers = []
             accessedDatabase.plain.reset()
 
-            apiTokenProvider.clearAPIToken()
-            vpnTokenProvider.clearVpnToken()
+            webServices.clearTokens()
         }
 
     #endif

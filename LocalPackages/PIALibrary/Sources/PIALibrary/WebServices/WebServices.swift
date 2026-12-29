@@ -58,6 +58,9 @@ protocol WebServices: AnyObject, Sendable {
      */
     func logout() async throws
 
+    /// Clears the stored tokens without contacting the server.
+    func clearTokens()
+
     /**
          Deletes the user accout on PIA servers.
          - Parameter callback: Returns an `Bool` if the API returns a success.

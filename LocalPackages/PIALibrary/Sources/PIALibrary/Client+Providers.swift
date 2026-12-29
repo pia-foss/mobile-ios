@@ -28,7 +28,7 @@ extension Client {
     public final class Providers {
 
         /// Provides user related methods.
-        public var accountProvider: AccountProvider = AccountFactory.makeDefaultAccountProvider()
+        public var accountProvider: AccountProvider = DefaultAccountProvider()
 
         /// Provides methods for handling the available VPN servers.
         public var serverProvider: ServerProvider = ServerProviderFactory.makeDefaultServerProvider()

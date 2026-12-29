@@ -24,7 +24,7 @@ import Testing
 
         try await tokenManager.storeAPIToken(tokenResponse)
 
-        let retrieved = try await tokenManager.getAPIToken()
+        let retrieved = try tokenManager.getAPIToken()
         #expect(retrieved?.apiToken == tokenResponse.apiToken)
         #expect(retrieved?.expiresAt == tokenResponse.expiresAt)
     }
@@ -38,14 +38,30 @@ import Testing
 
         try await tokenManager.storeAPIToken(tokenResponse)
 
-        let tokenString = try await tokenManager.getAPITokenString()
+        let tokenString = try tokenManager.getAPITokenString()
         #expect(tokenString == "test-token-string")
     }
 
     @Test("Get API token string when no token stored")
     func getAPITokenStringWhenNoToken() async throws {
-        let tokenString = try await tokenManager.getAPITokenString()
+        let tokenString = try tokenManager.getAPITokenString()
         #expect(tokenString == nil)
+    }
+
+    @Test("Stored tokens can be read without awaiting the actor")
+    func readTokensSynchronously() async throws {
+        let futureDate = ISO8601DateFormatter().string(from: Date().addingTimeInterval(30 * 24 * 60 * 60))
+        try await tokenManager.storeAPIToken(APITokenResponse(apiToken: "sync-api", expiresAt: futureDate))
+        try await tokenManager.storeVPNToken(
+            VPNTokenResponse(vpnUsernameToken: "user", vpnPasswordToken: "pass", expiresAt: futureDate)
+        )
+
+        // No `await`: these reads are nonisolated.
+        #expect(try tokenManager.getAPITokenString() == "sync-api")
+        #expect(try tokenManager.getVPNToken() == "vpn_token_user:pass")
+
+        try tokenManager.clearAllTokens()
+        #expect(try tokenManager.getAPITokenString() == nil)
     }
 
     // MARK: - VPN Token Tests
@@ -60,14 +76,14 @@ import Testing
 
         try await tokenManager.storeVPNToken(tokenResponse)
 
-        let retrieved = try await tokenManager.getVPNToken()
+        let retrieved = try tokenManager.getVPNToken()
         let expected = "vpn_token_username123:password456"
         #expect(retrieved == expected)
     }
 
     @Test("Get VPN token when no token stored")
     func getVPNTokenWhenNoToken() async throws {
-        let token = try await tokenManager.getVPNToken()
+        let token = try tokenManager.getVPNToken()
         #expect(token == nil)
     }
 
@@ -234,51 +250,19 @@ import Testing
         try await tokenManager.storeVPNToken(vpnToken)
 
         // Verify tokens exist
-        let apiTokenBefore = try await tokenManager.getAPIToken()
-        let vpnTokenBefore = try await tokenManager.getVPNToken()
+        let apiTokenBefore = try tokenManager.getAPIToken()
+        let vpnTokenBefore = try tokenManager.getVPNToken()
         #expect(apiTokenBefore != nil)
         #expect(vpnTokenBefore != nil)
 
         // Clear all tokens
-        try await tokenManager.clearAllTokens()
+        try tokenManager.clearAllTokens()
 
         // Verify tokens are cleared
-        let apiTokenAfter = try await tokenManager.getAPIToken()
-        let vpnTokenAfter = try await tokenManager.getVPNToken()
+        let apiTokenAfter = try tokenManager.getAPIToken()
+        let vpnTokenAfter = try tokenManager.getVPNToken()
         #expect(apiTokenAfter == nil)
         #expect(vpnTokenAfter == nil)
-    }
-
-    // MARK: - Refresh Tests
-
-    @Test("API token refresh executes block")
-    func refreshAPITokenIfNeededExecutesBlock() async throws {
-        try await tokenManager.refreshAPITokenIfNeeded {
-            // Store new token
-            let newToken = APITokenResponse(
-                apiToken: "refreshed-token",
-                expiresAt: ISO8601DateFormatter().string(from: Date().addingTimeInterval(30 * 24 * 60 * 60))
-            )
-            try await self.tokenManager.storeAPIToken(newToken)
-        }
-
-        let finalToken = try await tokenManager.getAPITokenString()
-        #expect(finalToken == "refreshed-token")
-    }
-
-    @Test("VPN token refresh executes block")
-    func refreshVPNTokenIfNeededExecutesBlock() async throws {
-        try await tokenManager.refreshVPNTokenIfNeeded {
-            let newToken = VPNTokenResponse(
-                vpnUsernameToken: "new-user",
-                vpnPasswordToken: "new-pass",
-                expiresAt: ISO8601DateFormatter().string(from: Date().addingTimeInterval(30 * 24 * 60 * 60))
-            )
-            try await self.tokenManager.storeVPNToken(newToken)
-        }
-
-        let finalVPNToken = try await tokenManager.getVPNToken()
-        #expect(finalVPNToken == "vpn_token_new-user:new-pass")
     }
 
     // MARK: - Error Handling Tests
