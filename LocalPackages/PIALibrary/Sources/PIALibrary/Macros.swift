@@ -78,17 +78,6 @@ public class Macros {
         return Bundle.main.infoDictionary?["BASE_URL"] as? String
     }
 
-    /**
-     Dispatches an asynchronous block to the main queue.
-
-     - Parameter delay: The `DispatchTimeInterval` after which to dispatch the block from now.
-     - Parameter block: The block to execute after `delay`.
-     */
-    public static func dispatch(after delay: DispatchTimeInterval, block: @escaping () -> Void) {
-        let deadline = DispatchTime.now() + delay
-        DispatchQueue.main.asyncAfter(deadline: deadline, execute: block)
-    }
-
     private init() {
     }
 }

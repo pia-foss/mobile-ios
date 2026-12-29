@@ -102,8 +102,7 @@ extension NetworkExtensionProfile {
     }
 
     /**
-     Runs a block once the connection is no longer tearing down, immediately if it
-     is not.
+     Waits until the connection is no longer tearing down, giving up after 5 seconds.
 
      NetworkExtension silently drops a start request issued while the connection is
      `.disconnecting`, and no further status change follows to trigger a retry. A
@@ -111,59 +110,35 @@ extension NetworkExtensionProfile {
      preferences round-trip lands, well before the tunnel is actually down. The
      on-demand rules used to hide this by bringing the tunnel back up, but with the
      kill switch off — in particular on the reconnect that follows disabling it —
-     nothing does, and the VPN stays down for good.
-
-     Rethrows whatever `perform` throws when it runs right away. A deferred run
-     happens after this returns, so its failure is logged rather than reported.
+     nothing does, and the VPN stays down for good. The timeout keeps a wedged
+     teardown from swallowing the start for good.
 
      - Parameter connection: The connection whose teardown must complete first.
-     - Parameter perform: Issues the actual start request.
      */
-    func afterTeardown(of connection: NEVPNConnection, perform: @escaping () throws -> Void) throws {
+    @MainActor
+    func waitForTeardown(of connection: NEVPNConnection) async {
         guard connection.status == .disconnecting else {
-            try perform()
             return
         }
 
-        log.debug("The tunnel is still disconnecting, deferring the start until it is down")
+        log.debug("The tunnel is still disconnecting, waiting for it to go down before starting")
 
-        var observer: NSObjectProtocol?
-        var hasRun = false
-
-        let performOnce = {
-            guard !hasRun else { return }
-            hasRun = true
-            if let token = observer {
-                NotificationCenter.default.removeObserver(token)
-                // Also breaks the retain cycle: the block below captures this very
-                // token, so removing the observation alone would not release it.
-                observer = nil
-            }
-            // The user may have given up on the attempt while the teardown was in
-            // flight. Never bring the tunnel back up against that intent — the
-            // disconnect that expressed it is what put us in this window.
-            guard !Client.configuration.disconnectedManually else {
-                log.debug("Abandoning the deferred tunnel start — the user gave up on the attempt")
-                return
-            }
-            do {
-                try perform()
-            } catch let e {
-                log.error("The deferred tunnel start failed: \(e)")
-            }
+        // Subscribed before `TeardownWait` checks the status again, so a teardown that
+        // completes in between is still seen.
+        let (changes, continuation) = AsyncStream<Void>.makeStream()
+        let observer = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: connection, queue: .main) { _ in
+            continuation.yield()
+        }
+        defer {
+            NotificationCenter.default.removeObserver(observer)
+            continuation.finish()
         }
 
-        observer = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: connection, queue: .main) { _ in
-            guard connection.status != .disconnecting else { return }
-            performOnce()
-        }
-        // The teardown may have completed while the observer was being installed,
-        // in which case no further status change is coming.
-        if connection.status != .disconnecting {
-            performOnce()
-        }
-        // A wedged teardown must not swallow the start for good.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { performOnce() }
+        await TeardownWait.wait(
+            until: { connection.status != .disconnecting },
+            changes: changes,
+            timeout: 5
+        )
     }
 
     private func configureOnDemandOnWiFiNetworksFor(

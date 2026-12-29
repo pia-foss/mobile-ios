@@ -40,7 +40,7 @@ enum NavigationBarStyle {
     /// Paints `navigationBar` with `tintColor`, `foreground` by default, over `barColors`: one colour is a
     /// solid background, two a gradient, and any other number the plain `background`.
     static func paint(_ navigationBar: UINavigationBar, tintColor: UIColor? = nil, barColors: [UIColor] = []) {
-        UIView.animate(withDuration: 0.3) {
+        UIView.animate(withDuration: 0.3, delay: 0, options: .allowUserInteraction) {
             navigationBar.tintColor = tintColor ?? foreground
             switch barColors.count {
             case 1:

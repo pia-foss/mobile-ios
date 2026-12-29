@@ -106,6 +106,14 @@ final class ConnectivityDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Pre
         log.debug("Reachability notifier started")
     }
 
+    /// - Parameter delay: In milliseconds. The check still runs on the main thread, as before.
+    private func checkConnectivityOrRetry(after delay: Int) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(delay) * NSEC_PER_MSEC)
+            self.checkConnectivityOrRetry()
+        }
+    }
+
     private func checkConnectivityOrRetry() {
         guard hasEnabledUpdates else {
             return
@@ -139,9 +147,7 @@ final class ConnectivityDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Pre
 
                 let delay = self.accessedConfiguration.connectivityRetryDelay
                 log.debug("Retrying network connectivity in \(delay) milliseconds...")
-                Macros.dispatch(after: .milliseconds(delay)) {
-                    self.checkConnectivityOrRetry()
-                }
+                self.checkConnectivityOrRetry(after: delay)
 
             case .success(let connectivity):
                 self.failedConnectivityAttempts = 0
@@ -214,20 +220,14 @@ final class ConnectivityDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Pre
         accessedDatabase.transient.vpnIP = nil
         Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
 
-        let delay = accessedConfiguration.connectivityVPNLag
-        Macros.dispatch(after: .milliseconds(delay)) {
-            self.checkConnectivityOrRetry()
-        }
+        checkConnectivityOrRetry(after: accessedConfiguration.connectivityVPNLag)
     }
 
     private func handleVPNDidDisconnect() {
         accessedDatabase.transient.vpnIP = nil
         Macros.postNotification(.PIADaemonsDidUpdateConnectivity)
 
-        let delay = accessedConfiguration.connectivityVPNLag
-        Macros.dispatch(after: .milliseconds(delay)) {
-            self.checkConnectivityOrRetry()
-        }
+        checkConnectivityOrRetry(after: accessedConfiguration.connectivityVPNLag)
     }
 }
 

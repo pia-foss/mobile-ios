@@ -82,6 +82,33 @@ extension ClientPreferencesTests {
             #expect(Client.preferences.lastVPNConnectionSuccess == nil)
         }
 
+        @Test(arguments: [VPNStatus.disconnected, .disconnecting])
+        func selectingSameServerWhileDownOrGoingDownConnects(from status: VPNStatus) async {
+            vpnProvider.vpnStatus = status
+
+            Client.preferences.displayedServer = makeServer("us-east")
+            await waitForPendingMainActorWork()
+
+            #expect(vpnProvider.vpnStatus == .connected)
+        }
+
+        @Test func selectingSameServerWhileConnectingDoesNotConnectAgain() async {
+            vpnProvider.vpnStatus = .connecting
+
+            Client.preferences.displayedServer = makeServer("us-east")
+            await waitForPendingMainActorWork()
+
+            // The mock's `connect()` would have moved it to `.connected`.
+            #expect(vpnProvider.vpnStatus == .connecting)
+        }
+
+        /// The setter connects from a main-actor task it doesn't hand back; let it run.
+        private func waitForPendingMainActorWork() async {
+            for _ in 0..<10 {
+                await Task { @MainActor in }.value
+            }
+        }
+
         private func setPreferredServer(_ server: Server?) {
             let preferences = Client.preferences.editable()
             preferences.preferredServer = server
