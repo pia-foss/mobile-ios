@@ -104,7 +104,7 @@ struct ServerStoreTests {
         let store = backing.makeStore()
         let refreshed = (0..<32).map { makeServer(identifier: "refreshed_\($0)") }
 
-        let observed = Locked<[Int]>([])
+        let observed = Mutex<[Int]>([])
         DispatchQueue.concurrentPerform(iterations: 64) { index in
             switch index % 3 {
             case 0:
@@ -117,12 +117,12 @@ struct ServerStoreTests {
                 }
             default:
                 // Collected and checked afterwards: Swift Testing can't attribute a failure here.
-                observed.sync { $0.append(store.read().count) }
+                observed.withLock { $0.append(store.read().count) }
             }
         }
 
         // Every read saw a whole list: empty, the refresh, or the refresh plus the dedicated IP.
-        #expect(observed.sync { $0 }.allSatisfy { [0, refreshed.count, refreshed.count + 1, 1].contains($0) })
+        #expect(observed.withLock { $0 }.allSatisfy { [0, refreshed.count, refreshed.count + 1, 1].contains($0) })
         #expect(store.read().filter { $0.dipToken == "dip" }.count <= 1)
     }
 
@@ -166,53 +166,37 @@ struct ServerStoreTests {
         )
     }
 
-    /// `Mutex` takes a `Sendable` value and `Server` is not one, hence the lock.
-    private final class Locked<Value>: @unchecked Sendable {
-        private let lock = NSLock()
-        private var value: Value
-
-        init(_ value: Value) {
-            self.value = value
-        }
-
-        func sync<T>(_ body: (inout Value) -> T) -> T {
-            lock.lock()
-            defer { lock.unlock() }
-            return body(&value)
-        }
-    }
-
     /// Stands in for the `UserDefaults` backing, which a unit-test process cannot reach.
-    private final class Backing {
+    private final class Backing: Sendable {
         private struct State {
             var servers: [Server]
             var loads = 0
             var saves = 0
         }
 
-        private let state: Locked<State>
+        private let state: Mutex<State>
 
         init(servers: [Server] = []) {
-            self.state = Locked(State(servers: servers))
+            self.state = Mutex(State(servers: servers))
         }
 
-        var persisted: [Server] { state.sync { $0.servers } }
-        var loadCount: Int { state.sync { $0.loads } }
-        var saveCount: Int { state.sync { $0.saves } }
+        var persisted: [Server] { state.withLock { $0.servers } }
+        var loadCount: Int { state.withLock { $0.loads } }
+        var saveCount: Int { state.withLock { $0.saves } }
 
         func clear() {
-            state.sync { $0.servers = [] }
+            state.withLock { $0.servers = [] }
         }
 
         func makeStore() -> ServerStore {
             return ServerStore(
-                load: { [state] in
-                    state.sync {
+                load: { [self] in
+                    state.withLock {
                         $0.loads += 1; return $0.servers
                     }
                 },
-                save: { [state] servers in
-                    state.sync {
+                save: { [self] servers in
+                    state.withLock {
                         $0.servers = servers; $0.saves += 1
                     }
                 }

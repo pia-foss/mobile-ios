@@ -28,9 +28,7 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
 
     private let customWebServices: WebServices?
     private let dedicatedIPServerMapper: DedicatedIPServerMapperType
-    /// `Client.Database` isn't `Sendable` yet, and the shared `Client.database` this stands in for is
-    /// read from any thread the same way. Making the stores thread-safe is KM-20436.
-    nonisolated(unsafe) private let database: Client.Database?
+    private let database: Client.Database?
 
     init(webServices: WebServices? = nil, dedicatedIPServerMapper: DedicatedIPServerMapperType, database: Client.Database? = nil) {
         customWebServices = webServices
