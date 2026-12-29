@@ -49,16 +49,6 @@
     },
     {
       "skippedTests" : [
-        "AccountInfoTests",
-        "AccountInfoTests\/testExpirationDateDefaultLocale()",
-        "AccountInfoTests\/testExpirationDateUsingSpanishLocale()",
-        "AccountInfoTests\/testRenewableProduct()",
-        "AccountTests",
-        "AccountTests\/testAPIEndpointIsReachable()",
-        "AccountTests\/testMock()",
-        "AccountTests\/testMockLogin()",
-        "AccountTests\/testMockLogout()",
-        "AccountTests\/testMockUpdate()",
         "DIPTokenKeychainTests",
         "DIPTokenKeychainTests\/testAddDipToken()",
         "DIPTokenKeychainTests\/testAddMultipleDipTokens()",
@@ -66,12 +56,7 @@
         "DIPTokenKeychainTests\/testRemoveAllTokens()",
         "DIPTokenKeychainTests\/testRemoveSpecificTokens()",
         "EndpointManagerTests",
-        "EndpointManagerTests\/testGEN4Endpoints()",
-        "ProductTests",
-        "ProductTests\/testMockProductIdentifiers()",
-        "ProductTests\/testMockTrialsUserEligible()",
-        "ProductTests\/testMockTrialsUserEligibleButTrialsDisabledOnBackend()",
-        "ProductTests\/testMockTrialsUserNotEligible()"
+        "EndpointManagerTests\/testGEN4Endpoints()"
       ],
       "target" : {
         "containerPath" : "container:LocalPackages\/PIALibrary",

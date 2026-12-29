@@ -13,7 +13,7 @@ import Foundation
 class BootstraperMock: BootstraperType {
     var callAsFunctionTimesCalled = 0
 
-    func callAsFunction() {
+    func callAsFunction() async {
         callAsFunctionTimesCalled += 1
     }
 }

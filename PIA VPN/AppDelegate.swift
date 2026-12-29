@@ -52,11 +52,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     /// Called by `SceneDelegate` once the PlatformSDK migration check has been answered.
-    func startApp() {
+    func startApp() async {
         guard !didStartApp else { return }
         didStartApp = true
 
-        Bootstrapper.shared.bootstrap()
+        await Bootstrapper.shared.bootstrap()
         WiFiPathMonitor.shared.start()
         hotspotHelper = PIAHotspotHelper()
         _ = hotspotHelper.configureHotspotHelper()

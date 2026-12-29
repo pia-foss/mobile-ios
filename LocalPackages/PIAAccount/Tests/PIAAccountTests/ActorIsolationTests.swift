@@ -38,7 +38,7 @@ import Testing
         }
 
         // Cleanup
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
     }
 
     @Test("TokenManager concurrent writes")
@@ -65,7 +65,7 @@ import Testing
         #expect(finalToken!.hasPrefix("token-"))
 
         // Cleanup
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
     }
 
     @Test("TokenManager mixed concurrent access")
@@ -113,7 +113,7 @@ import Testing
         #expect(finalToken != nil)
 
         // Cleanup
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
     }
 
     // MARK: - Token Cache Concurrency Tests (PIAAccountClient)
@@ -282,7 +282,7 @@ import Testing
             // Concurrent clears
             for _ in 0..<5 {
                 group.addTask {
-                    try? tokenManager.clearAllTokens()
+                    try? await tokenManager.clearAllTokens()
                 }
             }
         }
@@ -290,7 +290,7 @@ import Testing
         // Thread Sanitizer will detect any data races
         #expect(true)
 
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
     }
 
     // MARK: - Actor Isolation Verification Tests

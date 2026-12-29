@@ -26,12 +26,8 @@ class LoginFactory {
 
     private static func makeLoginWithCredentialsUseCase() -> LoginWithCredentialsUseCaseType {
         LoginWithCredentialsUseCase(
-            loginProvider: makeLoginProvider(),
+            accountProvider: Client.providers.accountProvider,
             errorMapper: LoginDomainErrorMapper())
-    }
-
-    static func makeLoginProvider() -> LoginProviderType {
-        LoginProvider(accountProvider: Client.providers.accountProvider)
     }
 
     private static func makeLoginViewModelErrorHandler() -> LoginViewModelErrorHandlerType {

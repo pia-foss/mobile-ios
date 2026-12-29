@@ -51,11 +51,24 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     var apiToken: String?
 
-    func migrateToken(token: String) async throws(ClientError) {}
+    // Like the real web services, a successful token call leaves the account with tokens, and
+    // clearTokens() removes them.
+    func migrateToken(token: String) async throws(ClientError) {
+        storeMockTokens(username: "p0000000")
+    }
 
-    func token(credentials: Credentials) async throws(ClientError) {}
+    func token(credentials: Credentials) async throws(ClientError) {
+        storeMockTokens(username: credentials.username)
+    }
 
-    func token(receipt: JWS) async throws(ClientError) {}
+    func token(receipt: JWS) async throws(ClientError) {
+        storeMockTokens(username: "p0000000")
+    }
+
+    private func storeMockTokens(username: String) {
+        apiToken = "mock-api-token"
+        vpnToken = "vpn_token_\(username):mock-vpn-password"
+    }
 
     func info() async throws(ClientError) -> AccountInfo {
         let result = accountInfo?()
@@ -78,8 +91,10 @@ final class MockWebServices: WebServices, @unchecked Sendable {
 
     private(set) var clearTokensCount = 0
 
-    func clearTokens() {
+    func clearTokens() async {
         clearTokensCount += 1
+        apiToken = nil
+        vpnToken = nil
     }
 
     func deleteAccount() async throws {}

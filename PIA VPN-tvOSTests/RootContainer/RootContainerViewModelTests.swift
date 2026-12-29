@@ -12,6 +12,7 @@ import XCTest
 
 @testable import PIA_VPN_tvOS
 
+@MainActor
 final class RootContainerViewModelTests: XCTestCase {
 
     final class Fixture {
@@ -43,7 +44,7 @@ final class RootContainerViewModelTests: XCTestCase {
         sut = nil
     }
 
-    private func instantiateSut(bootStrapped: Bool = true) {
+    private func instantiateSut(bootStrapped: Bool = true) async {
         sut = RootContainerViewModel(
             accountProvider: fixture.accountProvierMock,
             notificationCenter: fixture.notificationCenterMock,
@@ -56,14 +57,15 @@ final class RootContainerViewModelTests: XCTestCase {
             platformSDKMigration: fixture.platformSDKMigrationMock
         )
         sut.isBootstrapped = bootStrapped
+        await sut.bootstrapTask?.value
     }
 
-    func testState_WhenUserIsNotAuthenticated() {
+    func testState_WhenUserIsNotAuthenticated() async {
         // GIVEN that the user is not logged in
         fixture.accountProvierMock.isLoggedIn = false
 
         // WHEN the app is launched
-        instantiateSut()
+        await instantiateSut()
 
         // THEN the state becomes 'notActivated'
         XCTAssertEqual(sut.state, .notActivated)
@@ -72,7 +74,7 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(fixture.appRouterSpy.requests, [AppRouterSpy.Request.goBackToRoot])
     }
 
-    func testState_WhenUserIsAuthenticatedAndAccountIsExpired() {
+    func testState_WhenUserIsAuthenticatedAndAccountIsExpired() async {
         // GIVEN that the user is logged in
         fixture.accountProvierMock.isLoggedIn = true
 
@@ -80,13 +82,13 @@ final class RootContainerViewModelTests: XCTestCase {
         fixture.accountProvierMock.isExpired = true
 
         // WHEN the app is launched
-        instantiateSut()
+        await instantiateSut()
 
         // THEN the state becomes 'activatedNotOnboarded'
         XCTAssertEqual(sut.state, .expired)
     }
 
-    func testState_WhenUserIsAuthenticatedAndConnectionStatsPermissonNotShown() {
+    func testState_WhenUserIsAuthenticatedAndConnectionStatsPermissonNotShown() async {
         // GIVEN that the user is logged in
         fixture.accountProvierMock.isLoggedIn = true
 
@@ -94,7 +96,7 @@ final class RootContainerViewModelTests: XCTestCase {
         stubOnboardingVpnInstallation(finished: false)
 
         // WHEN the app is launched
-        instantiateSut()
+        await instantiateSut()
 
         // THEN the state becomes 'activatedNotOnboarded'
         XCTAssertEqual(sut.state, .activatedNotOnboarded)
@@ -103,7 +105,7 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(fixture.appRouterSpy.requests, [AppRouterSpy.Request.goBackToRoot, AppRouterSpy.Request.navigate(OnboardingDestinations.connectionstats)])
     }
 
-    func testState_WhenUserIsAuthenticatedAndVpnProfileNotInstalled() {
+    func testState_WhenUserIsAuthenticatedAndVpnProfileNotInstalled() async {
         // GIVEN that the user is logged in
         fixture.accountProvierMock.isLoggedIn = true
         // AND GIVEN that Connection Stats Permisson was shown
@@ -112,7 +114,7 @@ final class RootContainerViewModelTests: XCTestCase {
         stubOnboardingVpnInstallation(finished: false)
 
         // WHEN the app is launched
-        instantiateSut()
+        await instantiateSut()
 
         // THEN the state becomes 'activatedNotOnboarded'
         XCTAssertEqual(sut.state, .activatedNotOnboarded)
@@ -121,14 +123,14 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(fixture.appRouterSpy.requests, [AppRouterSpy.Request.navigate(OnboardingDestinations.installVPNProfile)])
     }
 
-    func testState_WhenUserIsAuthenticatedAndVpnProfileInstalled() {
+    func testState_WhenUserIsAuthenticatedAndVpnProfileInstalled() async {
         // GIVEN that the user is logged in
         fixture.accountProvierMock.isLoggedIn = true
         // AND GIVEN that the Onboarding Vpn Profile is installed
         stubOnboardingVpnInstallation(finished: true)
 
         // WHEN the app is launched
-        instantiateSut()
+        await instantiateSut()
 
         // THEN the state becomes 'activated'
         XCTAssertEqual(sut.state, .activated)
@@ -137,10 +139,10 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(fixture.appRouterSpy.requests, [])
     }
 
-    func testBoostrapperIsCalled_WhenAppIsLaunched() {
+    func testBoostrapperIsCalled_WhenAppIsLaunched() async {
         // GIVEN sut is initialized
         // WHEN the app is launched
-        instantiateSut()
+        await instantiateSut()
 
         // THEN Boostrapper is called
         XCTAssertEqual(fixture.bootstrapMock.callAsFunctionTimesCalled, 1)
@@ -148,12 +150,12 @@ final class RootContainerViewModelTests: XCTestCase {
 
     // MARK: - PlatformSDK migration
 
-    func testState_WhenThePlatformSDKMigrationNeedsConfirmation() {
+    func testState_WhenThePlatformSDKMigrationNeedsConfirmation() async {
         // GIVEN that the migration needs the user's confirmation
         fixture.platformSDKMigrationMock.shouldConfirmMigrationResult = true
 
         // WHEN the app is launched
-        instantiateSut(bootStrapped: false)
+        await instantiateSut(bootStrapped: false)
 
         // THEN the state becomes 'platformSDKMigration'
         XCTAssertEqual(sut.state, .platformSDKMigration)
@@ -162,7 +164,7 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(fixture.bootstrapMock.callAsFunctionTimesCalled, 0)
     }
 
-    func testState_WhenThePlatformSDKMigrationNeedsNoConfirmation() {
+    func testState_WhenThePlatformSDKMigrationNeedsNoConfirmation() async {
         // GIVEN that the migration needs no confirmation
         fixture.platformSDKMigrationMock.shouldConfirmMigrationResult = false
         // AND GIVEN that the user is logged in with the Onboarding Vpn Profile installed
@@ -170,7 +172,7 @@ final class RootContainerViewModelTests: XCTestCase {
         stubOnboardingVpnInstallation(finished: true)
 
         // WHEN the app is launched
-        instantiateSut()
+        await instantiateSut()
 
         // THEN the migration screen is skipped and the app bootstraps straight away
         XCTAssertEqual(sut.state, .activated)
@@ -178,16 +180,17 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(fixture.platformSDKMigrationMock.confirmMigrationCalledAttempt, 0)
     }
 
-    func testState_WhenThePlatformSDKMigrationIsConfirmed() {
+    func testState_WhenThePlatformSDKMigrationIsConfirmed() async {
         // GIVEN an app parked on the migration screen
         fixture.platformSDKMigrationMock.shouldConfirmMigrationResult = true
         fixture.accountProvierMock.isLoggedIn = true
         stubOnboardingVpnInstallation(finished: true)
-        instantiateSut(bootStrapped: false)
+        await instantiateSut(bootStrapped: false)
         XCTAssertEqual(sut.state, .platformSDKMigration)
 
         // WHEN the user confirms the migration
         sut.confirmPlatformSDKMigration()
+        await sut.bootstrapTask?.value
 
         // THEN the consent is recorded before the app bootstraps
         XCTAssertEqual(fixture.platformSDKMigrationMock.confirmMigrationCalledAttempt, 1)
@@ -197,39 +200,41 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(sut.state, .activated)
     }
 
-    func testBootstrapper_WhenThePlatformSDKMigrationIsConfirmedTwice() {
+    func testBootstrapper_WhenThePlatformSDKMigrationIsConfirmedTwice() async {
         // GIVEN an app parked on the migration screen
         fixture.platformSDKMigrationMock.shouldConfirmMigrationResult = true
         fixture.accountProvierMock.isLoggedIn = true
         stubOnboardingVpnInstallation(finished: true)
-        instantiateSut(bootStrapped: false)
+        await instantiateSut(bootStrapped: false)
 
         // WHEN the confirm button is pressed twice before the screen goes away
         sut.confirmPlatformSDKMigration()
+        await sut.bootstrapTask?.value
         sut.confirmPlatformSDKMigration()
+        await sut.bootstrapTask?.value
 
         // THEN the app bootstraps once: a second run traps in `LoggingSystem.bootstrap` and
         // registers the VPN profiles again
         XCTAssertEqual(fixture.bootstrapMock.callAsFunctionTimesCalled, 1)
     }
 
-    func testState_WhileThePlatformSDKMigrationCheckIsStillRunning() {
+    func testState_WhileThePlatformSDKMigrationCheckIsStillRunning() async {
         // GIVEN a migration check that has not answered yet
         fixture.platformSDKMigrationMock.withholdsShouldConfirmMigrationAnswer = true
 
         // WHEN the app is launched
-        instantiateSut(bootStrapped: false)
+        await instantiateSut(bootStrapped: false)
 
         // THEN the splash screen stays up and nothing is bootstrapped
         XCTAssertEqual(sut.state, .splash)
         XCTAssertEqual(fixture.bootstrapMock.callAsFunctionTimesCalled, 0)
     }
 
-    func testState_WhenTheAccountChangesWhileTheMigrationScreenIsUp() {
+    func testState_WhenTheAccountChangesWhileTheMigrationScreenIsUp() async {
         // GIVEN an app parked on the migration screen
         fixture.platformSDKMigrationMock.shouldConfirmMigrationResult = true
         fixture.stubUserAuthenticationStatusMonitor(status: .loggedOut)
-        instantiateSut(bootStrapped: false)
+        await instantiateSut(bootStrapped: false)
         XCTAssertEqual(sut.state, .platformSDKMigration)
 
         // WHEN the account status changes underneath it
@@ -240,14 +245,14 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(sut.state, .platformSDKMigration)
     }
 
-    func testState_WhenUserIsNotAuthenticatedAndAuthenticates() {
+    func testState_WhenUserIsNotAuthenticatedAndAuthenticates() async {
         // GIVEN that the user is logged out
         fixture.accountProvierMock.isLoggedIn = false
         fixture.stubUserAuthenticationStatusMonitor(status: .loggedOut)
         // AND GIVEN that the Onboarding Vpn Profile not installed
         stubOnboardingVpnInstallation(finished: true)
 
-        instantiateSut()
+        await instantiateSut()
 
         XCTAssertEqual(sut.state, .notActivated)
         fixture.accountProvierMock.isLoggedIn = true
@@ -259,14 +264,14 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(sut.state, .activated)
     }
 
-    func testState_WhenUserIsNotAuthenticatedAndAuthenticatesAndAccountIsExpired() {
+    func testState_WhenUserIsNotAuthenticatedAndAuthenticatesAndAccountIsExpired() async {
         // GIVEN that the user is logged out
         fixture.accountProvierMock.isLoggedIn = false
         fixture.stubUserAuthenticationStatusMonitor(status: .loggedOut)
         // AND GIVEN that the Onboarding Vpn Profile not installed
         stubOnboardingVpnInstallation(finished: true)
 
-        instantiateSut()
+        await instantiateSut()
 
         XCTAssertEqual(sut.state, .notActivated)
         fixture.accountProvierMock.isLoggedIn = true
@@ -280,7 +285,7 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(sut.state, .expired)
     }
 
-    func testState_WhenUserIsAuthenticatedAndAccountIsExpiredAndLogsOut() {
+    func testState_WhenUserIsAuthenticatedAndAccountIsExpiredAndLogsOut() async {
         // GIVEN that the user is authenticated
         fixture.accountProvierMock.isLoggedIn = true
         fixture.stubUserAuthenticationStatusMonitor(status: .loggedIn)
@@ -289,7 +294,7 @@ final class RootContainerViewModelTests: XCTestCase {
         // AND GIVEN user account is expired
         fixture.accountProvierMock.isExpired = true
 
-        instantiateSut()
+        await instantiateSut()
 
         XCTAssertEqual(sut.state, .expired)
         fixture.accountProvierMock.isLoggedIn = false
@@ -301,14 +306,14 @@ final class RootContainerViewModelTests: XCTestCase {
         XCTAssertEqual(sut.state, .notActivated)
     }
 
-    func testState_WhenUserIsAuthenticatedAndLogsOut() {
+    func testState_WhenUserIsAuthenticatedAndLogsOut() async {
         // GIVEN that the user is authenticated
         fixture.accountProvierMock.isLoggedIn = true
         fixture.stubUserAuthenticationStatusMonitor(status: .loggedIn)
         // AND GIVEN that the Onboarding Vpn Profile is installed
         stubOnboardingVpnInstallation(finished: true)
 
-        instantiateSut()
+        await instantiateSut()
 
         XCTAssertEqual(sut.state, .activated)
         fixture.accountProvierMock.isLoggedIn = false
@@ -327,7 +332,7 @@ final class RootContainerViewModelTests: XCTestCase {
         // AND GIVEN that the Onboarding Vpn Profile is installed
         stubOnboardingVpnInstallation(finished: true)
 
-        instantiateSut()
+        await instantiateSut()
         XCTAssertFalse(fixture.refreshLatencyUseCaseMock.callAsFunctionCalled)
 
         // WHEN the app scene becomes active
@@ -344,7 +349,7 @@ final class RootContainerViewModelTests: XCTestCase {
         // AND GIVEN that the Onboarding Vpn Profile is not installed
         stubOnboardingVpnInstallation(finished: false)
 
-        instantiateSut()
+        await instantiateSut()
         XCTAssertFalse(fixture.refreshLatencyUseCaseMock.callAsFunctionCalled)
 
         // WHEN the app scene becomes active
@@ -363,7 +368,7 @@ final class RootContainerViewModelTests: XCTestCase {
         // AND GIVEN that the Onboarding Vpn Profile is not installed
         stubOnboardingVpnInstallation(finished: false)
 
-        instantiateSut()
+        await instantiateSut()
         XCTAssertFalse(fixture.refreshLatencyUseCaseMock.callAsFunctionCalled)
 
         // WHEN the app scene becomes active
@@ -375,11 +380,11 @@ final class RootContainerViewModelTests: XCTestCase {
 
     }
 
-    func test_sceneDidBecomeInactive() {
+    func test_sceneDidBecomeInactive() async {
         // GIVEN that the Onboarding Vpn Profile is installed
         stubOnboardingVpnInstallation(finished: true)
 
-        instantiateSut()
+        await instantiateSut()
         XCTAssertFalse(fixture.refreshLatencyUseCaseMock.stopCalled)
 
         // WHEN the app scene becomes inactive

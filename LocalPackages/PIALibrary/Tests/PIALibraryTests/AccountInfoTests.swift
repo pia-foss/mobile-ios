@@ -72,29 +72,22 @@ class AccountInfoTests: XCTestCase {
 
     }
 
-    public func testRenewableProduct() {
+    @MainActor
+    public func testRenewableProduct() async throws {
 
-        Client.providers.accountProvider.logout(nil)
+        Client.database = Client.Database(
+            plain: UserDefaultsStore(group: "group.com.privateinternetaccess"),
+            secure: StubSecureStore()
+        ).truncate()
 
         let factory = MockProviders()
-        let expLogin = expectation(description: "login")
         let credentials = Credentials(username: "p0000000", password: "foobarbogus")
 
-        Client.providers.accountProvider.login(with: LoginRequest(credentials: credentials)) { result in
-            switch result {
-            case .failure(let error):
-                print("Login error: \(error)")
-                expLogin.fulfill()
-                XCTAssert(false)
-            case .success(let user):
-                XCTAssert(factory.accountProvider.isLoggedIn)
-                XCTAssertEqual(user.isRenewable, false)
-                XCTAssertEqual(user.info?.isRecurring, true)
-                expLogin.fulfill()
-            }
-        }
-        waitForExpectations(timeout: 5.0, handler: nil)
+        let user = try await factory.accountProvider.login(with: LoginRequest(credentials: credentials))
 
+        XCTAssert(factory.accountProvider.isLoggedIn)
+        XCTAssertEqual(user.isRenewable, false)
+        XCTAssertEqual(user.info?.isRecurring, true)
     }
 
 }

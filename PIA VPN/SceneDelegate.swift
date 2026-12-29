@@ -85,7 +85,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func startApp(with connectionOptions: UIScene.ConnectionOptions) {
-        AppDelegate.delegate().startApp()
+        Task { @MainActor in
+            await startAppAfterBootstrap(with: connectionOptions)
+        }
+    }
+
+    /// Bootstrap may wipe a previous install's account first, so the root waits for it.
+    private func startAppAfterBootstrap(with connectionOptions: UIScene.ConnectionOptions) async {
+        await AppDelegate.delegate().startApp()
 
         observeVPNStatusForShortcutItems()
 
@@ -128,7 +135,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         accountInformationVerifier.verifyAccountInformationAvailabity(after: AccountInformationAvailabilityVerifier.defaultDeadlineInSeconds, completion: nil)
 
-        Client.providers.accountProvider.featureFlags { _ in
+        Task { @MainActor in
+            try? await Client.providers.accountProvider.featureFlags()
             if Client.configuration.featureFlags[.forceUpdate] {
                 NotificationCenter.default.post(name: Notification.Name.__AppDidFetchForceUpdateFeatureFlag, object: nil)
             }

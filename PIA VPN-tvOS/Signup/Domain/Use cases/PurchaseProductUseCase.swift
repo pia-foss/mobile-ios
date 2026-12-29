@@ -10,6 +10,7 @@ import Foundation
 import PIALibrary
 
 protocol PurchaseProductUseCaseType {
+    @MainActor
     func callAsFunction(subscriptionOption: SubscriptionOption) async throws -> InAppTransaction
 }
 
@@ -20,16 +21,9 @@ class PurchaseProductUseCase: PurchaseProductUseCaseType {
         self.purchaseProductsProvider = purchaseProductsProvider
     }
 
+    /// - Throws: `PurchaseProductsError`.
+    @MainActor
     func callAsFunction(subscriptionOption: SubscriptionOption) async throws -> InAppTransaction {
-        return try await withCheckedThrowingContinuation { continuation in
-            purchaseProductsProvider.purchase(subscriptionOption: subscriptionOption) { result in
-                switch result {
-                case .success(let transaction):
-                    continuation.resume(returning: transaction)
-                case .failure(let error):
-                    continuation.resume(throwing: error)
-                }
-            }
-        }
+        try await purchaseProductsProvider.purchase(subscriptionOption: subscriptionOption).get()
     }
 }

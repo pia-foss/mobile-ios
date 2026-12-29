@@ -576,7 +576,7 @@ final class AppPreferences {
 
         guard (oldVersion == nil) else {
             if oldVersion != AppPreferences.currentVersion {
-                Client.providers.accountProvider.logout(nil)
+                Task { await Client.providers.accountProvider.logout() }
             }
             return
         }

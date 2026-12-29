@@ -77,24 +77,15 @@ class SignUpFactory {
     }
 
     private static func makeDecoratorProductsProvider() -> ProductsProviderType {
-        guard let defaultAccountProvider = Client.providers.accountProvider as? DefaultAccountProvider else {
-            fatalError("Incorrect account provider type")
-        }
-
-        return DecoratorProductsProvider(
-            subscriptionInformationProvider: SubscriptionInformationProvider(accountProvider: defaultAccountProvider),
-            decoratee: defaultAccountProvider,
+        DecoratorProductsProvider(
+            accountProvider: Client.providers.accountProvider,
             store: Client.store,
             productConfiguration: Client.configuration)
     }
 
     private static func makeDecoratorPurchaseProductsProvider() -> PurchaseProductsProviderType {
-        guard let defaultAccountProvider = Client.providers.accountProvider as? DefaultAccountProvider else {
-            fatalError("Incorrect account provider type")
-        }
-
-        return DecoratorPurchaseProductsProvider(
-            purchaseProductsProvider: defaultAccountProvider,
+        DecoratorPurchaseProductsProvider(
+            accountProvider: Client.providers.accountProvider,
             errorMapper: PurchaseProductDomainErrorMapper(),
             store: Client.store)
     }
@@ -116,38 +107,5 @@ class SignUpFactory {
     }
 }
 
-// Bridge the library's async `AccountProvider` API to the tvOS callback-based protocols.
-extension DefaultAccountProvider: ProductsProviderType {
-    func listPlanProducts(_ callback: (([Plan: InAppProduct]?, Error?) -> Void)?) {
-        Task {
-            let result = await listPlanProducts()
-            DispatchQueue.main.async {
-                switch result {
-                case .success(let products):
-                    callback?(products, nil)
-                case .failure(let error):
-                    callback?(nil, error)
-                }
-            }
-        }
-    }
-}
-
 extension Client.Configuration: ProductConfigurationType {
-}
-
-extension DefaultAccountProvider: PurchaseProductsAccountProviderType {
-    func purchase(plan: Plan, _ callback: LibraryCallback<InAppTransaction>?) {
-        Task {
-            let result = await purchase(plan: plan)
-            DispatchQueue.main.async {
-                switch result {
-                case .success(let transaction):
-                    callback?(transaction, nil)
-                case .failure(let error):
-                    callback?(nil, error)
-                }
-            }
-        }
-    }
 }

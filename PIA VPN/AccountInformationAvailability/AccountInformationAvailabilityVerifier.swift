@@ -11,7 +11,9 @@ import PIALibrary
 
 protocol AccountInformationAvailabilityVerifierType {
     typealias Completion = (() -> Void)?
+    @MainActor
     func verifyAccountInformationAvailabity(after deadline: TimeInterval?, completion: Completion)
+    @MainActor
     func verifyAccountInformationAvailabity(after deadline: TimeInterval?) async
 
 }
@@ -43,45 +45,35 @@ class AccountInformationAvailabilityVerifier:
 
     }
 
+    @MainActor
     func verifyAccountInformationAvailabity(after deadline: TimeInterval?, completion: Completion) {
-
-        guard let deadline else {
-            verify(with: completion)
-            return
-        }
-
-        if shouldVerify(after: deadline) {
-            verify(with: completion)
-        } else {
+        Task { @MainActor in
+            await verifyAccountInformationAvailabity(after: deadline)
             completion?()
         }
-
     }
 
+    @MainActor
     func verifyAccountInformationAvailabity(after deadline: TimeInterval?) async {
-        return await withCheckedContinuation { continuation in
-            self.verifyAccountInformationAvailabity(after: deadline) {
-                continuation.resume()
-            }
+        if let deadline, !shouldVerify(after: deadline) {
+            return
         }
+        await verify()
     }
 
 }
 
 extension AccountInformationAvailabilityVerifier {
-    private func verify(with completion: Completion) {
-        accountProvider.accountInformation { [weak self] info, error in
-            if let clientError = error as? ClientError,
-                clientError == ClientError.unauthorized
-            {
-                self?.notificationCenter.post(name: .PIAUnauthorized, object: nil)
-                completion?()
-            } else {
-                self?.userDefaults.set(date: Date(), forKey: Self.kAccountInfoAvailabilityDate)
-                completion?()
+    @MainActor
+    private func verify() async {
+        do throws(ClientError) {
+            _ = try await accountProvider.accountInformation()
+        } catch {
+            if error == .unauthorized {
+                notificationCenter.post(name: .PIAUnauthorized, object: nil)
+                return
             }
-
         }
-
+        userDefaults.set(date: Date(), forKey: Self.kAccountInfoAvailabilityDate)
     }
 }

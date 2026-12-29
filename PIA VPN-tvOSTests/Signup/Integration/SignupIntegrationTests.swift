@@ -31,18 +31,23 @@ final class SignupIntegrationTests: XCTestCase {
             errorResult: nil,
             appStoreInformationResult: appStoreInformationResult)
 
-        let productsProviderMock = ProductsProviderMock(result: (resultGetAvailableProductsUseCase.0, resultGetAvailableProductsUseCase.1))
-        let subscriptionInformationProvider = SubscriptionInformationProvider(accountProvider: accountProviderMock)
+        accountProviderMock.listPlanProductsResult = resultGetAvailableProductsUseCase.0.map { .success($0) } ?? .failure(.unknown)
+        if let error = resultPurchaseProductUseCase.1 {
+            accountProviderMock.purchaseResult = .failure(error as? ClientError ?? .unexpectedReply)
+        } else if let transaction = resultPurchaseProductUseCase.0 {
+            accountProviderMock.purchaseResult = .success(transaction)
+        } else {
+            accountProviderMock.purchaseResult = .failure(.unexpectedReply)
+        }
+
         let decoratorProductsProvider = DecoratorProductsProvider(
-            subscriptionInformationProvider: subscriptionInformationProvider,
-            decoratee: productsProviderMock,
+            accountProvider: accountProviderMock,
             store: fixture.inAppProviderSpy,
             productConfiguration: ProductConfigurationSpy())
         let getAvailableProductsUseCase = GetAvailableProductsUseCase(productsProvider: decoratorProductsProvider)
 
-        let purchaseProductsAccountProviderMock = PurchaseProductsAccountProviderMock(result: (resultPurchaseProductUseCase.0, resultPurchaseProductUseCase.1))
         let decoratorPurchaseProductsProvider = DecoratorPurchaseProductsProvider(
-            purchaseProductsProvider: purchaseProductsAccountProviderMock,
+            accountProvider: accountProviderMock,
             errorMapper: PurchaseProductDomainErrorMapper(),
             store: fixture.inAppProviderSpy)
         let purchaseProductUseCase = PurchaseProductUseCase(purchaseProductsProvider: decoratorPurchaseProductsProvider)
@@ -235,7 +240,7 @@ final class SignupIntegrationTests: XCTestCase {
 
         instantiateSut(
             resultGetAvailableProductsUseCase: (InAppProductMock.makeStubs(), productsProviderError),
-            resultPurchaseProductUseCase: (InAppTransactionMock.makeStub(), SKError(SKError.Code.paymentCancelled, userInfo: [:])),
+            resultPurchaseProductUseCase: (InAppTransactionMock.makeStub(), ClientError.userCancelled),
             appStoreInformationResult: appStoreInformation,
             onSuccessAction: { [weak self] transaction in
                 self?.capturedTransaction = transaction

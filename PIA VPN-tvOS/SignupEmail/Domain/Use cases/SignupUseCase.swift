@@ -10,26 +10,26 @@ import Foundation
 import PIALibrary
 
 protocol SignupUseCaseType {
+    @MainActor
     func callAsFunction(email: String, transaction: InAppTransaction?) async throws -> UserAccount
 }
 
 class SignupUseCase: SignupUseCaseType {
-    private let signupProvider: SignupProviderType
+    private let accountProvider: AccountProvider
+    private let errorMapper: SignupDomainErrorMapper
 
-    init(signupProvider: SignupProviderType) {
-        self.signupProvider = signupProvider
+    init(accountProvider: AccountProvider, errorMapper: SignupDomainErrorMapper) {
+        self.accountProvider = accountProvider
+        self.errorMapper = errorMapper
     }
 
+    /// - Throws: `SignupError`.
+    @MainActor
     func callAsFunction(email: String, transaction: InAppTransaction?) async throws -> UserAccount {
-        return try await withCheckedThrowingContinuation { continuation in
-            signupProvider.signup(email: email, transaction: transaction) { result in
-                switch result {
-                case .success(let userAccount):
-                    continuation.resume(returning: userAccount)
-                case .failure(let error):
-                    continuation.resume(throwing: error)
-                }
-            }
+        do {
+            return try await accountProvider.signup(with: SignupRequest(email: email, transaction: transaction))
+        } catch {
+            throw errorMapper.map(error: error)
         }
     }
 }
