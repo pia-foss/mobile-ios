@@ -35,7 +35,7 @@ class PIACommandTests: XCTestCase {
 
     override func setUpWithError() throws {
 
-        Client.useMockAccountProvider()
+        Client.providers.accountProvider = AccountProviderMock()
         AppPreferences.shared.dismissedMessages = []
 
         Client.preferences.defaults.vpnType = KapePlatformSDKVPNType.wireGuard.rawValue

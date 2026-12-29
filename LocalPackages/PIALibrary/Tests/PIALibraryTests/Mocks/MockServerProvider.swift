@@ -22,18 +22,20 @@
 
 import Foundation
 
+@testable import PIALibrary
+
 /// Simulates server-related operations
-public final class MockServerProvider: ServerProvider, DatabaseAccess, WebServicesConsumer, @unchecked Sendable {
+final class MockServerProvider: ServerProvider, DatabaseAccess, WebServicesConsumer, @unchecked Sendable {
 
     /// Fakes a `Server` list.
-    public var mockServers: [Server]
+    var mockServers: [Server]
 
     let webServices: WebServices
 
     private let delegate: ServerProvider
 
     /// :nodoc:
-    public init() {
+    init() {
         mockServers = [
             Server(
                 serial: "8a55f03812851897f6e43b2ae22b1234",
@@ -93,65 +95,65 @@ public final class MockServerProvider: ServerProvider, DatabaseAccess, WebServic
     // MARK: ServerProvider
 
     /// :nodoc:
-    public var currentServersConfiguration: ServersBundle.Configuration {
+    var currentServersConfiguration: ServersBundle.Configuration {
         return accessedDatabase.transient.serversConfiguration
     }
 
     /// :nodoc:
-    public var historicalServers: [Server] {
+    var historicalServers: [Server] {
         //        return delegate.currentServers
         return mockServers
     }
 
     /// :nodoc:
-    public var currentServers: [Server] {
+    var currentServers: [Server] {
         //        return delegate.currentServers
         return mockServers
     }
 
     /// :nodoc:
-    public var bestServer: Server? {
+    var bestServer: Server? {
         //        return delegate.bestServer
         return mockServers.first
     }
 
     /// :nodoc:
-    public var targetServer: Server {
+    var targetServer: Server {
         //        return delegate.targetServer
         return mockServers.last!
     }
 
-    public var dipTokens: [String]? {
+    var dipTokens: [String]? {
         return []
     }
 
     /// :nodoc:
-    public func loadLocalJSON(fromJSON jsonData: Data) {
+    func loadLocalJSON(fromJSON jsonData: Data) {
         return delegate.loadLocalJSON(fromJSON: jsonData)
     }
 
     /// :nodoc:
-    public func download() async throws(ClientError) -> [Server] {
+    func download() async throws(ClientError) -> [Server] {
         try await delegate.download()
     }
 
     /// :nodoc:
-    public func find(where predicate: (Server) -> Bool) -> Server? {
+    func find(where predicate: (Server) -> Bool) -> Server? {
         return delegate.find(where: predicate)
     }
 
-    public func resetCurrentServers() {
+    func resetCurrentServers() {
     }
 
-    public func removeDIPToken(_ dipToken: String) {
+    func removeDIPToken(_ dipToken: String) {
         delegate.removeDIPToken(dipToken)
     }
 
-    public func activateDIPToken(_ token: String) async throws(ClientError) -> Server {
+    func activateDIPToken(_ token: String) async throws(ClientError) -> Server {
         try await delegate.activateDIPToken(token)
     }
 
-    public func handleDIPTokenExpiration(dipToken: String) async throws(ClientError) {
+    func handleDIPTokenExpiration(dipToken: String) async throws(ClientError) {
         try await delegate.handleDIPTokenExpiration(dipToken: dipToken)
     }
 }
