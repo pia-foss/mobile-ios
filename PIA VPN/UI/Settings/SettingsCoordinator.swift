@@ -59,13 +59,12 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
             onDismiss: { [subject] in subject.send(completion: .finished) }
         )
         host.onWillAppear = { [weak self] in self?.refreshRootView() }
-        host.onClose = { [weak self] dismiss in
-            guard let self else { return dismiss() }
-            commitChanges(dismiss: dismiss) {
-                // The commit already reconnected, or the user chose to apply it later.
-                Macros.postNotification(.PIASettingsHaveChanged, [.settingsAlreadyApplied: true])
-                dismiss()
+        host.onClose = { [weak self] in
+            guard let self, await commitChanges() else {
+                return
             }
+            // The commit already reconnected, or the user chose to apply it later.
+            Macros.postNotification(.PIASettingsHaveChanged, [.settingsAlreadyApplied: true])
         }
         self.host = host
         ModalPresentation.configureAndPresent(modal: host, from: presenter)
@@ -219,8 +218,12 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
 
     // MARK: Commit
 
-    /// `dismiss` closes silently when nothing affects the VPN; `completion` runs after any VPN action or alert.
-    private func commitChanges(dismiss: @escaping () -> Void, completion: @escaping () -> Void) {
+    /// Commits the staged preferences and runs the VPN action they need, asking first when it
+    /// affects the connection.
+    ///
+    /// - Returns: `false` when nothing affects the VPN, so the modal closes silently; `true` after any
+    ///   VPN action or alert.
+    private func commitChanges() async -> Bool {
         let isResettingToDefaults = isResetting
         isResetting = false
 
@@ -231,59 +234,57 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
 
         guard let action = pendingAction else {
             commitPreferences()
-            dismiss()
-            return
+            return false
         }
 
-        let isDisconnected = Client.providers.vpnProvider.vpnStatus == .disconnected
-        let execute: (Bool) -> Void = { [weak self] shouldReconnect in
-            let loading = self?.presenter as? AnimatingLoadingDelegate
-            loading?.showLoadingAnimation()
-            Task { @MainActor in
-                try? await action.execute()
-                if shouldReconnect && !isDisconnected {
-                    try? await Client.providers.vpnProvider.reconnect(after: nil, forceDisconnect: true)
-                } else {
-                    try? await Client.providers.vpnProvider.updatePreferences()
-                }
-                completion()
-                loading?.hideLoadingAnimation()
-            }
-        }
-
-        if isDisconnected {
+        let isActive = Client.providers.vpnProvider.vpnStatus != .disconnected
+        if isActive && (isResettingToDefaults || (action.canRetainConnection && pendingPreferences.suggestsVPNReconnection())) {
             commitPreferences()
-            execute(false)
-        } else if isResettingToDefaults || (action.canRetainConnection && pendingPreferences.suggestsVPNReconnection()) {
-            commitPreferences()
-            presentAlert(L10n.Settings.Commit.Messages.shouldReconnect, cancelTitle: L10n.Settings.Commit.Buttons.later) {
-                execute(true)
-            } onCancel: {
-                completion()
+            if await confirmReconnection(L10n.Settings.Commit.Messages.shouldReconnect, cancelTitle: L10n.Settings.Commit.Buttons.later) {
+                await apply(action, reconnecting: true)
             }
-        } else if !action.canRetainConnection {
-            presentAlert(L10n.Settings.Commit.Messages.mustDisconnect, cancelTitle: L10n.Global.cancel) { [weak self] in
-                self?.commitPreferences()
-                execute(true)
-            } onCancel: {
-                completion()
+        } else if isActive && !action.canRetainConnection {
+            if await confirmReconnection(L10n.Settings.Commit.Messages.mustDisconnect, cancelTitle: L10n.Global.cancel) {
+                commitPreferences()
+                await apply(action, reconnecting: true)
             }
         } else {
             commitPreferences()
-            execute(false)
+            await apply(action, reconnecting: false)
         }
+        return true
     }
 
-    private func presentAlert(
-        _ message: String,
-        cancelTitle: String,
-        onReconnect: @escaping () -> Void,
-        onCancel: @escaping () -> Void
-    ) {
-        let alert = Macros.alert(L10n.Menu.Item.settings, message)
-        alert.addActionWithTitle(L10n.Settings.Commit.Buttons.reconnect, handler: onReconnect)
-        alert.addCancelActionWithTitle(cancelTitle, handler: onCancel)
-        host?.present(alert, animated: true)
+    /// Runs `action` behind the loading animation, then reconnects or just pushes the new preferences.
+    private func apply(_ action: VPNAction, reconnecting: Bool) async {
+        let loading = presenter as? AnimatingLoadingDelegate
+        loading?.showLoadingAnimation()
+        try? await action.execute()
+        if reconnecting {
+            try? await Client.providers.vpnProvider.reconnect(after: nil, forceDisconnect: true)
+        } else {
+            try? await Client.providers.vpnProvider.updatePreferences()
+        }
+        loading?.hideLoadingAnimation()
+    }
+
+    /// Asks whether to reconnect now.
+    ///
+    /// - Returns: `true` for Reconnect; `false` for the cancel button, or when there's no screen to ask on.
+    private func confirmReconnection(_ message: String, cancelTitle: String) async -> Bool {
+        guard let host else {
+            return false
+        }
+        return await withCheckedContinuation { continuation in
+            let alert = Macros.alert(L10n.Menu.Item.settings, message)
+            alert.addActionWithTitle(L10n.Settings.Commit.Buttons.reconnect) {
+                continuation.resume(returning: true)
+            }
+            alert.addCancelActionWithTitle(cancelTitle) {
+                continuation.resume(returning: false)
+            }
+            host.present(alert, animated: true)
+        }
     }
 
     private func commitPreferences() {
@@ -301,8 +302,11 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
 
 /// Runs the commit flow before the modal closes, and reports completion however it goes away.
 final class SettingsHostingController: AutolayoutHostingController<MainSettingsView> {
-    var onClose: ((@escaping () -> Void) -> Void)?
+    var onClose: (@MainActor () async -> Void)?
     var onWillAppear: (() -> Void)?
+
+    /// Set while the commit flow runs, so a second close doesn't commit twice.
+    private var isClosing = false
 
     deinit {
         onDismiss()
@@ -317,6 +321,13 @@ final class SettingsHostingController: AutolayoutHostingController<MainSettingsV
         guard let onClose else {
             return super.dismissModal(completion: completion)
         }
-        onClose { super.dismissModal(completion: completion) }
+        guard !isClosing else {
+            return
+        }
+        isClosing = true
+        Task {
+            await onClose()
+            super.dismissModal(completion: completion)
+        }
     }
 }
