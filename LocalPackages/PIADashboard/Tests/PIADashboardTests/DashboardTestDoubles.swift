@@ -77,6 +77,12 @@
         var showsChangeLocationAlert = false
         /// Every connection dependency called, in order.
         private(set) var connectionCalls: [ConnectionCall] = []
+        /// When set, account refreshes don't finish until `answerPendingAccountRefreshes()`.
+        var withholdsAccountRefresh = false
+        private var pendingAccountRefreshes: [CheckedContinuation<Void, Never>] = []
+        /// Yields on every usage refresh.
+        let usageRefreshes: AsyncStream<Void>
+        private let usageRefreshesContinuation: AsyncStream<Void>.Continuation
 
         // Buffered, so a test can yield before the stream effect starts listening.
         let connectionUpdates: AsyncStream<Void>.Continuation
@@ -93,6 +99,7 @@
         private let serverSelectionStream: AsyncStream<Server>
 
         init() {
+            (usageRefreshes, usageRefreshesContinuation) = AsyncStream.makeStream()
             (fixedTileUpdateStream, fixedTileUpdates) = AsyncStream.makeStream()
             (connectionUpdateStream, connectionUpdates) = AsyncStream.makeStream()
             (tickStream, ticks) = AsyncStream.makeStream()
@@ -100,6 +107,11 @@
             (tunnelStateChangeStream, tunnelStateChanges) = AsyncStream.makeStream()
             (accountEventStream, accountEvents) = AsyncStream.makeStream()
             (serverSelectionStream, serverSelections) = AsyncStream.makeStream()
+        }
+
+        func answerPendingAccountRefreshes() {
+            pendingAccountRefreshes.forEach { $0.resume() }
+            pendingAccountRefreshes = []
         }
 
         func count(of call: ConnectionCall) -> Int {
@@ -134,7 +146,10 @@
                 reinstall: { [self] in connectionCalls.append(.reinstall) },
                 settingsChanges: { [settingsChangeStream] in settingsChangeStream },
                 statusDidChange: { [self] in connectionCalls.append(.statusDidChange($0)) },
-                refreshUsage: { [self] in connectionCalls.append(.refreshUsage) },
+                refreshUsage: { [self] in
+                    connectionCalls.append(.refreshUsage)
+                    usageRefreshesContinuation.yield()
+                },
                 wait: { [self] in connectionCalls.append(.wait($0)) },
                 handleConnectionError: { [self] in connectionCalls.append(.handleConnectionError) },
                 updateWidget: { [self] in connectionCalls.append(.updateWidget($0)) },
@@ -144,7 +159,11 @@
                 endLiveActivity: { [self] in connectionCalls.append(.endLiveActivity) },
                 widgetLoggedOut: { [self] in connectionCalls.append(.widgetLoggedOut) },
                 accountEvents: { [accountEventStream] in accountEventStream },
-                refreshAccount: { [self] in connectionCalls.append(.refreshAccount) },
+                refreshAccount: { [self] in
+                    connectionCalls.append(.refreshAccount)
+                    guard withholdsAccountRefresh else { return }
+                    await withCheckedContinuation { pendingAccountRefreshes.append($0) }
+                },
                 serverSelections: { [serverSelectionStream] in serverSelectionStream }
             )
         }

@@ -25,6 +25,7 @@ import XCTest
 
 @testable import PIA_VPN
 
+@MainActor
 final class ProtectedDataGateTests: XCTestCase {
 
     private var notificationCenter: NotificationCenter!
@@ -34,34 +35,52 @@ final class ProtectedDataGateTests: XCTestCase {
         notificationCenter = NotificationCenter()
     }
 
-    func test_runsImmediately_whenProtectedDataIsAvailable() {
+    private func postUnlock() {
+        notificationCenter.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+    }
+
+    func test_returnsImmediately_whenProtectedDataIsAvailable() async {
         let sut = ProtectedDataGate(isProtectedDataAvailable: { true }, notificationCenter: notificationCenter)
-        var runs = 0
 
-        sut.whenAvailable { runs += 1 }
-
-        XCTAssertEqual(runs, 1)
+        await sut.waitUntilAvailable()
     }
 
-    func test_defersUntilUnlock_whenProtectedDataIsUnavailable() {
-        let sut = ProtectedDataGate(isProtectedDataAvailable: { false }, notificationCenter: notificationCenter)
-        var runs = 0
+    func test_waitsForUnlock_whenProtectedDataIsUnavailable() async {
+        let checked = AsyncStream<Void>.makeStream()
+        let sut = ProtectedDataGate(
+            isProtectedDataAvailable: {
+                checked.continuation.yield()
+                return false
+            },
+            notificationCenter: notificationCenter
+        )
+        var didReturn = false
 
-        sut.whenAvailable { runs += 1 }
-        XCTAssertEqual(runs, 0)
+        let waiting = Task {
+            await sut.waitUntilAvailable()
+            didReturn = true
+        }
 
-        notificationCenter.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
-        XCTAssertEqual(runs, 1)
+        var iterator = checked.stream.makeAsyncIterator()
+        await iterator.next()
+        await Task.yield()
+        XCTAssertFalse(didReturn)
+
+        postUnlock()
+        await waiting.value
+        XCTAssertTrue(didReturn)
     }
 
-    func test_runsOnce_whenUnlockedRepeatedly() {
-        let sut = ProtectedDataGate(isProtectedDataAvailable: { false }, notificationCenter: notificationCenter)
-        var runs = 0
+    func test_doesNotMissAnUnlock_betweenTheCheckAndTheWait() async {
+        let sut = ProtectedDataGate(
+            isProtectedDataAvailable: { [unowned self] in
+                // The device unlocks right after reading as locked.
+                postUnlock()
+                return false
+            },
+            notificationCenter: notificationCenter
+        )
 
-        sut.whenAvailable { runs += 1 }
-        notificationCenter.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
-        notificationCenter.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
-
-        XCTAssertEqual(runs, 1)
+        await sut.waitUntilAvailable()
     }
 }

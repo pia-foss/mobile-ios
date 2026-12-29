@@ -36,17 +36,11 @@ class LoginWithReceiptUseCase: LoginWithReceiptUseCaseType {
         }
     }
 
-    // PaymentProviderType is still callback-based (KM-19990).
     private func refreshPaymentReceipt() async throws -> JWS {
-        try await withCheckedThrowingContinuation { continuation in
-            paymentProvider.refreshPaymentReceipt { [errorMapper] result in
-                switch result {
-                case .success(let receipt):
-                    continuation.resume(returning: receipt)
-                case .failure(let error):
-                    continuation.resume(throwing: errorMapper.map(error: error))
-                }
-            }
+        do {
+            return try await paymentProvider.refreshPaymentReceipt()
+        } catch {
+            throw errorMapper.map(error: error)
         }
     }
 }
