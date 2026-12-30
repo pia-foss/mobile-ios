@@ -32,7 +32,7 @@
             super.tearDown()
         }
 
-        // Mirrors the Release branch of Bootstrapper.bootstrap(), which lands on an
+        // Mirrors the Release branch of Bootstrapper.start(), which lands on an
         // effective level of .debug and so evaluates .debug autoclosures.
         private func bootstrapShippingReleaseLogging() {
             guard !Self.didBootstrapLogging else { return }

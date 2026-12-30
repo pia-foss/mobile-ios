@@ -56,7 +56,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         guard !didStartApp else { return }
         didStartApp = true
 
-        await Bootstrapper.shared.bootstrap()
+        await Bootstrapper.shared.start()
         WiFiPathMonitor.shared.start()
         hotspotHelper = PIAHotspotHelper()
         _ = hotspotHelper.configureHotspotHelper()

@@ -85,7 +85,7 @@ final class Bootstrapper {
     }
 
     /// Must run before anything logs: a `Logger` keeps the handler it was created with, so a logger
-    /// created earlier (e.g. by the PlatformSDK migration check, which runs before `bootstrap()`)
+    /// created earlier (e.g. by the PlatformSDK migration check, which runs before `start()`)
     /// never writes into `PIALogStorage`.
     func bootstrapLogging() {
         LoggingSystem.bootstrap { label in
@@ -105,7 +105,7 @@ final class Bootstrapper {
     }
 
     @MainActor
-    func bootstrap() async {
+    func start() async {
         // Load the database first
         Client.database = Client.Database(group: AppConstants.appGroup)
 
