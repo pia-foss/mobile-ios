@@ -26,6 +26,7 @@ class LoginQRViewModel: ObservableObject {
     private var timer: Publishers.Autoconnect<Timer.TimerPublisher>?
     private var cancellable: Cancellable?
     private var expirationDate: Date?
+    private var validationTask: Task<Void, Never>?
 
     private let generateLoginQRCode: GenerateLoginQRCodeUseCaseType
     private let validateLoginQRCode: ValidateLoginQRCodeUseCaseType
@@ -50,9 +51,12 @@ class LoginQRViewModel: ObservableObject {
         state = .loading
         // One main-actor task for the whole flow: separate tasks per update could run out of order,
         // e.g. `.validating` landing after `.expired`, or `onSuccessAction` before the QR code is set.
-        Task { @MainActor in
+        // A new QR code replaces the previous one, so stop polling the old token.
+        validationTask?.cancel()
+        validationTask = Task { @MainActor in
             do {
                 let qrCode = try await generateLoginQRCode()
+                guard !Task.isCancelled else { return }
                 log.info("QR code generated successfully")
                 qrCodeURL = qrCode.url
                 expirationDate = qrCode.expiresAt
@@ -60,6 +64,8 @@ class LoginQRViewModel: ObservableObject {
                 startTimer()
                 await validateQRCode(loginQRCode: qrCode)
             } catch {
+                // Cancelled because the flow was replaced or left: nothing to report.
+                guard !Task.isCancelled else { return }
                 log.error("QR code generation failed: \(error.localizedDescription)")
                 state = .validating
                 shouldShowErrorMessage = true
@@ -75,6 +81,7 @@ class LoginQRViewModel: ObservableObject {
                 let userAccount = try await loginWithReceipt()
                 log.info("Purchase recovery succeeded")
                 Task { @MainActor in
+                    validationTask?.cancel()
                     onSuccessAction()
                 }
             } catch {
@@ -88,8 +95,13 @@ class LoginQRViewModel: ObservableObject {
     }
 
     func navigateToRoute() {
+        stopValidating()
         stopTimer()
         onNavigateAction()
+    }
+
+    func stopValidating() {
+        validationTask?.cancel()
     }
 
     @MainActor
@@ -100,6 +112,10 @@ class LoginQRViewModel: ObservableObject {
             log.info("QR code login succeeded")
             onSuccessAction()
         } catch {
+            guard !Task.isCancelled else {
+                log.info("QR code login validation cancelled")
+                return
+            }
             log.error("QR code login validation failed: \(error.localizedDescription)")
             state = .expired
             shouldShowErrorMessage = true

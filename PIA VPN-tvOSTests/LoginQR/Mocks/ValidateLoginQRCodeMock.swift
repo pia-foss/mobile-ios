@@ -13,12 +13,23 @@ import PIALibrary
 
 class ValidateLoginQRCodeMock: ValidateLoginQRCodeUseCaseType {
     private let error: ClientError?
+    private let suspendsUntilCancelled: Bool
+    var onCancelled: (() -> Void)?
 
-    init(error: ClientError?) {
+    init(error: ClientError?, suspendsUntilCancelled: Bool = false) {
         self.error = error
+        self.suspendsUntilCancelled = suspendsUntilCancelled
     }
 
     func callAsFunction(qrCodeToken: LoginQRCode) async throws {
+        if suspendsUntilCancelled {
+            do {
+                try await Task.sleep(nanoseconds: 60_000_000_000)
+            } catch {
+                onCancelled?()
+                throw error
+            }
+        }
         guard let error = error else { return }
         throw error
     }

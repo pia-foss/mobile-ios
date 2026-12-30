@@ -40,6 +40,8 @@ struct LoginQRContainerView: View {
             }
         }.onAppear {
             viewModel.generateQRCode()
+        }.onDisappear {
+            viewModel.stopValidating()
         }.alert(
             "", isPresented: $viewModel.shouldShowErrorMessage,
             actions: {
