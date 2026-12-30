@@ -27,8 +27,12 @@ private let log = PIALogger.logger(for: AccountProvider.self)
 
 extension AccountProvider {
 
+    /// Refreshes the stored account info, and logs out if the server no longer authorizes the user.
+    ///
+    /// - Parameter notifyUnauthorized: Whether to post `PIAUnauthorized` before logging out. Pass `false` when
+    ///   handling that notification, or it would trigger itself again.
     @MainActor
-    func retrieveAccount() {
+    func refreshAccount(notifyUnauthorized: Bool) {
         guard isLoggedIn else {
             return
         }
@@ -40,27 +44,10 @@ extension AccountProvider {
                 guard isLoggedIn, error == .unauthorized else {
                     return
                 }
-                log.error("Account: Failed to retrieve the account info, user is unauthorized. Logging out...")
-                Macros.postNotification(.PIAUnauthorized)
-                await logout()
-            }
-        }
-    }
-
-    @MainActor
-    func refreshAndLogoutUnauthorized() {
-        guard isLoggedIn else {
-            return
-        }
-
-        Task { @MainActor in
-            do throws(ClientError) {
-                try await refreshAccountInfo()
-            } catch {
-                guard isLoggedIn, error == .unauthorized else {
-                    return
+                log.error("Account: Failed to refresh the account info, user is unauthorized. Logging out...")
+                if notifyUnauthorized {
+                    Macros.postNotification(.PIAUnauthorized)
                 }
-                log.error("Account: Failed to refresh account info, user is unauthorized. Logging out...")
                 await logout()
             }
         }

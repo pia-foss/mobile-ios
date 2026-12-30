@@ -32,7 +32,7 @@ final class AccountDetailsCoordinator: ModalCoordinator<AccountDetailsView> {
         return AccountDetailsView(
             dependencies: .live(
                 accountProvider: accountProvider,
-                refreshAccount: { accountProvider.retrieveAccount() },
+                refreshAccount: { accountProvider.refreshAccount(notifyUnauthorized: true) },
                 restorePurchases: {
                     await Client.providers.accountProvider.restorePurchases().map { _ in }.mapError { $0 }
                 },
