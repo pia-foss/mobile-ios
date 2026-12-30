@@ -313,7 +313,6 @@ public final class MockAccountProvider: AccountProvider, WebServicesConsumer, @u
         /// :nodoc:
         @MainActor
         public func signup(with request: SignupRequest) async throws -> UserAccount {
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
             switch mockSignupOutcome {
             case .success:
                 return try await delegate.signup(with: request)

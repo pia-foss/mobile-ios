@@ -209,7 +209,6 @@ final class RootContainerViewModelTests: XCTestCase {
 
         // WHEN the confirm button is pressed twice before the screen goes away
         sut.confirmPlatformSDKMigration()
-        await sut.bootstrapTask?.value
         sut.confirmPlatformSDKMigration()
         await sut.bootstrapTask?.value
 
