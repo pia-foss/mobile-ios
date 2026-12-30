@@ -131,8 +131,8 @@ public final class MockServerProvider: ServerProvider, DatabaseAccess, WebServic
     }
 
     /// :nodoc:
-    public func download(_ callback: (([Server]?, Error?) -> Void)?) {
-        delegate.download(callback)
+    public func download() async throws(ClientError) -> [Server] {
+        try await delegate.download()
     }
 
     /// :nodoc:
@@ -147,11 +147,11 @@ public final class MockServerProvider: ServerProvider, DatabaseAccess, WebServic
         delegate.removeDIPToken(dipToken)
     }
 
-    public func activateDIPToken(_ token: String, _ callback: @escaping ClientCallback<Server>) {
-        delegate.activateDIPToken(token, callback)
+    public func activateDIPToken(_ token: String) async throws(ClientError) -> Server {
+        try await delegate.activateDIPToken(token)
     }
 
-    public func handleDIPTokenExpiration(dipToken: String, _ callback: SuccessLibraryCallback?) {
-        delegate.handleDIPTokenExpiration(dipToken: dipToken, callback)
+    public func handleDIPTokenExpiration(dipToken: String) async throws(ClientError) {
+        try await delegate.handleDIPTokenExpiration(dipToken: dipToken)
     }
 }

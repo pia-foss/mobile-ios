@@ -41,6 +41,7 @@ extension ServersDaemon {
     typealias DownloadResult = (servers: [Server]?, error: Error?)
     typealias DownloadServers = @Sendable () async -> DownloadResult
     typealias Sleep = @Sendable (UInt64) async -> Void
+    typealias Ping = @Sendable ([Server]) async -> Void
 }
 
 /// Keeps the server list fresh.
@@ -50,12 +51,17 @@ extension ServersDaemon {
 /// loop, which then re-evaluates. The previous design recreated a `DispatchSourceTimer` from five
 /// call sites across two thread families, and racing threads would release a source that had not
 /// been resumed yet — a libdispatch trap.
-internal actor ServersDaemon: Daemon, ConfigurationAccess, DatabaseAccess, ProvidersAccess {
+internal actor ServersDaemon: Daemon {
     static let shared = ServersDaemon()
 
     private let downloadServers: DownloadServers
     private let sleep: Sleep
     private let downloadTimeout: UInt64
+    private let ping: Ping
+
+    private let database: Client.Database?
+    private let configuration: Client.Configuration?
+    private let serverProvider: ServerProvider?
 
     private var hasEnabledUpdates = false
     private var lastUpdateDate: Date?
@@ -71,11 +77,31 @@ internal actor ServersDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Provi
     init(
         downloadServers: DownloadServers? = nil,
         sleep: Sleep? = nil,
-        downloadTimeout: UInt64? = nil
+        downloadTimeout: UInt64? = nil,
+        ping: Ping? = nil,
+        database: Client.Database? = nil,
+        configuration: Client.Configuration? = nil,
+        serverProvider: ServerProvider? = nil
     ) {
         self.downloadServers = downloadServers ?? Self.downloadFromCurrentProvider
         self.sleep = sleep ?? { try? await Task.sleep(nanoseconds: $0) }
         self.downloadTimeout = downloadTimeout ?? Constants.downloadTimeout
+        self.ping = ping ?? { _ = await ServersPinger.shared.ping(withDestinations: $0) }
+        self.database = database
+        self.configuration = configuration
+        self.serverProvider = serverProvider
+    }
+
+    private var accessedDatabase: Client.Database {
+        database ?? Client.database
+    }
+
+    private var accessedConfiguration: Client.Configuration {
+        configuration ?? Client.configuration
+    }
+
+    private var currentServers: [Server] {
+        (serverProvider ?? Client.providers.serverProvider).currentServers
     }
 
     // MARK: - Daemon
@@ -207,8 +233,8 @@ internal actor ServersDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Provi
 
         if let servers = result.servers {
             pingIfOffline(servers: servers)
-        } else if let error = result.error as? ClientError, error == ClientError.noRegions {
-            pingIfOffline(servers: accessedProviders.serverProvider.currentServers)
+        } else if result.error != nil {
+            pingIfOffline(servers: currentServers)
         }
 
         if let error = result.error {
@@ -262,11 +288,11 @@ internal actor ServersDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Provi
     }
 
     private static let downloadFromCurrentProvider: DownloadServers = {
-        let outcome = DownloadOutcome()
-        Client.providers.serverProvider.download { servers, error in
-            outcome.resume(with: (servers, error))
+        do {
+            return (try await Client.providers.serverProvider.download(), nil)
+        } catch {
+            return (nil, error)
         }
-        return await outcome.value()
     }
 
     // MARK: - Pings
@@ -295,8 +321,8 @@ internal actor ServersDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Provi
         log.debug("Start pinging servers")
 
         // Deliberately not awaited: the update cadence must not wait on a full ping pass.
-        Task {
-            await ServersPinger.shared.ping(withDestinations: servers)
+        Task { [ping] in
+            await ping(servers)
         }
     }
 
@@ -343,7 +369,7 @@ internal actor ServersDaemon: Daemon, ConfigurationAccess, DatabaseAccess, Provi
             break
         }
 
-        pingIfOffline(servers: accessedProviders.serverProvider.currentServers)
+        pingIfOffline(servers: currentServers)
     }
 }
 

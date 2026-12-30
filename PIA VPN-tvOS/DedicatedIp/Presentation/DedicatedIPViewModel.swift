@@ -37,7 +37,7 @@ final class DedicatedIPViewModel: ObservableObject {
     func onAppear() {
         guard let server = getDedicatedIp(),
             let dedicatedIP = server.dedicatedIP,
-            let dipStatusString = server.dipStatusString
+            let dipStatusString = server.dipStatus?.getStatus()
         else {
             Task { @MainActor in
                 dedicatedIPStats = []

@@ -367,7 +367,7 @@
                     connect: { true },
                     disconnect: {},
                     displayedServer: {
-                        Server(serial: "", name: "Automatic", country: "", hostname: "automatic", pingAddress: nil, regionIdentifier: "automatic", isAutomatic: true)
+                        Server(serial: "", name: "Automatic", country: "", hostname: "automatic", pingAddress: nil, regionIdentifier: "automatic")
                     },
                     showsChangeLocationAlert: { false },
                     connectTo: { _ in },

@@ -14,7 +14,7 @@ import XCTest
 
 final class RemoveDIPUseCaseTests: XCTestCase {
     class Fixture {
-        var dipServerProviderMock = DedicatedIPProviderMock(result: .success(ServerTypeStub.makeValidServerTypeStub()))
+        var serverProviderStub = ServerProviderStub()
         var favoriteRegionsUseCaseMock = FavoriteRegionUseCaseMock()
         var getDedicatedIPUseCaseMock: GetDedicatedIpUseCaseMock!
         var vpnConnectionUseCaseMock = VpnConnectionUseCaseMock()
@@ -30,7 +30,7 @@ final class RemoveDIPUseCaseTests: XCTestCase {
         fixture.clientPreferencesMock.selectedServer = selectedServer
         //(selectedServer: selectedServer)
         sut = RemoveDIPUseCase(
-            dedicatedIpProvider: fixture.dipServerProviderMock,
+            serverProvider: fixture.serverProviderStub,
             favoriteRegionsUseCase: fixture.favoriteRegionsUseCaseMock,
             getDedicatedIP: fixture.getDedicatedIPUseCaseMock,
             vpnConnectionUseCase: fixture.vpnConnectionUseCaseMock,
@@ -59,8 +59,8 @@ final class RemoveDIPUseCaseTests: XCTestCase {
         try await sut()
 
         // THEN
-        wait(for: [expectation], timeout: 1.0)
-        XCTAssertEqual(fixture.dipServerProviderMock.requests, [.removeDIPToken])
+        await fulfillment(of: [expectation], timeout: 1.0)
+        XCTAssertEqual(fixture.serverProviderStub.removedDIPTokens, [try XCTUnwrap(server.dipToken)])
         XCTAssertEqual(fixture.favoriteRegionsUseCaseMock.removeFromFavoritesCalledAttempt, 1)
         XCTAssertEqual(fixture.vpnConnectionUseCaseMock.disconnectCalledAttempt, 1)
     }
@@ -78,7 +78,7 @@ final class RemoveDIPUseCaseTests: XCTestCase {
         try await sut()
 
         // THEN
-        XCTAssertEqual(fixture.dipServerProviderMock.requests, [.removeDIPToken])
+        XCTAssertEqual(fixture.serverProviderStub.removedDIPTokens, [try XCTUnwrap(server.dipToken)])
         XCTAssertEqual(fixture.favoriteRegionsUseCaseMock.removeFromFavoritesCalledAttempt, 1)
         XCTAssertEqual(fixture.vpnConnectionUseCaseMock.disconnectCalledAttempt, 0)
     }
@@ -94,7 +94,7 @@ final class RemoveDIPUseCaseTests: XCTestCase {
         try await sut()
 
         // THEN
-        XCTAssertEqual(fixture.dipServerProviderMock.requests, [])
+        XCTAssertEqual(fixture.serverProviderStub.removedDIPTokens, [])
         XCTAssertEqual(fixture.favoriteRegionsUseCaseMock.removeFromFavoritesCalledAttempt, 0)
         XCTAssertEqual(fixture.vpnConnectionUseCaseMock.disconnectCalledAttempt, 0)
     }
@@ -112,7 +112,7 @@ extension ServerTypeStub {
             isAutomatic: true,
             dipToken: "dipToken",
             dedicatedIP: "dedicatedIP",
-            dipStatusString: "dipStatusString")
+            dipStatus: .active)
     }
 
     static func makesServer2() -> ServerType {
@@ -126,6 +126,6 @@ extension ServerTypeStub {
             isAutomatic: true,
             dipToken: "dipToken2",
             dedicatedIP: "dedicatedIP2",
-            dipStatusString: "dipStatusString")
+            dipStatus: .active)
     }
 }

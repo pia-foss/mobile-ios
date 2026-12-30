@@ -83,7 +83,7 @@ protocol WebServices: AnyObject, Sendable {
 
     // MARK: Ephemeral
 
-    func downloadServers(_ callback: LibraryCallback<ServersBundle>?)
+    func downloadServers() async throws(ClientError) -> ServersBundle
 
     func connectivityCheck() async -> Result<ConnectivityStatus, Error>
 

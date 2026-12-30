@@ -19,8 +19,24 @@ public protocol ServerType: Sendable {
     var isAutomatic: Bool { get }
     var dipToken: String? { get }
     var dedicatedIP: String? { get }
-    var dipStatusString: String? { get }
+    var dipStatus: DedicatedIPStatus? { get }
     func hasEndpoints(for vpnType: String) -> Bool
+}
+
+extension Server: ServerType {
+    static let automaticIdentifier = "auto"
+
+    public var id: ObjectIdentifier {
+        ObjectIdentifier(self)
+    }
+
+    public var isAutomatic: Bool {
+        identifier == Server.automaticIdentifier
+    }
+
+    public var dedicatedIP: String? {
+        (wireGuardAddressesForUDP ?? openVPNAddressesForUDP)?.first?.ip
+    }
 }
 
 public protocol DedicatedIPStatusType {

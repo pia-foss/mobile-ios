@@ -32,8 +32,6 @@ final class AppPreferences {
 
     private enum Entries {
 
-        static let version = "Version"
-
         static let launched = "Launched"  // discard 2.2 key and invert logic
 
         static let didAskToEnableNotifications = "DidAskToEnableNotifications"
@@ -95,8 +93,6 @@ final class AppPreferences {
     }
 
     static let shared = AppPreferences()
-
-    private static let currentVersion = "5.3"
 
     private let defaults: UserDefaults
 
@@ -466,7 +462,6 @@ final class AppPreferences {
         #if os(iOS)
             defaults.register(defaults: [
 
-                Entries.version: AppPreferences.currentVersion,
                 Entries.launched: false,
                 Entries.regionFilter: RegionFilter.latency.rawValue,
                 Entries.didAskToEnableNotifications: false,
@@ -570,83 +565,6 @@ final class AppPreferences {
 
     }
 
-    func migrate() {
-        let oldVersion = defaults.string(forKey: Entries.version)
-        defaults.set(AppPreferences.currentVersion, forKey: Entries.version)
-
-        guard (oldVersion == nil) else {
-            if oldVersion != AppPreferences.currentVersion {
-                Task { await Client.providers.accountProvider.logout() }
-            }
-            return
-        }
-
-        // new install or app version < 2.1
-        let oldDefaults = UserDefaults.standard
-
-        // migrate username to new key
-        let legacyUsername = oldDefaults.string(forKey: "Username")
-        var maybeLoggedUsername = oldDefaults.string(forKey: "LoggedUsername")
-        if ((legacyUsername != nil) && (maybeLoggedUsername == nil)) {
-            oldDefaults.removeObject(forKey: "Username")
-            maybeLoggedUsername = legacyUsername
-        }
-
-        // no old login means logged out or new install, no migration needed
-        guard let loggedUsername = maybeLoggedUsername else {
-            return
-        }
-
-        // otherwise, app version < 2.1 (local defaults/keychain)
-
-        // it used to be here in app version <= 2.0
-        let oldKeychain = Keychain()
-        let newKeychain = Keychain(team: AppConstants.teamId, group: AppConstants.appGroup)
-
-        // migrate credentials from local to shared keychain
-        if let legacyPassword = try? oldKeychain.password(for: loggedUsername) {
-            oldDefaults.removeObject(forKey: "Username")
-            oldDefaults.removeObject(forKey: "LoggedUsername")
-            oldKeychain.removePassword(for: loggedUsername)
-
-            // store to new defaults/keychain
-            defaults.set(loggedUsername, forKey: "LoggedUsername")
-            try? newKeychain.set(password: legacyPassword, for: loggedUsername)
-        }
-
-        // migrate settings
-        wasLaunched = !oldDefaults.bool(forKey: "FirstLaunch")
-        didAskToEnableNotifications = oldDefaults.bool(forKey: Entries.didAskToEnableNotifications)
-
-        // discard these, will be fetched on login
-        //        NSString *subscriptionExpirationDate = [oldDefaults objectForKey:@"SubscriptionExpirationDate"];
-        //        NSString *subscriptionPlan = [oldDefaults objectForKey:@"SubscriptionPlan"];
-        oldDefaults.removeObject(forKey: "SubscriptionExpirationDate")
-        oldDefaults.removeObject(forKey: "SubscriptionPlan")
-
-        migrateAPItoV2()
-
-    }
-
-    private func migrateAPItoV2() {
-        // Migrate users from v1 to v2
-        log.debug("Migration to api v2")
-        //For v1 we stored the username in the plain database. We move the value to the keychain database.
-        //After refresh the account, the token will be generated
-        if let oldUsername = defaults.string(forKey: "LoggedUsername"),
-            let _ = try? Keychain(
-                team: AppConstants.teamId,
-                group: AppConstants.appGroup
-            ).password(for: oldUsername)
-        {
-            //User is loggedIn
-            try? Keychain().set(username: oldUsername)
-            try? Keychain().set(publicUsername: oldUsername)
-            defaults.removeObject(forKey: "LoggedUsername")
-            defaults.synchronize()
-        }
-    }
-
     func reset() {
         #if os(iOS)
             favoriteServerIdentifiersGen4 = []
@@ -667,7 +585,9 @@ final class AppPreferences {
         todayWidgetVpnPort = "1337"
         todayWidgetVpnSocket = "UDP"
         todayWidgetTrustedNetwork = false
-        Client.resetServers(completionBlock: { _ in })
+        Task {
+            try? await Client.resetServers()
+        }
         successDisconnections = 0
         successConnections = 0
         failureConnections = 0

@@ -15,14 +15,14 @@ import PIALibrary
 private let log = PIALogger.logger(for: RemoveDIPUseCase.self)
 
 final class RemoveDIPUseCase: RemoveDIPUseCaseType {
-    private let dedicatedIpProvider: DedicatedIPProviderType
+    private let serverProvider: ServerProvider
     private let favoriteRegionsUseCase: FavoriteRegionUseCaseType
     private let getDedicatedIP: GetDedicatedIpUseCaseType
     private let vpnConnectionUseCase: VpnConnectionUseCaseType
     private let selectedServer: ClientPreferencesType
 
-    init(dedicatedIpProvider: DedicatedIPProviderType, favoriteRegionsUseCase: FavoriteRegionUseCaseType, getDedicatedIP: GetDedicatedIpUseCaseType, vpnConnectionUseCase: VpnConnectionUseCaseType, selectedServer: ClientPreferencesType) {
-        self.dedicatedIpProvider = dedicatedIpProvider
+    init(serverProvider: ServerProvider, favoriteRegionsUseCase: FavoriteRegionUseCaseType, getDedicatedIP: GetDedicatedIpUseCaseType, vpnConnectionUseCase: VpnConnectionUseCaseType, selectedServer: ClientPreferencesType) {
+        self.serverProvider = serverProvider
         self.favoriteRegionsUseCase = favoriteRegionsUseCase
         self.getDedicatedIP = getDedicatedIP
         self.vpnConnectionUseCase = vpnConnectionUseCase
@@ -52,7 +52,7 @@ final class RemoveDIPUseCase: RemoveDIPUseCaseType {
         } catch {
             return .failure(.favorite(error))
         }
-        dedicatedIpProvider.removeDIPToken(dipToken)
+        serverProvider.removeDIPToken(dipToken)
 
         #if os(iOS)
             DispatchQueue.main.async { Macros.postNotification(.PIAServerHasBeenUpdated) }
