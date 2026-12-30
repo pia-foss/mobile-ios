@@ -79,4 +79,23 @@ final class GetAvailableProductsUseCaseTests: XCTestCase {
         let subscriptionProductsError = try XCTUnwrap(capturedError as? SubscriptionProductsError)
         XCTAssertEqual(subscriptionProductsError, .generic)
     }
+
+    func test_getAllProducts_throws_noProducts_when_productsProvider_succeeds_with_no_products() async throws {
+        // GIVEN productsProvider succeeds with an empty set of products
+        instantiateSut(productsProviderResult: ([:], nil))
+
+        var capturedError: Error?
+
+        // WHEN getAllProducts is executed
+        do {
+            _ = try await sut.getAllProducts()
+            XCTFail("Expected to throw an error")
+        } catch {
+            capturedError = error
+        }
+
+        // THEN getAllProducts throws a noProducts error
+        let subscriptionProductsError = try XCTUnwrap(capturedError as? SubscriptionProductsError)
+        XCTAssertEqual(subscriptionProductsError, .noProducts)
+    }
 }

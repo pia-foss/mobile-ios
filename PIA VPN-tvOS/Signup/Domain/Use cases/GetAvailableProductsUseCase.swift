@@ -39,6 +39,9 @@ class GetAvailableProductsUseCase: GetAvailableProductsUseCaseType {
                 break
             }
         }
+        guard !subscriptionProducts.isEmpty else {
+            throw SubscriptionProductsError.noProducts
+        }
         return subscriptionProducts
     }
 
