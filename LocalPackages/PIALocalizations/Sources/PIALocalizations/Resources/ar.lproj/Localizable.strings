@@ -512,10 +512,10 @@
 "signup.in_progress.message"= "جارٍ تأكيد عملية الشراء مع نظامنا. يمكن أن يستغرق ذلك لحظة لذلك انتظر قليلًا.";
 
 "signup.success.title"= "تم الشراء";
-"signup.success.message_format"= "شضكراً على اشتراكك معنا. لقد أرسلنا اسم المستخدم وكلمة المرور الخاصين بك إلى بريدك الإلكتروني %@";
+"signup.success.message_format"= "شكراً على اشتراكك معنا. لقد أرسلنا اسم المستخدم وكلمة المرور الخاصين بك إلى بريدك الإلكتروني %@";
 "signup.success.username.caption"= "اسم المستخدم";
 "signup.success.password.caption"= "كلمة المرور";
-"signup.success.submit"= "كيف تبدأ";
+"signup.success.submit"= "ابدأ الآن";
 
 "signup.failure.title"= "فشل إنشاء الحساب";
 "signup.failure.message"= "يتعذر علينا إنشاء حساب في الوقت الحالي. يرجى إعادة المحاولة لاحقًا. \n\nعند إعادة فتح التطبيق سيتم إعادة محاولة إنشاء حساب.";
@@ -525,7 +525,7 @@
 "signup.failure.internal"= "خطأ داخلي في التطبيق (%d)";
 "signup.failure.unknown"= "خطأ غير معروف: %@ (%d)";
 
-"signup.unreachable.title"= "أوبس!";
+"signup.unreachable.title"= "عذرًا!";
 "signup.unreachable.message"= "لم يتم العثور على اتصال بالإنترنت. يرجى التأكد من اتصالك بالإنترنت وضغط زر إعادة المحاولة أدناه.\n\nيمكنك العودة إلى التطبيق في وقت لاحق لإنهاء العملية.";
 "signup.unreachable.submit"= "أعد المحاولة";
 
