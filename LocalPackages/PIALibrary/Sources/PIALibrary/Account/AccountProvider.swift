@@ -120,7 +120,7 @@ public protocol AccountProvider: AnyObject {
     /**
      Refreshes information associated with the account currently logged in.
 
-     Logs out and throws `ClientError.unauthorized` when no account is logged in.
+     Throws `ClientError.unauthorized` when no account is logged in, or when its public username is missing.
 
      - Precondition: `isLoggedIn` is `true`.
      - Postcondition:

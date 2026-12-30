@@ -223,9 +223,6 @@ public final class DefaultAccountProvider: AccountProvider, ConfigurationAccess,
     @discardableResult
     public func refreshAccountInfo() async throws(ClientError) -> AccountInfo {
         guard isLoggedIn, publicUsername != nil else {
-            if currentUser == nil {
-                await logout()
-            }
             throw .unauthorized
         }
         return try await fetchAccountInfo()
