@@ -7,7 +7,7 @@
 
 import Foundation
 
-class VPNConnectSpy {
+final class VPNConnectSpy: @unchecked Sendable {
 
     private(set) var callAttempt = 0
 
@@ -15,7 +15,7 @@ class VPNConnectSpy {
         callAttempt > 0
     }
 
-    func connect() {
+    func connect() async {
         callAttempt += 1
     }
 }

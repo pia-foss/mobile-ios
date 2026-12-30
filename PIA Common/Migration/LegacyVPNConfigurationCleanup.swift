@@ -29,57 +29,53 @@ enum LegacyVPNConfigurationCleanup {
 
     /// Removes the legacy configuration, if one is still installed.
     ///
-    /// - Parameter completion: `true` when no legacy configuration is left on the device — either it
-    ///   was removed cleanly, or there was none to begin with. `false` means the attempt should be
-    ///   repeated on the next launch, so the caller must not record the migration as done.
-    static func remove(_ completion: @escaping (Bool) -> Void) {
+    /// - Returns: `true` when no legacy configuration is left on the device — either it was removed
+    ///   cleanly, or there was none to begin with. `false` means the attempt should be repeated on
+    ///   the next launch, so the caller must not record the migration as done.
+    static func remove() async -> Bool {
         let manager = NEVPNManager.shared()
 
-        manager.loadFromPreferences { error in
-            if let error {
-                log.error(
-                    "Legacy VPN cleanup: could not load the personal VPN configuration (\(error.localizedDescription)); retrying on next launch"
-                )
-                completion(false)
-                return
-            }
-
-            // A device that never had the legacy profile — or that has already been migrated — has
-            // an empty personal VPN slot. Nothing to remove, so the migration is satisfied.
-            guard manager.protocolConfiguration != nil else {
-                log.debug("Legacy VPN cleanup: no legacy configuration installed")
-                completion(true)
-                return
-            }
-
-            // Stop the tunnel and disarm on-demand *before* removing, so an on-demand rule cannot
-            // restart the legacy tunnel while the removal is in flight.
-            manager.connection.stopVPNTunnel()
-            manager.isEnabled = false
-            manager.isOnDemandEnabled = false
-
-            manager.saveToPreferences { saveError in
-                if let saveError {
-                    // Not fatal: the removal below drops the configuration, and its on-demand rules
-                    // with it.
-                    log.error(
-                        "Legacy VPN cleanup: could not disable the legacy configuration (\(saveError.localizedDescription)); removing it anyway"
-                    )
-                }
-
-                manager.removeFromPreferences { removeError in
-                    if let removeError {
-                        log.error(
-                            "Legacy VPN cleanup: could not remove the legacy configuration (\(removeError.localizedDescription)); retrying on next launch"
-                        )
-                        completion(false)
-                        return
-                    }
-
-                    log.info("Legacy VPN cleanup: removed the legacy IKEv2 configuration")
-                    completion(true)
-                }
-            }
+        do {
+            try await manager.loadFromPreferences()
+        } catch {
+            log.error(
+                "Legacy VPN cleanup: could not load the personal VPN configuration (\(error.localizedDescription)); retrying on next launch"
+            )
+            return false
         }
+
+        // A device that never had the legacy profile — or that has already been migrated — has
+        // an empty personal VPN slot. Nothing to remove, so the migration is satisfied.
+        guard manager.protocolConfiguration != nil else {
+            log.debug("Legacy VPN cleanup: no legacy configuration installed")
+            return true
+        }
+
+        // Stop the tunnel and disarm on-demand *before* removing, so an on-demand rule cannot
+        // restart the legacy tunnel while the removal is in flight.
+        manager.connection.stopVPNTunnel()
+        manager.isEnabled = false
+        manager.isOnDemandEnabled = false
+
+        do {
+            try await manager.saveToPreferences()
+        } catch {
+            // Not fatal: the removal below drops the configuration, and its on-demand rules with it.
+            log.error(
+                "Legacy VPN cleanup: could not disable the legacy configuration (\(error.localizedDescription)); removing it anyway"
+            )
+        }
+
+        do {
+            try await manager.removeFromPreferences()
+        } catch {
+            log.error(
+                "Legacy VPN cleanup: could not remove the legacy configuration (\(error.localizedDescription)); retrying on next launch"
+            )
+            return false
+        }
+
+        log.info("Legacy VPN cleanup: removed the legacy IKEv2 configuration")
+        return true
     }
 }

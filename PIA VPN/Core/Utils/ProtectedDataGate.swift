@@ -20,43 +20,40 @@
 //  Internet Access iOS Client.  If not, see <https://www.gnu.org/licenses/>.
 //
 
-import Combine
 import PIALibrary
 import UIKit
 
 private let log = PIALogger.logger(for: ProtectedDataGate.self)
 
 /// Defers work until first unlock, before which the keychain and `UserDefaults` read as empty.
+@MainActor
 final class ProtectedDataGate {
 
-    private let isProtectedDataAvailable: () -> Bool
+    private let isProtectedDataAvailable: @MainActor () -> Bool
     private let notificationCenter: NotificationCenter
-    private var cancellable: AnyCancellable?
 
     init(
-        isProtectedDataAvailable: @escaping () -> Bool = { UIApplication.shared.isProtectedDataAvailable },
+        isProtectedDataAvailable: @escaping @MainActor () -> Bool = { UIApplication.shared.isProtectedDataAvailable },
         notificationCenter: NotificationCenter = .default
     ) {
         self.isProtectedDataAvailable = isProtectedDataAvailable
         self.notificationCenter = notificationCenter
     }
 
-    /// Runs `work` now if protected data is readable, otherwise once it becomes available.
-    func whenAvailable(_ work: @escaping () -> Void) {
+    /// Returns once protected data is readable: straight away if it already is, otherwise at the
+    /// first unlock.
+    func waitUntilAvailable() async {
+        // Subscribed before the check, so an unlock landing in between is not missed.
+        let unlocks = notificationCenter.notifications(named: UIApplication.protectedDataDidBecomeAvailableNotification)
+
         guard !isProtectedDataAvailable() else {
-            work()
             return
         }
 
         log.info("Protected data unavailable, deferring start until the device is unlocked")
-        cancellable =
-            notificationCenter
-            .publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)
-            .first()
-            .sink { [weak self] _ in
-                log.info("Protected data available, resuming start")
-                self?.cancellable = nil
-                work()
-            }
+        for await _ in unlocks {
+            break
+        }
+        log.info("Protected data available, resuming start")
     }
 }

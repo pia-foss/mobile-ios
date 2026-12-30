@@ -249,6 +249,30 @@
             #expect(sut.state.alert == nil)
         }
 
+        @Test("The usage refresh after connecting doesn't wait for a slow account refresh", .timeLimit(.minutes(1)))
+        func usageRefreshDoesNotWaitForAccount() async throws {
+            let sut = makeStore()
+            spy.statusAfterConnect = .connecting
+            spy.withholdsAccountRefresh = true
+
+            sut.send(.connectButtonTapped)
+            #expect(try #require(await sut.receive()) == .connectFinished(succeeded: true, isBlockedByTrustedNetwork: false))
+
+            // Hangs, and hits the time limit, if the delayed usage refresh waits for the account.
+            let delay = DashboardDependencySpy.ConnectionCall.wait(Dashboard.Reducer.UsageRefreshDelay.afterConnect)
+            for await _ in spy.usageRefreshes {
+                let calls = spy.connectionCalls
+                if let waited = calls.firstIndex(of: delay), let refreshed = calls.lastIndex(of: .refreshUsage), refreshed > waited {
+                    break
+                }
+            }
+
+            spy.withholdsAccountRefresh = false
+            spy.answerPendingAccountRefreshes()
+            await sut.finish()
+            #expect(spy.count(of: .refreshAccount) == 1)
+        }
+
         @Test("Tapping in any other status disconnects", arguments: [VPNStatus.connecting, .connected, .disconnecting])
         func tapDisconnects(status: VPNStatus) async throws {
             let sut = makeStore(connection: connection(status, since: start))

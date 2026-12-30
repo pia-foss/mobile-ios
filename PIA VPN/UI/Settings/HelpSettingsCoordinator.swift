@@ -113,9 +113,7 @@ final class HelpSettingsCoordinator: @MainActor FlowCoordinator {
     private func showServiceQualityEvents() {
         guard let parent else { return }
         let view = ServiceQualityEventsView {
-            await withCheckedContinuation { continuation in
-                ServiceQualityManager.shared.availableData { continuation.resume(returning: $0) }
-            }
+            await ServiceQualityManager.shared.availableData()
         }
         parent.pushViewController(NavigationHostingController(rootView: view) {}, animated: true)
     }

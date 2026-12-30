@@ -65,28 +65,32 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = UIStoryboard(name: "Launch Screen", bundle: nil).instantiateInitialViewController() ?? UIViewController()
         window.makeKeyAndVisible()
 
-        protectedDataGate.whenAvailable { [weak self] in
-            self?.checkMigrationAndStartApp(with: connectionOptions)
+        // UIKit gives no async scene callback, so the launch runs in this one task.
+        Task { @MainActor [weak self] in
+            await self?.protectedDataGate.waitUntilAvailable()
+            await self?.checkMigrationAndStartApp(with: connectionOptions)
         }
     }
 
-    private func checkMigrationAndStartApp(with connectionOptions: UIScene.ConnectionOptions) {
-        Bootstrapper.shared.shouldConfirmPlatformSDKMigration { [weak self] shouldConfirm in
-            guard shouldConfirm else {
-                self?.startApp(with: connectionOptions)
-                return
-            }
-
-            self?.window?.rootViewController = PlatformSDKMigrationViewController {
-                Bootstrapper.shared.confirmPlatformSDKMigration()
-                self?.startApp(with: connectionOptions)
-            }
+    private func checkMigrationAndStartApp(with connectionOptions: UIScene.ConnectionOptions) async {
+        if await Bootstrapper.shared.shouldConfirmPlatformSDKMigration() {
+            await waitForPlatformSDKMigrationConfirmation()
+            Bootstrapper.shared.confirmPlatformSDKMigration()
         }
+
+        await startAppAfterBootstrap(with: connectionOptions)
     }
 
-    private func startApp(with connectionOptions: UIScene.ConnectionOptions) {
-        Task { @MainActor in
-            await startAppAfterBootstrap(with: connectionOptions)
+    /// Shows the migration notice and returns when the user confirms it.
+    private func waitForPlatformSDKMigrationConfirmation() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            var pendingConfirmation: CheckedContinuation<Void, Never>? = continuation
+
+            window?.rootViewController = PlatformSDKMigrationViewController {
+                // A second tap before the screen goes away must not resume twice.
+                pendingConfirmation?.resume()
+                pendingConfirmation = nil
+            }
         }
     }
 
@@ -131,15 +135,20 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             AppDelegate.delegate().instantiateLiveActivityManagerIfNeeded()
         #endif
 
-        let accountInformationVerifier = AccountInformationAvailabilityFactory.makeAccountInformationAvailabilityVerifier()
-
-        accountInformationVerifier.verifyAccountInformationAvailabity(after: AccountInformationAvailabilityVerifier.defaultDeadlineInSeconds, completion: nil)
-
+        // UIKit gives no async scene callback, so the refresh runs in this one task. The two calls
+        // are independent, so neither waits for the other's network request.
         Task { @MainActor in
-            try? await Client.providers.accountProvider.featureFlags()
-            if Client.configuration.featureFlags[.forceUpdate] {
-                NotificationCenter.default.post(name: Notification.Name.__AppDidFetchForceUpdateFeatureFlag, object: nil)
-            }
+            async let accountInformation: Void = AccountInformationAvailabilityFactory.makeAccountInformationAvailabilityVerifier()
+                .verifyAccountInformationAvailabity(after: AccountInformationAvailabilityVerifier.defaultDeadlineInSeconds)
+            async let featureFlags: Void = refreshForceUpdateFlag()
+            _ = await (accountInformation, featureFlags)
+        }
+    }
+
+    private func refreshForceUpdateFlag() async {
+        try? await Client.providers.accountProvider.featureFlags()
+        if Client.configuration.featureFlags[.forceUpdate] {
+            NotificationCenter.default.post(name: Notification.Name.__AppDidFetchForceUpdateFeatureFlag, object: nil)
         }
     }
 
