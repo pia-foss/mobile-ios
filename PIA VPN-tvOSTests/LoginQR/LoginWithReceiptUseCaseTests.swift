@@ -6,16 +6,17 @@
 //  Copyright © 2024 Private Internet Access Inc. All rights reserved.
 //
 
-import PIALibrary
 import PIABase
+import PIALibrary
 import XCTest
 
 @testable import PIA_VPN_tvOS
 
+@MainActor
 final class LoginWithReceiptUseCaseTests: XCTestCase {
     class Fixture {
         var paymentProviderMock: PaymentProviderMock!
-        var loginProviderMock: LoginProviderMock!
+        var accountProviderMock: AccountProviderMock!
         var errorMapper = LoginDomainErrorMapper()
     }
 
@@ -24,11 +25,16 @@ final class LoginWithReceiptUseCaseTests: XCTestCase {
 
     func instantiateSut(paymentProviderResult: Result<JWS, Error>, loginProviderResult: ClientResult<UserAccount>) {
         fixture.paymentProviderMock = PaymentProviderMock(result: paymentProviderResult)
-        fixture.loginProviderMock = LoginProviderMock(result: loginProviderResult)
+        switch loginProviderResult {
+        case .success(let user):
+            fixture.accountProviderMock = AccountProviderMock(userResult: user, errorResult: nil)
+        case .failure(let error):
+            fixture.accountProviderMock = AccountProviderMock(userResult: nil, errorResult: error)
+        }
 
         sut = LoginWithReceiptUseCase(
             paymentProvider: fixture.paymentProviderMock,
-            loginProvider: fixture.loginProviderMock,
+            accountProvider: fixture.accountProviderMock,
             errorMapper: fixture.errorMapper)
     }
 
@@ -55,6 +61,23 @@ final class LoginWithReceiptUseCaseTests: XCTestCase {
 
         // THEN
         XCTAssertEqual(userAccount, user)
+        XCTAssertEqual(fixture.accountProviderMock.loginReceiptRequests.map(\.receipt.value), [receipt.value])
+    }
+
+    func test_login_fails_with_expired_when_the_account_is_expired() async throws {
+        // GIVEN
+        instantiateSut(
+            paymentProviderResult: .success(JWS("jws-transaction")!),
+            loginProviderResult: .success(UserAccount.makeExpiredStub()))
+
+        // WHEN
+        do {
+            _ = try await sut()
+            XCTFail("Expected error, got success")
+        } catch {
+            // THEN
+            XCTAssertEqual(error as? LoginError, .expired)
+        }
     }
 
     func test_login_fails_when_paymentProvider_completes_with_failure() async throws {

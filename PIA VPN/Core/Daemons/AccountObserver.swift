@@ -48,8 +48,10 @@ class AccountObserver {
         nc.addObserver(self, selector: #selector(registerAccountDidBecomeUnauthorized), name: .PIAUnauthorized, object: nil)
     }
 
+    // PIAUnauthorized is posted on the main thread.
+    @MainActor
     @objc private func registerAccountDidBecomeUnauthorized() {
-        Client.providers.accountProvider.refreshAndLogoutUnauthorized()
+        Client.providers.accountProvider.refreshAccount(notifyUnauthorized: false)
     }
 
     @objc private func registerExpirationNotifications() -> [Date]? {

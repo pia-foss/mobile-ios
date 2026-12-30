@@ -10,5 +10,6 @@ import Foundation
 import PIALibrary
 
 protocol PurchaseProductsProviderType {
-    func purchase(subscriptionOption: SubscriptionOption, _ callback: @escaping (Result<InAppTransaction, PurchaseProductsError>) -> Void)
+    @MainActor
+    func purchase(subscriptionOption: SubscriptionOption) async -> Result<any InAppTransaction, PurchaseProductsError>
 }

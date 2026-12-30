@@ -20,13 +20,13 @@ import Testing
 
     @Test("The synchronous tokens are read from the Keychain when nothing is cached yet")
     func syncTokensFallBackToTheKeychain() async throws {
-        client.clearTokens()
+        await client.clearTokens()
         try await storeTokens()
 
         #expect(client.syncApiToken == "api-token")
         #expect(client.syncVpnToken == "vpn_token_user:pass")
 
-        client.clearTokens()
+        await client.clearTokens()
     }
 
     @Test("Clearing the tokens empties both the Keychain and the cache")
@@ -36,7 +36,7 @@ import Testing
         _ = await client.apiToken
         _ = await client.vpnToken
 
-        client.clearTokens()
+        await client.clearTokens()
 
         #expect(client.syncApiToken == nil)
         #expect(client.syncVpnToken == nil)

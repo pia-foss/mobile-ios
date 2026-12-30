@@ -224,10 +224,10 @@ public final class DefaultServerProvider: ServerProvider, ConfigurationAccess, D
                     } catch {
                         // A failing DIP request must not hold back the downloaded server list.
                         self.applyKeepingCachedDIPServers(bundle)
-                        DispatchQueue.main.async {
+                        Task { @MainActor in
                             if error == .unauthorized {
                                 log.error("Get DIPs failed with unauthorized error. Logging out...")
-                                Client.providers.accountProvider.logout(nil)
+                                await Client.providers.accountProvider.logout()
                                 Macros.postNotification(.PIAUnauthorized)
                             }
                             callback?(self.currentServers, error)

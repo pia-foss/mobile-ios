@@ -8,7 +8,9 @@
 
 import Foundation
 import PIALibrary
+import StoreKit
 
 protocol ProductsProviderType {
-    func listPlanProducts(_ callback: (([Plan: InAppProduct]?, Error?) -> Void)?)
+    @MainActor
+    func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError>
 }

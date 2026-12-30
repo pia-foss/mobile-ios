@@ -27,53 +27,29 @@ private let log = PIALogger.logger(for: AccountProvider.self)
 
 extension AccountProvider {
 
-    func retrieveAccount() {
-
-        guard self.isLoggedIn else {
+    /// Refreshes the stored account info, and logs out if the server no longer authorizes the user.
+    ///
+    /// - Parameter notifyUnauthorized: Whether to post `PIAUnauthorized` before logging out. Pass `false` when
+    ///   handling that notification, or it would trigger itself again.
+    @MainActor
+    func refreshAccount(notifyUnauthorized: Bool) {
+        guard isLoggedIn else {
             return
         }
 
-        accountInformation({ (info, error) in
-            guard let error = error as? ClientError else {
-                return
+        Task { @MainActor in
+            do throws(ClientError) {
+                _ = try await accountInformation()
+            } catch {
+                guard isLoggedIn, error == .unauthorized else {
+                    return
+                }
+                log.error("Account: Failed to refresh the account info, user is unauthorized. Logging out...")
+                if notifyUnauthorized {
+                    Macros.postNotification(.PIAUnauthorized)
+                }
+                await logout()
             }
-            guard self.isLoggedIn else {
-                return
-            }
-
-            if (error == .unauthorized) {
-                log.error("Account: Failed to retrieve the account info, user is unauthorized. Logging out...")
-                self.logout(nil)
-                Macros.postNotification(.PIAUnauthorized)
-            }
-        })
-    }
-
-    func refreshAndLogoutUnauthorized() {
-
-        guard self.isLoggedIn else {
-            return
         }
-
-        refreshAccount()
-
-    }
-
-    private func refreshAccount() {
-
-        refreshAccountInfo({ (info, error) in
-            guard let error = error as? ClientError else {
-                return
-            }
-            guard self.isLoggedIn else {
-                return
-            }
-
-            if (error == .unauthorized) {
-                log.error("Account: Failed to refresh account info, user is unauthorized. Logging out...")
-                self.logout(nil)
-            }
-        })
-
     }
 }

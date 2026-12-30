@@ -36,21 +36,24 @@ import XCTest
         private(set) var logoutCalled = false
         private(set) var logoutCalledAttempt = 0
         private(set) var loginWithTokenCalledAttempt = 0
-        func logout(_ callback: ((Error?) -> Void)?) {
+        func logout() async {
             logoutCalled = true
             logoutCalledAttempt += 1
         }
 
-        func login(with linkToken: String, _ callback: @escaping ClientCallback<UserAccount>) {
+        func login(with linkToken: String) async throws(ClientError) -> UserAccount {
             loginWithTokenCalledAttempt += 1
+            throw .unsupported
         }
 
         private(set) var accountInformationCalledAttempt = 0
         var accountInformationResult: AccountInfo?
-        var accountInformationError: Error?
-        func accountInformation(_ callback: ((AccountInfo?, Error?) -> Void)?) {
+        var accountInformationError: ClientError?
+        func accountInformation() async throws(ClientError) -> AccountInfo {
             accountInformationCalledAttempt += 1
-            callback?(accountInformationResult, accountInformationError)
+            if let accountInformationError { throw accountInformationError }
+            guard let accountInformationResult else { throw .malformedResponseData }
+            return accountInformationResult
         }
 
         var planProducts: [Plan: InAppProduct]?
@@ -62,30 +65,33 @@ import XCTest
         var vpnTokenPassword: String?
         var currentPasswordReference: Data?
 
-        func login(with request: LoginRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
-        /// What `signup` calls back with; it doesn't call back while `nil`.
-        var signupResult: (user: UserAccount?, error: Error?)?
-        func signup(with request: SignupRequest, _ callback: LibraryCallback<UserAccount>?) {
-            guard let signupResult else { return }
-            callback?(signupResult.user, signupResult.error)
+        func login(with request: LoginRequest) async throws(ClientError) -> UserAccount { throw .unsupported }
+        /// What `signup` returns; while `nil` it never returns, leaving the progress screen up.
+        var signupResult: Result<UserAccount, Error>?
+        func signup(with request: SignupRequest) async throws -> UserAccount {
+            guard let signupResult else {
+                try await Task.sleep(nanoseconds: .max)
+                throw CancellationError()
+            }
+            return try signupResult.get()
         }
-        func subscriptionInformation(_ callback: LibraryCallback<AppStoreInformation>?) {}
-        func login(with receiptRequest: LoginReceiptRequest, _ callback: @escaping ClientCallback<UserAccount>) {}
-        func refreshAccountInfo(_ callback: LibraryCallback<AccountInfo>?) {}
-        func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String, _ callback: LibraryCallback<AccountInfo>?) {}
-        func deleteAccount(_ callback: SuccessLibraryCallback?) {}
-        func cleanDatabase() {}
-        func featureFlags(_ callback: SuccessLibraryCallback?) {}
+        func subscriptionInformation() async throws -> AppStoreInformation? { nil }
+        func login(with receiptRequest: LoginReceiptRequest) async throws(ClientError) -> UserAccount { throw .unsupported }
+        func refreshAccountInfo() async throws(ClientError) -> AccountInfo { throw .unsupported }
+        func update(with request: UpdateAccountRequest, resetPassword reset: Bool, andPassword password: String) async throws -> AccountInfo? { nil }
+        func deleteAccount() async throws {}
+        func cleanDatabase() async {}
+        func featureFlags() async throws {}
         func listPlanProducts() async -> Result<[Plan: any InAppProduct], StoreKitError> { .success([:]) }
         func purchase(plan: Plan) async -> Result<any InAppTransaction, ClientError> { .failure(.userCancelled) }
         func purchase(product: any InAppProduct) async -> Result<any InAppTransaction, ClientError> {
             .failure(.userCancelled)
         }
         func restorePurchases() async -> Result<JWS, ClientError> { .success(JWS("jws")!) }
-        func loginUsingMagicLink(withEmail email: String, _ callback: @escaping SuccessClientCallback) {}
-        func listRenewablePlans(_ callback: LibraryCallback<[Plan]>?) {}
-        func renew(with request: RenewRequest, _ callback: LibraryCallback<UserAccount>?) {}
+        func loginUsingMagicLink(withEmail email: String) async throws(ClientError) {}
+        func listRenewablePlans() async throws -> [Plan] { [] }
+        func renew(with request: RenewRequest) async throws -> UserAccount { throw ClientError.unsupported }
         func fetchLoginQR() async throws(ClientError) -> LoginQRToken { throw .unsupported }
-        func validateLoginQR(with qrToken: String, _ callback: ((String?, (any Error)?) -> Void)?) {}
+        func validateLoginQR(with qrToken: String) async throws -> String { throw ClientError.unsupported }
     }
 #endif

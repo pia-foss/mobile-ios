@@ -47,8 +47,8 @@ public actor PIAAccountClient: PIAAccountAPI {
     }
 
     // Falls back to the Keychain when the cache is empty, as after a cold launch. Delete this getter
-    // and the static token cache once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read
-    // tokens with await.
+    // and the static token cache once nothing reads AccountProvider's apiToken or vpnToken
+    // synchronously (the VPN profile in KM-19989, and KPI).
     /// Deprecated: Use async apiToken property instead
     @available(*, deprecated, message: "Use async apiToken property instead")
     public nonisolated var syncApiToken: String? {
@@ -56,8 +56,8 @@ public actor PIAAccountClient: PIAAccountAPI {
     }
 
     // Falls back to the Keychain when the cache is empty, as after a cold launch. Delete this getter
-    // and the static token cache once KM-19987 (AccountProvider) and KM-19989 (VPN profile) read
-    // tokens with await.
+    // and the static token cache once nothing reads AccountProvider's apiToken or vpnToken
+    // synchronously (the VPN profile in KM-19989, and KPI).
     /// Deprecated: Use async vpnToken property instead
     @available(*, deprecated, message: "Use async vpnToken property instead")
     public nonisolated var syncVpnToken: String? {
@@ -70,10 +70,8 @@ public actor PIAAccountClient: PIAAccountAPI {
         Self._cachedVpnToken = vpnToken
     }
 
-    // nonisolated so the synchronous cleanDatabase() can clear the tokens.
-    // Remove it once KM-19987 makes AccountProvider, and cleanDatabase(), async.
     /// Clears the token cache - called after logout
-    private nonisolated func clearTokenCache() {
+    private func clearTokenCache() {
         Self._cachedApiToken = nil
         Self._cachedVpnToken = nil
     }
@@ -142,10 +140,8 @@ public actor PIAAccountClient: PIAAccountAPI {
         try await refreshVPNToken()
     }
 
-    // nonisolated so the synchronous cleanDatabase() can clear the tokens.
-    // Remove it once KM-19987 makes AccountProvider, and cleanDatabase(), async.
-    public nonisolated func clearTokens() {
-        try? tokenManager.clearAllTokens()
+    public func clearTokens() async {
+        try? await tokenManager.clearAllTokens()
         clearTokenCache()
     }
 
@@ -153,7 +149,7 @@ public actor PIAAccountClient: PIAAccountAPI {
         // Get API token for logout request
         guard let apiToken = try tokenManager.getAPITokenString() else {
             // No token to logout - just clear local storage
-            try tokenManager.clearAllTokens()
+            try await tokenManager.clearAllTokens()
             return
         }
 
@@ -167,7 +163,7 @@ public actor PIAAccountClient: PIAAccountAPI {
         )
 
         // Clear tokens regardless of logout request result
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
     }
 
     public func fetchLoginQR() async throws -> API.LoginQRToken {
@@ -252,7 +248,7 @@ public actor PIAAccountClient: PIAAccountAPI {
         )
 
         // Clear tokens after account deletion
-        try tokenManager.clearAllTokens()
+        try await tokenManager.clearAllTokens()
     }
 
     public func geo(requestTimeoutMillis: UInt) async throws -> GeoInformation {

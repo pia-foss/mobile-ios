@@ -27,10 +27,10 @@ final class LoginQRViewModelTests: XCTestCase {
     var cancellables: Set<AnyCancellable>!
     var capturedState: [LoginQRViewModel.State]!
 
-    func instantiateSut(generateLoginQRResult: Result<LoginQRCode, ClientError>, validateLoginQRError: ClientError?, loginWithReceiptResult: Result<UserAccount, Error> = .failure(LoginError.unauthorized), onSuccessAction: @escaping () -> Void, onNavigateAction: @escaping () -> Void) {
+    func instantiateSut(generateLoginQRResult: Result<LoginQRCode, ClientError>, validateLoginQRError: ClientError?, validationSuspendsUntilCancelled: Bool = false, loginWithReceiptResult: Result<UserAccount, Error> = .failure(LoginError.unauthorized), onSuccessAction: @escaping () -> Void, onNavigateAction: @escaping () -> Void) {
 
         fixture.generateLoginQRCodeMock = GenerateLoginQRCodeUseCaseMock(result: generateLoginQRResult)
-        fixture.validateLoginQRCodeMock = ValidateLoginQRCodeMock(error: validateLoginQRError)
+        fixture.validateLoginQRCodeMock = ValidateLoginQRCodeMock(error: validateLoginQRError, suspendsUntilCancelled: validationSuspendsUntilCancelled)
         fixture.loginWithReceiptMock = LoginWithReceiptUseCaseMock(result: loginWithReceiptResult)
 
         sut = LoginQRViewModel(
@@ -223,5 +223,92 @@ final class LoginQRViewModelTests: XCTestCase {
         wait(for: [expectation], timeout: Self.timeout)
         XCTAssertEqual(capturedState, [.loading, .validating])
         XCTAssertTrue(sut.shouldShowErrorMessage)
+    }
+
+    func test_navigateToRoute_stops_validating_the_QR_code() {
+        // GIVEN a QR code that is being validated and nobody scans
+        let loginQRCode = LoginQRCode(token: "token", expiresAt: Date().addingTimeInterval(1000))
+        let navigated = expectation(description: "Waiting for onNavigateAction")
+        instantiateSut(
+            generateLoginQRResult: .success(loginQRCode),
+            validateLoginQRError: nil,
+            validationSuspendsUntilCancelled: true,
+            onSuccessAction: {
+                XCTFail("onSuccessAction was not expected")
+            },
+            onNavigateAction: {
+                navigated.fulfill()
+            })
+        let cancelled = expectation(description: "Waiting for the validation to be cancelled")
+        fixture.validateLoginQRCodeMock.onCancelled = { cancelled.fulfill() }
+        waitUntilValidating { sut.generateQRCode() }
+
+        // WHEN
+        sut.navigateToRoute()
+
+        // THEN the validation is cancelled, and that is not reported as an error
+        wait(for: [navigated, cancelled], timeout: Self.timeout)
+        XCTAssertFalse(sut.shouldShowErrorMessage)
+    }
+
+    func test_generateQRCode_stops_validating_the_previous_QR_code() {
+        // GIVEN a QR code that is being validated and nobody scans
+        let loginQRCode = LoginQRCode(token: "token", expiresAt: Date().addingTimeInterval(1000))
+        instantiateSut(
+            generateLoginQRResult: .success(loginQRCode),
+            validateLoginQRError: nil,
+            validationSuspendsUntilCancelled: true,
+            onSuccessAction: {
+                XCTFail("onSuccessAction was not expected")
+            },
+            onNavigateAction: {})
+        let cancelled = expectation(description: "Waiting for the first validation to be cancelled")
+        fixture.validateLoginQRCodeMock.onCancelled = { cancelled.fulfill() }
+        waitUntilValidating { sut.generateQRCode() }
+
+        // WHEN a new QR code is generated
+        waitUntilValidating { sut.generateQRCode() }
+
+        // THEN only the first validation is cancelled, and that is not reported as an error
+        wait(for: [cancelled], timeout: Self.timeout)
+        XCTAssertEqual(sut.state, .validating)
+        XCTAssertFalse(sut.shouldShowErrorMessage)
+
+        // Stop the second validation so it does not outlive the test.
+        fixture.validateLoginQRCodeMock.onCancelled = nil
+        sut.navigateToRoute()
+    }
+
+    func test_stopValidating_stops_validating_the_QR_code() {
+        // GIVEN a QR code that is being validated and nobody scans
+        let loginQRCode = LoginQRCode(token: "token", expiresAt: Date().addingTimeInterval(1000))
+        instantiateSut(
+            generateLoginQRResult: .success(loginQRCode),
+            validateLoginQRError: nil,
+            validationSuspendsUntilCancelled: true,
+            onSuccessAction: {
+                XCTFail("onSuccessAction was not expected")
+            },
+            onNavigateAction: {
+                XCTFail("onNavigateAction was not expected")
+            })
+        let cancelled = expectation(description: "Waiting for the validation to be cancelled")
+        fixture.validateLoginQRCodeMock.onCancelled = { cancelled.fulfill() }
+        waitUntilValidating { sut.generateQRCode() }
+
+        // WHEN the screen goes away
+        sut.stopValidating()
+
+        // THEN the validation is cancelled, and that is not reported as an error
+        wait(for: [cancelled], timeout: Self.timeout)
+        XCTAssertFalse(sut.shouldShowErrorMessage)
+    }
+
+    private func waitUntilValidating(after action: () -> Void) {
+        let validating = expectation(description: "Waiting for the validating state")
+        let subscription = sut.$state.dropFirst().filter { $0 == .validating }.first().sink { _ in validating.fulfill() }
+        action()
+        wait(for: [validating], timeout: Self.timeout)
+        subscription.cancel()
     }
 }

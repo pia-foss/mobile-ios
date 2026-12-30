@@ -26,18 +26,6 @@ class SignupEmailFactory {
     }
 
     private static func makeSignupUseCase() -> SignupUseCaseType {
-        SignupUseCase(signupProvider: makeSignupProvider())
-    }
-
-    private static func makeSignupProvider() -> SignupProviderType {
-        guard let defaultAccountProvider = Client.providers.accountProvider as? DefaultAccountProvider else {
-            fatalError("Incorrect account provider type")
-        }
-
-        return SignupProvider(
-            accountProvider: defaultAccountProvider,
-            store: Client.store,
-            errorMapper: SignupDomainErrorMapper()
-        )
+        SignupUseCase(accountProvider: Client.providers.accountProvider, errorMapper: SignupDomainErrorMapper())
     }
 }
