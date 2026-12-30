@@ -31,80 +31,55 @@ import NetworkExtension
 /// caller, because it is a step of connecting rather than a query with a reply.
 extension KapePlatformSDKTunnelProfile {
 
-    public func requestLog(_ callback: LibraryCallback<String>?) {
-        // Read-only: the static lookup, so this poll does not rebind `native` (see `find`).
-        KapePlatformSDKTunnelProfile.find(withBundleIdentifier: providerBundleIdentifier) { (vpn, error) in
-            guard let session = vpn?.connection as? NETunnelProviderSession else {
-                callback?(nil, error)
-                return
-            }
-            do {
-                let data = try JSONEncoder().encode(PIAPacketTunnelRequest.requestLog)
-                try session.sendProviderMessage(data) { response in
-                    guard let response, let log = String(data: response, encoding: .utf8), !log.isEmpty else {
-                        callback?(nil, nil)
-                        return
-                    }
-                    callback?(log, nil)
-                }
-            } catch {
-                callback?(nil, error)
-            }
+    @MainActor
+    public func requestLog() async throws -> String? {
+        guard let response = try await sendMessage(.requestLog),
+            let log = String(data: response, encoding: .utf8), !log.isEmpty
+        else {
+            return nil
         }
+        return log
     }
 
-    /// Queries the extension for the active session's cumulative tx/rx via a
-    /// `dataUsage` provider message and maps the reply into `Usage`. Returns
-    /// `nil` (no usage) when disconnected or when the active protocol cannot
-    /// report counters — the extension answers with an empty response.
-    public func requestDataUsage(_ callback: LibraryCallback<Usage>?) {
-        // Read-only: the static lookup, so this poll does not rebind `native` (see `find`).
-        KapePlatformSDKTunnelProfile.find(withBundleIdentifier: providerBundleIdentifier) { (vpn, error) in
-            guard let session = vpn?.connection as? NETunnelProviderSession else {
-                callback?(nil, error)
-                return
-            }
-            do {
-                let data = try JSONEncoder().encode(PIAPacketTunnelRequest.dataUsage)
-                try session.sendProviderMessage(data) { response in
-                    guard let response,
-                        let usage = try? JSONDecoder().decode(PIADataUsage.self, from: response)
-                    else {
-                        callback?(nil, nil)
-                        return
-                    }
-                    // Map received→downloaded, sent→uploaded.
-                    callback?(Usage(uploaded: usage.bytesSent, downloaded: usage.bytesReceived), nil)
-                }
-            } catch {
-                callback?(nil, error)
-            }
+    @MainActor
+    public func requestDataUsage() async throws -> Usage? {
+        guard let response = try await sendMessage(.dataUsage),
+            let usage = try? JSONDecoder().decode(PIADataUsage.self, from: response)
+        else {
+            return nil
         }
+        return Usage(uploaded: usage.bytesSent, downloaded: usage.bytesReceived)
     }
 
-    /// Queries the extension for the endpoints it will attempt, in attempt order, via a
-    /// `connectionConfigurations` provider message. Returns an empty list when the tunnel process
-    /// isn't running (nothing to ask) or hasn't generated a batch yet.
-    public func requestConnectionConfigurations(_ callback: LibraryCallback<[PIAConnectionConfiguration]>?) {
+    @MainActor
+    public func requestConnectionConfigurations() async throws -> [PIAConnectionConfiguration]? {
+        guard let response = try await sendMessage(.connectionConfigurations) else {
+            return nil
+        }
+        return try? JSONDecoder().decode([PIAConnectionConfiguration].self, from: response)
+    }
+
+    /// Sends `request` to the running tunnel and returns its reply, `nil` when there is no tunnel
+    /// session or the tunnel sends nothing back.
+    ///
+    /// `sendProviderMessage` has no async form, so its reply is bridged with a continuation.
+    /// An unresponsive extension may never reply: callers that can't wait forever race this
+    /// against a timeout (`VPNProvider.tunnelLog(timeout:)`).
+    @MainActor
+    private func sendMessage(_ request: PIAPacketTunnelRequest) async throws -> Data? {
         // Read-only: the static lookup, so this poll does not rebind `native` (see `find`).
-        KapePlatformSDKTunnelProfile.find(withBundleIdentifier: providerBundleIdentifier) { (vpn, error) in
-            guard let session = vpn?.connection as? NETunnelProviderSession else {
-                callback?(nil, error)
-                return
-            }
+        let vpn = try await KapePlatformSDKTunnelProfile.find(withBundleIdentifier: providerBundleIdentifier)
+        guard let session = vpn.connection as? NETunnelProviderSession else {
+            return nil
+        }
+        let data = try JSONEncoder().encode(request)
+        return try await withCheckedThrowingContinuation { continuation in
             do {
-                let data = try JSONEncoder().encode(PIAPacketTunnelRequest.connectionConfigurations)
                 try session.sendProviderMessage(data) { response in
-                    guard let response,
-                        let configurations = try? JSONDecoder().decode([PIAConnectionConfiguration].self, from: response)
-                    else {
-                        callback?(nil, nil)
-                        return
-                    }
-                    callback?(configurations, nil)
+                    continuation.resume(returning: response)
                 }
             } catch {
-                callback?(nil, error)
+                continuation.resume(throwing: error)
             }
         }
     }

@@ -104,17 +104,13 @@
                 "com.privateinternetaccess.ios.PIA-VPN.PlatformSDK-Tunnel-iOS")
         }
 
-        // Reaching the callback is the assertion: a regression traps and takes the test
-        // process down.
-        func testDoSaveSurvivesAnAccountWithoutAPublicUsername() {
+        // Returning is the assertion: a regression traps and takes the test process down.
+        @MainActor
+        func testDoSaveSurvivesAnAccountWithoutAPublicUsername() async {
             bootstrapShippingReleaseLogging()
             let (profile, vpn, configuration) = makeSubject(publicUsername: nil)
 
-            let done = expectation(description: "doSave called back")
-            profile.doSave(vpn, withConfiguration: configuration, force: true) { _ in
-                done.fulfill()
-            }
-            wait(for: [done], timeout: 10)
+            try? await profile.doSave(vpn, withConfiguration: configuration, force: true)
         }
     }
 

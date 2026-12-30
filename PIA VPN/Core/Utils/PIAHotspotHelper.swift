@@ -143,10 +143,14 @@ class PIAHotspotHelper {
 
                                 if Client.providers.vpnProvider.isVPNConnected {
                                     log.info("HotspotHelper: VPN already connected, reconnecting")
-                                    Client.providers.vpnProvider.reconnect(after: 0, forceDisconnect: true, nil)
+                                    Task {
+                                        try? await Client.providers.vpnProvider.reconnect(after: 0, forceDisconnect: true)
+                                    }
                                 } else {
                                     log.info("HotspotHelper: VPN disconnected, connecting")
-                                    Client.providers.vpnProvider.connect(nil)
+                                    Task {
+                                        try? await Client.providers.vpnProvider.connect()
+                                    }
                                 }
                             } else {
                                 log.info("HotspotHelper: Automation not triggered (conditions not met)")

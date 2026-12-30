@@ -28,30 +28,40 @@ extension VPNProvider {
     // its process is wedged (e.g. after a network change), so an unguarded bridge would suspend
     // forever; the caller treats a missing log as a non-fatal, reportable condition.
     public func tunnelLog(timeout: TimeInterval = 5) async -> String? {
-        // Whichever of the tunnel reply and the timeout arrives first wins. `AsyncStream` is what
-        // makes that safe: yielding to a finished continuation is a no-op, whereas resuming a
-        // `CheckedContinuation` twice would trap when a slow tunnel replies after the timeout.
-        let results = AsyncStream<String?> { continuation in
-            let timeoutTask = Task {
-                try await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
-                continuation.yield(nil)
-                continuation.finish()
-            }
-
-            // Installed before the request is sent, so a reply can never finish the stream while the
-            // timer is still sleeping out its full interval for nothing.
-            continuation.onTermination = { _ in timeoutTask.cancel() }
-
-            requestTunnelLog { log, _ in
-                continuation.yield(log)
-                continuation.finish()
-            }
+        await firstResult(within: timeout, orElse: nil) {
+            try? await self.requestTunnelLog()
         }
-
-        for await log in results {
-            return log
-        }
-
-        return nil
     }
+}
+
+/// Returns `operation`'s result, or `fallback` once `timeout` seconds pass first.
+///
+/// Whichever arrives first wins. An unresponsive Network Extension may never answer, so the
+/// operation runs in an unstructured task that is left behind rather than awaited: a task group
+/// would wait on it forever. `AsyncStream` makes the race safe, since yielding to a finished
+/// stream is a no-op.
+func firstResult<T>(
+    within timeout: TimeInterval,
+    orElse fallback: T,
+    _ operation: @escaping @MainActor () async -> T
+) async -> T {
+    let results = AsyncStream<T> { continuation in
+        let timeoutTask = Task {
+            try await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+            continuation.yield(fallback)
+            continuation.finish()
+        }
+        let operationTask = Task { @MainActor in
+            continuation.yield(await operation())
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in
+            timeoutTask.cancel()
+            operationTask.cancel()
+        }
+    }
+    for await result in results {
+        return result
+    }
+    return fallback
 }

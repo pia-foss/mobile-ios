@@ -9,13 +9,23 @@ import Foundation
 import PIALibrary
 import SwiftUI
 
+private let log = PIALogger.logger(for: PlatformSDKMigrationFactory.self)
+
 enum PlatformSDKMigrationFactory {
     static let makePlatformSDKMigrationUseCase: PlatformSDKMigrationUseCaseType = {
         PlatformSDKMigrationUseCase(
             legacyVPNProfiles: LegacyVPNProfiles(),
             appPreferences: AppPreferences.shared,
             accountProvider: SettingsFactory.makeDefaultAccountProvider(),
-            connectVPN: { completion in Client.providers.vpnProvider.connect(completion) }
+            connectVPN: {
+                Task {
+                    do {
+                        try await Client.providers.vpnProvider.connect()
+                    } catch {
+                        log.error("cleanupLegacyVPNProfiles: could not reconnect (\(error.localizedDescription))")
+                    }
+                }
+            }
         )
     }()
 

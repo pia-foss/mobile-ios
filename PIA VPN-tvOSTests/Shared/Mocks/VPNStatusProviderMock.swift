@@ -26,31 +26,37 @@ class VPNStatusProviderMock: VPNStatusProviderType {
     var connectCalled = false
     var connectCalledAttempt = 0
     var connectCalledWithCallbackError: Error?
-    func connect(_ callback: SuccessLibraryCallback?) {
+    func connect() async throws {
 
         connectCalled = true
         connectCalledAttempt += 1
-        callback?(connectCalledWithCallbackError)
+        if let error = connectCalledWithCallbackError {
+            throw error
+        }
     }
 
     var disconnectCalled = false
     var disconnectCalledAttempt = 0
     var disconnectCalledWithCallbackError: Error?
-    func disconnect(_ callback: SuccessLibraryCallback?) {
+    func disconnect() async throws {
 
         disconnectCalled = true
         disconnectCalledAttempt += 1
-        callback?(disconnectCalledWithCallbackError)
+        if let error = disconnectCalledWithCallbackError {
+            throw error
+        }
     }
 
     var changeServerCalled = false
     var changeServerCalledAttempt = 0
     var changeServerCalledWithCallbackError: Error?
-    func changeServer(_ callback: SuccessLibraryCallback?) {
+    func changeServer() async throws {
 
         changeServerCalled = true
         changeServerCalledAttempt += 1
-        callback?(changeServerCalledWithCallbackError)
+        if let error = changeServerCalledWithCallbackError {
+            throw error
+        }
     }
 
 }

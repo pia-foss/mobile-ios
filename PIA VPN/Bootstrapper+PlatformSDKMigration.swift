@@ -203,8 +203,10 @@ extension Bootstrapper {
         }
 
         log.info("cleanupLegacyVPNProfiles: reconnecting, dedicated IP: \(targetServer?.dipToken != nil)")
-        Client.providers.vpnProvider.connect { error in
-            if let error {
+        Task {
+            do {
+                try await Client.providers.vpnProvider.connect()
+            } catch {
                 log.error("cleanupLegacyVPNProfiles: could not reconnect (\(error.localizedDescription))")
             }
         }
