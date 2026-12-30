@@ -333,22 +333,6 @@ public final class KapePlatformSDKTunnelProfile: NetworkExtensionProfile {
         }
     }
 
-    /// The user's custom DNS resolvers for the given VPN type (the Settings → Network choice),
-    /// empty when they kept the PIA default (server-pushed DNS). iOS-only feature; tvOS has no UI.
-    ///
-    /// Read from the same app-group preferences that hold every other tunnel setting. Installs that
-    /// chose their DNS before those keys existed are backfilled once at launch
-    /// (`Bootstrapper.migrateLegacyCustomDNSIfNeeded`), so there is no need to consult the legacy
-    /// custom-configuration maps here.
-    func customDnsServers(forVPNType vpnType: KapePlatformSDKVPNType) -> [String] {
-        switch vpnType {
-        case .wireGuard:
-            return Client.preferences.wireGuardDnsServers
-        default:
-            return Client.preferences.openVPNDnsServers
-        }
-    }
-
     /// Resolves the tunnel manager and binds it as ``native``.
     ///
     /// Only for paths that take ownership of the tunnel (connect, disconnect, save, prepare,

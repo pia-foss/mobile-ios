@@ -137,17 +137,7 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
     }
 
     func updateDNS(key: String) {
-        let dnsServers = DNSList.shared.valueForKey(key)
-        // Automatic can run either protocol, so its choice has to reach both slots.
-        switch KapePlatformSDKVPNType(rawValue: pendingPreferences.vpnType) {
-        case .openVPN:
-            pendingPreferences.openVPNDnsServers = dnsServers
-        case .wireGuard:
-            pendingPreferences.wireGuardDnsServers = dnsServers
-        default:
-            pendingPreferences.openVPNDnsServers = dnsServers
-            pendingPreferences.wireGuardDnsServers = dnsServers
-        }
+        pendingPreferences.dnsServers = DNSList.shared.valueForKey(key)
         savePreferences()
     }
 
@@ -172,25 +162,16 @@ final class SettingsCoordinator: @MainActor FlowCoordinator, SettingsDelegate {
     private func validateDNSList() {
         guard Flags.shared.enablesDNSSettings else { return }
 
-        let isKnown: ([String]) -> Bool = { servers in
-            DNSList.shared.dnsList.contains { dns in
-                dns.contains { $0.value == servers }
-            }
+        let isKnown = DNSList.shared.dnsList.contains { dns in
+            dns.contains { $0.value == pendingPreferences.dnsServers }
         }
-        if !isKnown(pendingPreferences.wireGuardDnsServers) {
-            pendingPreferences.wireGuardDnsServers = []
-        }
-        if !isKnown(pendingPreferences.openVPNDnsServers) {
-            pendingPreferences.openVPNDnsServers = []
+        if !isKnown {
+            pendingPreferences.dnsServers = []
         }
     }
 
     private func updateCustomDNSAppPreferences() {
-        let dnsServers =
-            KapePlatformSDKVPNType(rawValue: pendingPreferences.vpnType) == .wireGuard
-            ? pendingPreferences.wireGuardDnsServers
-            : pendingPreferences.openVPNDnsServers
-        AppPreferences.shared.usesCustomDNS = DNSList.shared.hasCustomDNS(for: pendingPreferences.vpnType, in: dnsServers)
+        AppPreferences.shared.usesCustomDNS = DNSList.shared.hasCustomDNS(in: pendingPreferences.dnsServers)
     }
 
     private func resetToDefaultSettings() {

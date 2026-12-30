@@ -161,8 +161,9 @@ final class Bootstrapper {
         Client.configuration.vpnProfileName = AppConfiguration.VPN.profileName
         #if os(iOS)
             // Before the profile is registered: the tunnel settings it builds read the DNS
-            // preferences this backfills.
+            // preferences these fill.
             LegacyCustomDNSMigration.run()
+            SingleDNSMigration.run()
 
             Client.configuration.addVPNProfile(KapePlatformSDKTunnelProfile(bundleIdentifier: AppConstants.Extensions.tunnelPlatformSDKBundleIdentifier))
             cleanupLegacyVPNProfilesIfNeeded()

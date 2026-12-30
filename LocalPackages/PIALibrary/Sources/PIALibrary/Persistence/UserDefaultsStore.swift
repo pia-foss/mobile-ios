@@ -84,9 +84,7 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
 
         case openVPNPort = "OpenVPNPort"
 
-        case openVPNDnsServers = "OpenVPNDnsServers"
-
-        case wireGuardDnsServers = "WireGuardDnsServers"
+        case dnsServers = "DnsServers"
 
         case signInWithAppleFakeEmail = "SignInWithAppleFakeEmail"
 
@@ -562,21 +560,12 @@ final class UserDefaultsStore: PlainStore, ConfigurationAccess {
         }
     }
 
-    var openVPNDnsServers: [String] {
+    var dnsServers: [String] {
         get {
-            backend.array(forKey: .openVPNDnsServers) as? [String] ?? []
+            backend.array(forKey: .dnsServers) as? [String] ?? []
         }
         set {
-            backend.set(newValue, forKey: .openVPNDnsServers)
-        }
-    }
-
-    var wireGuardDnsServers: [String] {
-        get {
-            backend.array(forKey: .wireGuardDnsServers) as? [String] ?? []
-        }
-        set {
-            backend.set(newValue, forKey: .wireGuardDnsServers)
+            backend.set(newValue, forKey: .dnsServers)
         }
     }
 

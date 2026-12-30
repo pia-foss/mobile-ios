@@ -72,7 +72,7 @@ extension KapePlatformSDKTunnelProfile {
 
         let useSmallPackets = sharedDefaults.bool(forKey: AppConstants.UserDefaultsKeys.useSmallPackets)
         let mtu = UInt16(useSmallPackets ? AppConstants.OpenVPNPacketSize.smallPacketSize : AppConstants.OpenVPNPacketSize.defaultPacketSize)
-        let dnsServers = customDnsServers(forVPNType: .openVPN)
+        let dnsServers = Client.preferences.dnsServers
 
         return PIATunnelSharedState.OpenVPNSettings(
             caCertificate: caCertificate,

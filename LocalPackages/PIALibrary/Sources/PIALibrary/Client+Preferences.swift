@@ -65,9 +65,7 @@ private protocol PreferencesStore: AnyObject {
 
     var openVPNPort: Int { get set }
 
-    var openVPNDnsServers: [String] { get set }
-
-    var wireGuardDnsServers: [String] { get set }
+    var dnsServers: [String] { get set }
 
     var signInWithAppleFakeEmail: String? { get set }
 
@@ -103,8 +101,7 @@ private extension PreferencesStore {
         openVPNCipher = source.openVPNCipher
         openVPNAuth = source.openVPNAuth
         openVPNPort = source.openVPNPort
-        openVPNDnsServers = source.openVPNDnsServers
-        wireGuardDnsServers = source.wireGuardDnsServers
+        dnsServers = source.dnsServers
         signInWithAppleFakeEmail = source.signInWithAppleFakeEmail
         lastKnownException = source.lastKnownException
         lastConnectedRegion = source.lastConnectedRegion
@@ -283,23 +280,13 @@ extension Client {
             }
         }
 
-        /// Custom DNS resolvers for OpenVPN (the Settings → Network choice); empty means server-provided.
-        public fileprivate(set) var openVPNDnsServers: [String] {
+        /// Custom DNS resolvers for every protocol (the Settings → Network choice); empty means server-provided.
+        public fileprivate(set) var dnsServers: [String] {
             get {
-                return accessedDatabase.plain.openVPNDnsServers
+                return accessedDatabase.plain.dnsServers
             }
             set {
-                accessedDatabase.plain.openVPNDnsServers = newValue
-            }
-        }
-
-        /// Custom DNS resolvers for WireGuard (the Settings → Network choice); empty means server-provided.
-        public fileprivate(set) var wireGuardDnsServers: [String] {
-            get {
-                return accessedDatabase.plain.wireGuardDnsServers
-            }
-            set {
-                accessedDatabase.plain.wireGuardDnsServers = newValue
+                accessedDatabase.plain.dnsServers = newValue
             }
         }
 
@@ -483,8 +470,7 @@ extension Client.Preferences {
             openVPNCipher = nil
             openVPNAuth = nil
             openVPNPort = 0
-            openVPNDnsServers = []
-            wireGuardDnsServers = []
+            dnsServers = []
             signInWithAppleFakeEmail = nil
             lastKnownException = nil
 
@@ -587,10 +573,7 @@ extension Client.Preferences {
         public var openVPNPort: Int
 
         /// :nodoc:
-        public var openVPNDnsServers: [String]
-
-        /// :nodoc:
-        public var wireGuardDnsServers: [String]
+        public var dnsServers: [String]
 
         /// :nodoc:
         public var signInWithAppleFakeEmail: String?
@@ -643,6 +626,8 @@ extension Client.Preferences {
         /**
          Returns the action required to make the pending changes effective for the current VPN profile.
 
+         `availableNetworks` is left out: network scans update it at any time, and the VPN profile doesn't use it.
+
          - Returns: A `VPNAction` or `nil` if no action is required.
          */
         public func requiredVPNAction() -> VPNAction? {
@@ -653,9 +638,6 @@ extension Client.Preferences {
             var queue: [VPNAction] = []
             if (isPersistentConnection != target.isPersistentConnection) {
                 queue.append(VPNActionReinstall())
-            }
-            if (availableNetworks != target.availableNetworks) {
-                queue.append(VPNActionDisconnectAndReinstall())
             }
             if (nmtTrustedNetworkRules != target.nmtTrustedNetworkRules) {
                 queue.append(VPNActionDisconnectAndReinstall())
@@ -690,10 +672,7 @@ extension Client.Preferences {
             if (openVPNPort != target.openVPNPort) {
                 queue.append(VPNActionReinstall())
             }
-            if (openVPNDnsServers != target.openVPNDnsServers) {
-                queue.append(VPNActionReinstall())
-            }
-            if (wireGuardDnsServers != target.wireGuardDnsServers) {
+            if (dnsServers != target.dnsServers) {
                 queue.append(VPNActionReinstall())
             }
             return queue.max { $0.priority < $1.priority }
@@ -740,10 +719,7 @@ extension Client.Preferences {
             if (openVPNPort != target.openVPNPort) {
                 return true
             }
-            if (openVPNDnsServers != target.openVPNDnsServers) {
-                return true
-            }
-            if (wireGuardDnsServers != target.wireGuardDnsServers) {
+            if (dnsServers != target.dnsServers) {
                 return true
             }
             return false

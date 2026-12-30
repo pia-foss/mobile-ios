@@ -47,7 +47,7 @@ extension KapePlatformSDKTunnelProfile {
             token = accountToken
         }
 
-        let dnsServers = customDnsServers(forVPNType: .wireGuard)
+        let dnsServers = Client.preferences.dnsServers
 
         return PIATunnelSharedState.WireGuardSettings(
             mtu: mtu,

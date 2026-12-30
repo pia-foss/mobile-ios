@@ -13,6 +13,10 @@ private let log = PIALogger.logger(for: LegacyCustomDNSMigration.self)
 /// One-time backfill of settings (DNS, cipher, auth, port, small packets) that only ever lived in
 /// the legacy custom-configuration maps, into the app-group keys the PlatformSDK tunnel reads.
 enum LegacyCustomDNSMigration {
+    /// The app-group keys that held each protocol's DNS choice before they became one. Filled here and merged by
+    /// `SingleDNSMigration`.
+    static let openVPNDnsServersKey = "OpenVPNDnsServers"
+    static let wireGuardDnsServersKey = "WireGuardDnsServers"
 
     /// OpenVPN's session settings nest under `"sessionConfiguration"` (`mobile-ios-openvpn`, what
     /// every real legacy install shipped) or `"configuration"` (the vendored Kape fork, briefly used
@@ -132,8 +136,8 @@ enum LegacyCustomDNSMigration {
 
         let migratedDNS = migratedServers(
             from: maps,
-            currentOpenVPN: Client.preferences.openVPNDnsServers,
-            currentWireGuard: Client.preferences.wireGuardDnsServers)
+            currentOpenVPN: sharedDefaults.stringArray(forKey: openVPNDnsServersKey) ?? [],
+            currentWireGuard: sharedDefaults.stringArray(forKey: wireGuardDnsServersKey) ?? [])
 
         let migratedOpenVPN = migratedOpenVPNSettings(
             from: maps,
@@ -145,16 +149,17 @@ enum LegacyCustomDNSMigration {
             currentValue: Client.preferences.useSmallPackets,
             legacyWireGuardValue: sharedDefaults.bool(forKey: LegacyKey.wireGuardUseSmallPackets))
 
-        if migratedDNS.openVPN != nil || migratedDNS.wireGuard != nil || migratedOpenVPN.cipher != nil || migratedOpenVPN.auth != nil
+        if let wireGuard = migratedDNS.wireGuard {
+            sharedDefaults.set(wireGuard, forKey: wireGuardDnsServersKey)
+        }
+        if let openVPN = migratedDNS.openVPN {
+            sharedDefaults.set(openVPN, forKey: openVPNDnsServersKey)
+        }
+
+        if migratedOpenVPN.cipher != nil || migratedOpenVPN.auth != nil
             || migratedOpenVPN.port != nil || migratedSmallPackets != nil
         {
             let preferences = Client.preferences.editable()
-            if let wireGuard = migratedDNS.wireGuard {
-                preferences.wireGuardDnsServers = wireGuard
-            }
-            if let openVPN = migratedDNS.openVPN {
-                preferences.openVPNDnsServers = openVPN
-            }
             if let cipher = migratedOpenVPN.cipher {
                 preferences.openVPNCipher = cipher
             }

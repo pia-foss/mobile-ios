@@ -116,9 +116,7 @@ protocol PlainStore: AnyObject {
 
     var openVPNPort: Int { get set }
 
-    var openVPNDnsServers: [String] { get set }
-
-    var wireGuardDnsServers: [String] { get set }
+    var dnsServers: [String] { get set }
 
     //MARK: Sign in with Apple
     var signInWithAppleFakeEmail: String? { get set }

@@ -67,10 +67,8 @@ The user's DNS choice (Settings → Network) is applied to the PlatformSDK tunne
 components — the SDK does **not** expose custom DNS via `KapeVPNManager`/`KapeEndpointRepository`, so
 PIA wires it at the configuration layer it already owns (this is the intended consumer pattern):
 
-- **App side** (`PIALibrary`) — `KapePlatformSDKTunnelProfile.customDnsServers(forVPNType:)` reads the
-  selected resolvers and `doSave` writes them into `PIATunnelSharedState` (`openVPNDnsServers` /
-  `wireGuardDnsServers`). The read goes through the **raw** persisted custom-config maps, so it does
-  not depend on `PIAWireguard` / `TunnelKitOpenVPN` (both being removed).
+- **App side** (`PIALibrary`) — `KapePlatformSDKTunnelProfile` writes `Client.preferences.dnsServers`, the one
+  choice every protocol uses, into both the OpenVPN and WireGuard settings of `PIATunnelSharedState`.
 - **OpenVPN** — `PIAEndpointRepository` passes the list into `OpenVPNConfiguration(..., dnsServers:)`.
 - **WireGuard** — `PIAWireguardAuthenticator` returns it on the enriched `WireguardEndpointConfiguration.dnsServers`.
 

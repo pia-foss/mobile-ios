@@ -81,7 +81,8 @@ map — so installs that chose DNS before those keys shipped had it in the map o
 and must understand **two different shapes**: WireGuard stored a flat `customDNSServers`, while
 OpenVPN nested it under `configuration.dnsServers` — the shape TunnelKit's synthesised `Codable`
 produced. A populated preference always wins; an empty legacy list is *not* migrated, because empty
-means "PIA default DNS" rather than "override with nothing".
+means "PIA default DNS" rather than "override with nothing". (Both keys have since been merged into a single
+`dnsServers`, shared by every protocol, by `SingleDNSMigration`.)
 
 It then **deletes** `VPNCustomConfigurationMaps` from the app group — after the commit, so a crash in
 between cannot lose a setting that never reached the preferences. That makes the migration genuinely
