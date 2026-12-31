@@ -8,20 +8,49 @@ final class PIAEndpointRepository: VpnConfigurationGenerator, Sendable {
     let latestBatch = LatestBatch()
     let queue: ConfigurationQueue
     private let wireGuardAuthenticator: any PacketTunnelWireguardAuthenticator
+    private let isSharedStateUnreadable: @Sendable () -> Bool
+    private let unreadablePollInterval: UInt64
 
-    init(wireGuardAuthenticator: any PacketTunnelWireguardAuthenticator = PIAWireguardAuthenticator()) {
+    /// - Parameters:
+    ///   - isSharedStateUnreadable: Whether the shared state exists but can't be read yet.
+    ///   - unreadablePollInterval: Nanoseconds between checks while it can't.
+    init(
+        wireGuardAuthenticator: any PacketTunnelWireguardAuthenticator = PIAWireguardAuthenticator(),
+        isSharedStateUnreadable: @escaping @Sendable () -> Bool = { PIATunnelSharedState.isConfigUnreadable() },
+        unreadablePollInterval: UInt64 = 2 * NSEC_PER_SEC
+    ) {
         self.wireGuardAuthenticator = wireGuardAuthenticator
+        self.isSharedStateUnreadable = isSharedStateUnreadable
+        self.unreadablePollInterval = unreadablePollInterval
         self.queue = ConfigurationQueue(logger: logger)
     }
 
     /// Hands out the batch one configuration at a time, authorized and ready to connect, building a
     /// new batch when it runs dry.
     func nextConfiguration() async throws -> (any VpnConfiguration)? {
-        try await queue.next(
+        try await waitUntilSharedStateReadable()
+        return try await queue.next(
             buildBatch: { await self.generateConfigurations() },
             authorize: { try await self.authorize($0) },
             didInstall: { await self.retain($0) }
         )
+    }
+
+    /// Before the first unlock after a reboot the shared state can't be read and would come back as
+    /// defaults ("Automatic", no servers, no token), so wait for it rather than connect anywhere.
+    /// iOS only: elsewhere there's no first-unlock lock, and a file that can't be opened would never
+    /// become readable. Throws `CancellationError` when the tunnel stops meanwhile.
+    func waitUntilSharedStateReadable() async throws {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+            guard isSharedStateUnreadable() else {
+                return
+            }
+            logger.warning("Shared state can't be read yet — waiting for the device to be unlocked")
+            while isSharedStateUnreadable() {
+                try await Task.sleep(nanoseconds: unreadablePollInterval)
+            }
+            logger.info("Shared state readable — continuing")
+        #endif
     }
 
     /// Drops what's left of the batch and supersedes a pull still in flight. Call before the session

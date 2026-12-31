@@ -209,6 +209,30 @@ struct PIATunnelSharedStateStoreTests {
         #expect(store.read().selectedProtocol == .wireGuard)
     }
 
+    @Test("A missing or readable file is not unreadable")
+    func readableFileIsNotUnreadable() throws {
+        let (store, directory) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        #expect(store.isUnreadable() == false)
+        store.write(PIATunnelSharedState.Config(selectedLocationId: "us_chicago"))
+        #expect(store.isUnreadable() == false)
+    }
+
+    @Test("A file that exists but can't be opened is unreadable")
+    func unopenableFileIsUnreadable() throws {
+        let (store, directory) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        store.write(PIATunnelSharedState.Config(selectedLocationId: "us_chicago"))
+
+        // No permissions: opening fails, as for a protected file before the first unlock.
+        let path = directory.appendingPathComponent("slice.json").path
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: path) }
+
+        #expect(store.isUnreadable())
+    }
+
     @Test("Deleting returns the slice to defaults")
     func deleteReturnsToDefaults() throws {
         let (store, directory) = try makeStore()
